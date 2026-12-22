@@ -1,1 +1,51 @@
 # NBA-Dashboard
+
+A Streamlit dashboard for the current NBA season, with data from
+[sportsdataverse](https://github.com/sportsdataverse/sportsdataverse-py).
+
+## Pages
+
+- **Home:** today's games, latest results, conference and player leaders
+- **Teams:** all 30 teams; select one for its next games, roster and player averages
+- **Player pages:** averages, points by game and a game log; select any player's name
+- **Schedule:** step through day by day, or list upcoming and completed games, for any team
+- **Standings:** East, West and league tables, plus a playoff bracket based on current seeds
+- **Players:** league leaders, side-by-side comparison and the injury report
+
+## Setup
+
+Requires Python 3.13.
+
+```bash
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+```
+
+## Run
+
+Fetch the latest data (about 30 seconds), then start the app:
+
+```bash
+venv/bin/python pipeline/refresh_dashboard.py
+```
+
+```bash
+venv/bin/streamlit run app/streamlit_app.py
+```
+
+The app only reads `data/dashboard.db`. Scores, standings and rosters change only when you run the
+refresh script again; reload the page afterwards. If one source fails, its table keeps the previous
+data and the script says which one.
+
+## How the numbers work
+
+- Averages cover regular-season games a player appeared in, combined across teams after a trade.
+- The NBA Cup final is excluded because it does not count toward season stats.
+- Shooting percentages are total makes divided by total attempts.
+- The bracket places current seeds 7 and 8 provisionally, since the play-in decides them.
+
+## Tests
+
+```bash
+venv/bin/python -m pytest tests
+```
