@@ -65,6 +65,12 @@ def history(name):
     return _csv(path.name, path.stat().st_mtime)
 
 
+def records():
+    """All-time records: single-game, career and team, one row per place in each ranking."""
+    path = DATA / "records.csv"
+    return _csv(path.name, path.stat().st_mtime)
+
+
 def current_season():
     """The year the season in the database ends in."""
     return int(table("meta").set_index("key").loc["season", "value"])

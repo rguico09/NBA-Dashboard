@@ -11,6 +11,7 @@ A Streamlit dashboard for the current NBA season, with data from
 - **Schedule:** step through day by day, or list upcoming and completed games, for any team
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
   titles by team
+- **Records:** all-time top 5 or 10 for single games, careers, team seasons and most awards
 - **Standings:** East, West and league tables, plus a playoff bracket based on current seeds
 - **Players:** league leaders, side-by-side comparison and the injury report
 
@@ -46,11 +47,20 @@ Wikipedia. Rebuild them once a year, after the Finals:
 venv/bin/python pipeline/build_history.py
 ```
 
+All-time records are in `data/records.csv`, also from Wikipedia. Career totals change as active
+players add to them, so rebuild it whenever you want them current (after `build_history.py`, if you
+are running both):
+
+```bash
+venv/bin/python pipeline/build_records.py
+```
+
 ## How the numbers work
 
 - Averages cover regular-season games a player appeared in, combined across teams after a trade.
 - The NBA Cup final is excluded because it does not count toward season stats.
 - Shooting percentages are total makes divided by total attempts.
+- Records cover the regular season only. Team records leave out the season in progress.
 - The bracket places current seeds 7 and 8 provisionally, since the play-in decides them.
 
 ## Tests

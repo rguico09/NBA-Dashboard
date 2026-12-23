@@ -7,7 +7,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 from logic import (  # noqa: E402
-    build_bracket, game_log, leaders, match_player, player_averages, season_name, titles_by_franchise)
+    award_counts, build_bracket, game_log, leaders, match_player, player_averages, season_name,
+    titles_by_franchise, top_places)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
 
@@ -128,6 +129,24 @@ def test_titles_follow_a_franchise_through_a_move_but_not_a_folded_namesake():
     assert (wizards.titles, wizards.appearances, wizards.years_won) == (1, 3, [1978])
     folded = out[out["team_id"].isna()].iloc[0]
     assert (folded["name"], folded.titles, folded.appearances) == ("Baltimore Bullets", 1, 1)
+
+
+def test_award_counts_combine_a_changed_name_and_rank_ties_together():
+    awards = pd.DataFrame(
+        [(1971, "MVP", "Lew Alcindor"), (1972, "MVP", "Kareem Abdul-Jabbar"), (1974, "MVP", "Kareem Abdul-Jabbar"),
+         (1984, "MVP", "Larry Bird"), (1985, "MVP", "Larry Bird"), (1990, "MVP", "Magic Johnson"),
+         (1989, "MVP", "Magic Johnson"), (1993, "MVP", "Charles Barkley"), (1986, "Finals MVP", "Larry Bird")],
+        columns=["season", "award", "winner"])
+    out = award_counts(awards, "MVP")
+    assert out["name"].tolist() == ["Kareem Abdul-Jabbar", "Larry Bird", "Magic Johnson"]
+    assert out["rank"].tolist() == [1, 2, 2]
+    assert out["seasons"].iloc[0] == [1971, 1972, 1974]
+
+
+def test_top_places_counts_ties_that_were_cut_off():
+    ranking = pd.DataFrame({"rank": [1, 2, 2, 2, 5]})
+    assert [(len(shown), tied) for shown, tied in (top_places(ranking, n) for n in (1, 2, 4, 9))] == [
+        (1, 0), (2, 2), (4, 0), (5, 0)]
 
 
 def test_match_player_ignores_accents_and_skips_later_namesakes():

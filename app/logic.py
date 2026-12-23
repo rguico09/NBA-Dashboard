@@ -24,6 +24,9 @@ HELP = {
     "3P%": "Three-point percentage", "FT%": "Free throw percentage",
 }
 
+# Award lists use the name from the time, so wins under both names must be added together.
+RENAMED = {"Lew Alcindor": "Kareem Abdul-Jabbar"}
+
 # First-round pairings in bracket order: neighbours meet in the second round.
 FIRST_ROUND = [(1, 8), (4, 5), (3, 6), (2, 7)]
 
@@ -133,6 +136,30 @@ def titles_by_franchise(finals: pd.DataFrame) -> pd.DataFrame:
         for _, group in rows.groupby("franchise", sort=False)])
     return out.sort_values(["titles", "appearances", "name"], ascending=[False, False, True],
                            ignore_index=True)
+
+
+def award_counts(awards: pd.DataFrame, award: str) -> pd.DataFrame:
+    """Everyone who won `award` more than once, ranked by wins; equal counts share a rank."""
+    rows = awards[awards["award"] == award].sort_values("season")
+    return count_wins(rows["winner"].replace(RENAMED), rows["season"])
+
+
+def count_wins(names: pd.Series, seasons: pd.Series) -> pd.DataFrame:
+    """Repeat winners with their seasons, most wins first, then whoever got there first."""
+    rows = pd.DataFrame({"name": names, "season": seasons})
+    out = rows.groupby("name")["season"].agg(value="nunique", seasons=lambda s: sorted(set(s))).reset_index()
+    out = out[out["value"] > 1].copy()
+    out["last"] = out["seasons"].map(max)
+    out["rank"] = out["value"].rank(method="min", ascending=False).astype(int)
+    return out.sort_values(["rank", "last"], ignore_index=True)
+
+
+def top_places(ranking: pd.DataFrame, size: int):
+    """The first `size` rows, and how many more are tied with the last one shown."""
+    shown = ranking.head(size)
+    if shown.empty:
+        return shown, 0
+    return shown, int((ranking["rank"].iloc[size:] == shown["rank"].iloc[-1]).sum())
 
 
 def _plain_name(name):
