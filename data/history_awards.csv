@@ -1,0 +1,641 @@
+season,award,winner,team,team_id,detail
+1956,MVP,Bob Pettit,St. Louis Hawks,1,
+1957,MVP,Bob Cousy,Boston Celtics,2,
+1958,MVP,Bill Russell,Boston Celtics,2,
+1959,MVP,Bob Pettit,St. Louis Hawks,1,
+1960,MVP,Wilt Chamberlain,Philadelphia Warriors,9,
+1961,MVP,Bill Russell,Boston Celtics,2,
+1962,MVP,Bill Russell,Boston Celtics,2,
+1963,MVP,Bill Russell,Boston Celtics,2,
+1964,MVP,Oscar Robertson,Cincinnati Royals,23,
+1965,MVP,Bill Russell,Boston Celtics,2,
+1966,MVP,Wilt Chamberlain,Philadelphia 76ers,20,
+1967,MVP,Wilt Chamberlain,Philadelphia 76ers,20,
+1968,MVP,Wilt Chamberlain,Philadelphia 76ers,20,
+1969,MVP,Wes Unseld,Baltimore Bullets,27,
+1970,MVP,Willis Reed,New York Knicks,18,
+1971,MVP,Lew Alcindor,Milwaukee Bucks,15,
+1972,MVP,Kareem Abdul-Jabbar,Milwaukee Bucks,15,
+1973,MVP,Dave Cowens,Boston Celtics,2,
+1974,MVP,Kareem Abdul-Jabbar,Milwaukee Bucks,15,
+1975,MVP,Bob McAdoo,Buffalo Braves,12,
+1976,MVP,Kareem Abdul-Jabbar,Los Angeles Lakers,13,
+1977,MVP,Kareem Abdul-Jabbar,Los Angeles Lakers,13,
+1978,MVP,Bill Walton,Portland Trail Blazers,22,
+1979,MVP,Moses Malone,Houston Rockets,10,
+1980,MVP,Kareem Abdul-Jabbar,Los Angeles Lakers,13,
+1981,MVP,Julius Erving,Philadelphia 76ers,20,
+1982,MVP,Moses Malone,Houston Rockets,10,
+1983,MVP,Moses Malone,Philadelphia 76ers,20,
+1984,MVP,Larry Bird,Boston Celtics,2,
+1985,MVP,Larry Bird,Boston Celtics,2,
+1986,MVP,Larry Bird,Boston Celtics,2,
+1987,MVP,Magic Johnson,Los Angeles Lakers,13,
+1988,MVP,Michael Jordan,Chicago Bulls,4,
+1989,MVP,Magic Johnson,Los Angeles Lakers,13,
+1990,MVP,Magic Johnson,Los Angeles Lakers,13,
+1991,MVP,Michael Jordan,Chicago Bulls,4,
+1992,MVP,Michael Jordan,Chicago Bulls,4,
+1993,MVP,Charles Barkley,Phoenix Suns,21,
+1994,MVP,Hakeem Olajuwon,Houston Rockets,10,
+1995,MVP,David Robinson,San Antonio Spurs,24,
+1996,MVP,Michael Jordan,Chicago Bulls,4,
+1997,MVP,Karl Malone,Utah Jazz,26,
+1998,MVP,Michael Jordan,Chicago Bulls,4,
+1999,MVP,Karl Malone,Utah Jazz,26,
+2000,MVP,Shaquille O'Neal,Los Angeles Lakers,13,
+2001,MVP,Allen Iverson,Philadelphia 76ers,20,
+2002,MVP,Tim Duncan,San Antonio Spurs,24,
+2003,MVP,Tim Duncan,San Antonio Spurs,24,
+2004,MVP,Kevin Garnett,Minnesota Timberwolves,16,
+2005,MVP,Steve Nash,Phoenix Suns,21,
+2006,MVP,Steve Nash,Phoenix Suns,21,
+2007,MVP,Dirk Nowitzki,Dallas Mavericks,6,
+2008,MVP,Kobe Bryant,Los Angeles Lakers,13,
+2009,MVP,LeBron James,Cleveland Cavaliers,5,
+2010,MVP,LeBron James,Cleveland Cavaliers,5,
+2011,MVP,Derrick Rose,Chicago Bulls,4,
+2012,MVP,LeBron James,Miami Heat,14,
+2013,MVP,LeBron James,Miami Heat,14,
+2014,MVP,Kevin Durant,Oklahoma City Thunder,25,
+2015,MVP,Stephen Curry,Golden State Warriors,9,
+2016,MVP,Stephen Curry,Golden State Warriors,9,
+2017,MVP,Russell Westbrook,Oklahoma City Thunder,25,
+2018,MVP,James Harden,Houston Rockets,10,
+2019,MVP,Giannis Antetokounmpo,Milwaukee Bucks,15,
+2020,MVP,Giannis Antetokounmpo,Milwaukee Bucks,15,
+2021,MVP,Nikola Jokić,Denver Nuggets,7,
+2022,MVP,Nikola Jokić,Denver Nuggets,7,
+2023,MVP,Joel Embiid,Philadelphia 76ers,20,
+2024,MVP,Nikola Jokić,Denver Nuggets,7,
+2025,MVP,Shai Gilgeous-Alexander,Oklahoma City Thunder,25,
+2026,MVP,Shai Gilgeous-Alexander,Oklahoma City Thunder,25,
+1969,Finals MVP,Jerry West,Los Angeles Lakers,13,37.9 PPG · 4.7 RPG · 7.4 APG
+1970,Finals MVP,Willis Reed,New York Knicks,18,23.0 PPG · 10.5 RPG · 2.8 APG
+1971,Finals MVP,Lew Alcindor,Milwaukee Bucks,15,27.0 PPG · 18.5 RPG · 2.8 APG
+1972,Finals MVP,Wilt Chamberlain,Los Angeles Lakers,13,19.4 PPG · 23.2 RPG · 2.6 APG
+1973,Finals MVP,Willis Reed,New York Knicks,18,16.4 PPG · 9.2 RPG · 2.6 APG
+1974,Finals MVP,John Havlicek,Boston Celtics,2,26.4 PPG · 7.7 RPG · 4.7 APG
+1975,Finals MVP,Rick Barry,Golden State Warriors,9,29.5 PPG · 4.0 RPG · 5.0 APG
+1976,Finals MVP,Jo Jo White,Boston Celtics,2,21.7 PPG · 4.3 RPG · 5.8 APG
+1977,Finals MVP,Bill Walton,Portland Trail Blazers,22,18.5 PPG · 19.0 RPG · 5.2 APG
+1978,Finals MVP,Wes Unseld,Washington Bullets,27,9.0 PPG · 11.7 RPG · 3.9 APG
+1979,Finals MVP,Dennis Johnson,Seattle SuperSonics,25,22.6 PPG · 6.0 RPG · 6.0 APG
+1980,Finals MVP,Magic Johnson,Los Angeles Lakers,13,21.5 PPG · 11.2 RPG · 8.7 APG
+1981,Finals MVP,Cedric Maxwell,Boston Celtics,2,17.7 PPG · 9.5 RPG · 2.8 APG
+1982,Finals MVP,Magic Johnson,Los Angeles Lakers,13,16.2 PPG · 10.8 RPG · 8.0 APG
+1983,Finals MVP,Moses Malone,Philadelphia 76ers,20,25.8 PPG · 18.0 RPG · 2.0 APG
+1984,Finals MVP,Larry Bird,Boston Celtics,2,27.4 PPG · 14.0 RPG · 3.6 APG
+1985,Finals MVP,Kareem Abdul-Jabbar,Los Angeles Lakers,13,25.7 PPG · 9.0 RPG · 5.2 APG
+1986,Finals MVP,Larry Bird,Boston Celtics,2,24.0 PPG · 9.7 RPG · 9.5 APG
+1987,Finals MVP,Magic Johnson,Los Angeles Lakers,13,26.2 PPG · 8.0 RPG · 13.0 APG
+1988,Finals MVP,James Worthy,Los Angeles Lakers,13,22.0 PPG · 7.4 RPG · 4.4 APG
+1989,Finals MVP,Joe Dumars,Detroit Pistons,8,27.3 PPG · 1.8 RPG · 6.0 APG
+1990,Finals MVP,Isiah Thomas,Detroit Pistons,8,27.6 PPG · 5.2 RPG · 7.0 APG
+1991,Finals MVP,Michael Jordan,Chicago Bulls,4,31.2 PPG · 6.6 RPG · 11.4 APG
+1992,Finals MVP,Michael Jordan,Chicago Bulls,4,35.8 PPG · 4.8 RPG · 6.5 APG
+1993,Finals MVP,Michael Jordan,Chicago Bulls,4,41.0 PPG · 8.5 RPG · 6.3 APG
+1994,Finals MVP,Hakeem Olajuwon,Houston Rockets,10,26.9 PPG · 9.1 RPG · 3.6 APG
+1995,Finals MVP,Hakeem Olajuwon,Houston Rockets,10,32.8 PPG · 11.5 RPG · 5.5 APG
+1996,Finals MVP,Michael Jordan,Chicago Bulls,4,27.3 PPG · 5.3 RPG · 4.2 APG
+1997,Finals MVP,Michael Jordan,Chicago Bulls,4,32.3 PPG · 7.0 RPG · 6.0 APG
+1998,Finals MVP,Michael Jordan,Chicago Bulls,4,33.5 PPG · 4.0 RPG · 2.3 APG
+1999,Finals MVP,Tim Duncan,San Antonio Spurs,24,27.4 PPG · 14.0 RPG · 2.4 APG
+2000,Finals MVP,Shaquille O'Neal,Los Angeles Lakers,13,38.0 PPG · 16.7 RPG · 2.3 APG
+2001,Finals MVP,Shaquille O'Neal,Los Angeles Lakers,13,33.0 PPG · 15.8 RPG · 4.8 APG
+2002,Finals MVP,Shaquille O'Neal,Los Angeles Lakers,13,36.3 PPG · 12.3 RPG · 3.8 APG
+2003,Finals MVP,Tim Duncan,San Antonio Spurs,24,24.2 PPG · 17.0 RPG · 5.3 APG
+2004,Finals MVP,Chauncey Billups,Detroit Pistons,8,21.0 PPG · 3.2 RPG · 5.2 APG
+2005,Finals MVP,Tim Duncan,San Antonio Spurs,24,20.6 PPG · 14.1 RPG · 2.1 APG
+2006,Finals MVP,Dwyane Wade,Miami Heat,14,34.7 PPG · 7.8 RPG · 3.8 APG
+2007,Finals MVP,Tony Parker,San Antonio Spurs,24,24.5 PPG · 5.0 RPG · 3.3 APG
+2008,Finals MVP,Paul Pierce,Boston Celtics,2,21.8 PPG · 4.5 RPG · 6.3 APG
+2009,Finals MVP,Kobe Bryant,Los Angeles Lakers,13,32.4 PPG · 5.6 RPG · 7.4 APG
+2010,Finals MVP,Kobe Bryant,Los Angeles Lakers,13,28.6 PPG · 8.0 RPG · 3.9 APG
+2011,Finals MVP,Dirk Nowitzki,Dallas Mavericks,6,26.0 PPG · 9.7 RPG · 2.0 APG
+2012,Finals MVP,LeBron James,Miami Heat,14,28.6 PPG · 10.2 RPG · 7.4 APG
+2013,Finals MVP,LeBron James,Miami Heat,14,25.3 PPG · 10.9 RPG · 7.0 APG
+2014,Finals MVP,Kawhi Leonard,San Antonio Spurs,24,17.8 PPG · 6.4 RPG · 2.0 APG
+2015,Finals MVP,Andre Iguodala,Golden State Warriors,9,16.3 PPG · 5.8 RPG · 4.0 APG
+2016,Finals MVP,LeBron James,Cleveland Cavaliers,5,29.7 PPG · 11.3 RPG · 8.9 APG
+2017,Finals MVP,Kevin Durant,Golden State Warriors,9,35.2 PPG · 8.2 RPG · 5.4 APG
+2018,Finals MVP,Kevin Durant,Golden State Warriors,9,28.8 PPG · 10.8 RPG · 7.5 APG
+2019,Finals MVP,Kawhi Leonard,Toronto Raptors,28,28.5 PPG · 9.8 RPG · 4.2 APG
+2020,Finals MVP,LeBron James,Los Angeles Lakers,13,29.8 PPG · 11.8 RPG · 8.5 APG
+2021,Finals MVP,Giannis Antetokounmpo,Milwaukee Bucks,15,35.2 PPG · 13.2 RPG · 5.0 APG
+2022,Finals MVP,Stephen Curry,Golden State Warriors,9,31.2 PPG · 6.0 RPG · 5.0 APG
+2023,Finals MVP,Nikola Jokić,Denver Nuggets,7,30.2 PPG · 14.0 RPG · 7.2 APG
+2024,Finals MVP,Jaylen Brown,Boston Celtics,2,20.8 PPG · 5.4 RPG · 5.0 APG
+2025,Finals MVP,Shai Gilgeous-Alexander,Oklahoma City Thunder,25,30.3 PPG · 4.6 RPG · 5.6 APG
+2026,Finals MVP,Jalen Brunson,New York Knicks,18,32.6 PPG · 4.2 RPG · 4.6 APG
+1983,Defensive Player,Sidney Moncrief,Milwaukee Bucks,15,
+1984,Defensive Player,Sidney Moncrief,Milwaukee Bucks,15,
+1985,Defensive Player,Mark Eaton,Utah Jazz,26,
+1986,Defensive Player,Alvin Robertson,San Antonio Spurs,24,
+1987,Defensive Player,Michael Cooper,Los Angeles Lakers,13,
+1988,Defensive Player,Michael Jordan,Chicago Bulls,4,
+1989,Defensive Player,Mark Eaton,Utah Jazz,26,
+1990,Defensive Player,Dennis Rodman,Detroit Pistons,8,
+1991,Defensive Player,Dennis Rodman,Detroit Pistons,8,
+1992,Defensive Player,David Robinson,San Antonio Spurs,24,
+1993,Defensive Player,Hakeem Olajuwon,Houston Rockets,10,
+1994,Defensive Player,Hakeem Olajuwon,Houston Rockets,10,
+1995,Defensive Player,Dikembe Mutombo,Denver Nuggets,7,
+1996,Defensive Player,Gary Payton,Seattle SuperSonics,25,
+1997,Defensive Player,Dikembe Mutombo,Atlanta Hawks,1,
+1998,Defensive Player,Dikembe Mutombo,Atlanta Hawks,1,
+1999,Defensive Player,Alonzo Mourning,Miami Heat,14,
+2000,Defensive Player,Alonzo Mourning,Miami Heat,14,
+2001,Defensive Player,Dikembe Mutombo,Philadelphia 76ers,20,
+2002,Defensive Player,Ben Wallace,Detroit Pistons,8,
+2003,Defensive Player,Ben Wallace,Detroit Pistons,8,
+2004,Defensive Player,Ron Artest,Indiana Pacers,11,
+2005,Defensive Player,Ben Wallace,Detroit Pistons,8,
+2006,Defensive Player,Ben Wallace,Detroit Pistons,8,
+2007,Defensive Player,Marcus Camby,Denver Nuggets,7,
+2008,Defensive Player,Kevin Garnett,Boston Celtics,2,
+2009,Defensive Player,Dwight Howard,Orlando Magic,19,
+2010,Defensive Player,Dwight Howard,Orlando Magic,19,
+2011,Defensive Player,Dwight Howard,Orlando Magic,19,
+2012,Defensive Player,Tyson Chandler,New York Knicks,18,
+2013,Defensive Player,Marc Gasol,Memphis Grizzlies,29,
+2014,Defensive Player,Joakim Noah,Chicago Bulls,4,
+2015,Defensive Player,Kawhi Leonard,San Antonio Spurs,24,
+2016,Defensive Player,Kawhi Leonard,San Antonio Spurs,24,
+2017,Defensive Player,Draymond Green,Golden State Warriors,9,
+2018,Defensive Player,Rudy Gobert,Utah Jazz,26,
+2019,Defensive Player,Rudy Gobert,Utah Jazz,26,
+2020,Defensive Player,Giannis Antetokounmpo,Milwaukee Bucks,15,
+2021,Defensive Player,Rudy Gobert,Utah Jazz,26,
+2022,Defensive Player,Marcus Smart,Boston Celtics,2,
+2023,Defensive Player,Jaren Jackson Jr.,Memphis Grizzlies,29,
+2024,Defensive Player,Rudy Gobert,Minnesota Timberwolves,16,
+2025,Defensive Player,Evan Mobley,Cleveland Cavaliers,5,
+2026,Defensive Player,Victor Wembanyama,San Antonio Spurs,24,
+1953,Rookie,Don Meineke,Fort Wayne Pistons,8,
+1954,Rookie,Ray Felix,Baltimore Bullets,,
+1955,Rookie,Bob Pettit,Milwaukee Hawks,1,
+1956,Rookie,Maurice Stokes,Rochester Royals,23,
+1957,Rookie,Tom Heinsohn,Boston Celtics,2,
+1958,Rookie,Woody Sauldsberry,Philadelphia Warriors,9,
+1959,Rookie,Elgin Baylor,Minneapolis Lakers,13,
+1960,Rookie,Wilt Chamberlain,Philadelphia Warriors,9,
+1961,Rookie,Oscar Robertson,Cincinnati Royals,23,
+1962,Rookie,Walt Bellamy,Chicago Packers,27,
+1963,Rookie,Terry Dischinger,Chicago Zephyrs,27,
+1964,Rookie,Jerry Lucas,Cincinnati Royals,23,
+1965,Rookie,Willis Reed,New York Knicks,18,
+1966,Rookie,Rick Barry,San Francisco Warriors,9,
+1967,Rookie,Dave Bing,Detroit Pistons,8,
+1968,Rookie,Earl Monroe,Baltimore Bullets,27,
+1969,Rookie,Wes Unseld,Baltimore Bullets,27,
+1970,Rookie,Lew Alcindor,Milwaukee Bucks,15,
+1971,Rookie,Dave Cowens,Boston Celtics,2,
+1971,Rookie,Geoff Petrie,Portland Trail Blazers,22,
+1972,Rookie,Sidney Wicks,Portland Trail Blazers,22,
+1973,Rookie,Bob McAdoo,Buffalo Braves,12,
+1974,Rookie,Ernie DiGregorio,Buffalo Braves,12,
+1975,Rookie,Jamaal Wilkes,Golden State Warriors,9,
+1976,Rookie,Alvan Adams,Phoenix Suns,21,
+1977,Rookie,Adrian Dantley,Buffalo Braves,12,
+1978,Rookie,Walter Davis,Phoenix Suns,21,
+1979,Rookie,Phil Ford,Kansas City Kings,23,
+1980,Rookie,Larry Bird,Boston Celtics,2,
+1981,Rookie,Darrell Griffith,Utah Jazz,26,
+1982,Rookie,Buck Williams,New Jersey Nets,17,
+1983,Rookie,Terry Cummings,San Diego Clippers,12,
+1984,Rookie,Ralph Sampson,Houston Rockets,10,
+1985,Rookie,Michael Jordan,Chicago Bulls,4,
+1986,Rookie,Patrick Ewing,New York Knicks,18,
+1987,Rookie,Chuck Person,Indiana Pacers,11,
+1988,Rookie,Mark Jackson,New York Knicks,18,
+1989,Rookie,Mitch Richmond,Golden State Warriors,9,
+1990,Rookie,David Robinson,San Antonio Spurs,24,
+1991,Rookie,Derrick Coleman,New Jersey Nets,17,
+1992,Rookie,Larry Johnson,Charlotte Hornets,30,
+1993,Rookie,Shaquille O'Neal,Orlando Magic,19,
+1994,Rookie,Chris Webber,Golden State Warriors,9,
+1995,Rookie,Grant Hill,Detroit Pistons,8,
+1995,Rookie,Jason Kidd,Dallas Mavericks,6,
+1996,Rookie,Damon Stoudamire,Toronto Raptors,28,
+1997,Rookie,Allen Iverson,Philadelphia 76ers,20,
+1998,Rookie,Tim Duncan,San Antonio Spurs,24,
+1999,Rookie,Vince Carter,Toronto Raptors,28,
+2000,Rookie,Elton Brand,Chicago Bulls,4,
+2000,Rookie,Steve Francis,Houston Rockets,10,
+2001,Rookie,Mike Miller,Orlando Magic,19,
+2002,Rookie,Pau Gasol,Memphis Grizzlies,29,
+2003,Rookie,Amare Stoudemire,Phoenix Suns,21,
+2004,Rookie,LeBron James,Cleveland Cavaliers,5,
+2005,Rookie,Emeka Okafor,Charlotte Bobcats,30,
+2006,Rookie,Chris Paul,New Orleans/Oklahoma City Hornets,3,
+2007,Rookie,Brandon Roy,Portland Trail Blazers,22,
+2008,Rookie,Kevin Durant,Seattle SuperSonics,25,
+2009,Rookie,Derrick Rose,Chicago Bulls,4,
+2010,Rookie,Tyreke Evans,Sacramento Kings,23,
+2011,Rookie,Blake Griffin,Los Angeles Clippers,12,
+2012,Rookie,Kyrie Irving,Cleveland Cavaliers,5,
+2013,Rookie,Damian Lillard,Portland Trail Blazers,22,
+2014,Rookie,Michael Carter-Williams,Philadelphia 76ers,20,
+2015,Rookie,Andrew Wiggins,Minnesota Timberwolves,16,
+2016,Rookie,Karl-Anthony Towns,Minnesota Timberwolves,16,
+2017,Rookie,Malcolm Brogdon,Milwaukee Bucks,15,
+2018,Rookie,Ben Simmons,Philadelphia 76ers,20,
+2019,Rookie,Luka Dončić,Dallas Mavericks,6,
+2020,Rookie,Ja Morant,Memphis Grizzlies,29,
+2021,Rookie,LaMelo Ball,Charlotte Hornets,30,
+2022,Rookie,Scottie Barnes,Toronto Raptors,28,
+2023,Rookie,Paolo Banchero,Orlando Magic,19,
+2024,Rookie,Victor Wembanyama,San Antonio Spurs,24,
+2025,Rookie,Stephon Castle,San Antonio Spurs,24,
+2026,Rookie,Cooper Flagg,Dallas Mavericks,6,
+1983,Sixth Man,Bobby Jones,Philadelphia 76ers,20,
+1984,Sixth Man,Kevin McHale,Boston Celtics,2,
+1985,Sixth Man,Kevin McHale,Boston Celtics,2,
+1986,Sixth Man,Bill Walton,Boston Celtics,2,
+1987,Sixth Man,Ricky Pierce,Milwaukee Bucks,15,
+1988,Sixth Man,Roy Tarpley,Dallas Mavericks,6,
+1989,Sixth Man,Eddie Johnson,Phoenix Suns,21,
+1990,Sixth Man,Ricky Pierce,Milwaukee Bucks,15,
+1991,Sixth Man,Detlef Schrempf,Indiana Pacers,11,
+1992,Sixth Man,Detlef Schrempf,Indiana Pacers,11,
+1993,Sixth Man,Clifford Robinson,Portland Trail Blazers,22,
+1994,Sixth Man,Dell Curry,Charlotte Hornets,30,
+1995,Sixth Man,Anthony Mason,New York Knicks,18,
+1996,Sixth Man,Toni Kukoč,Chicago Bulls,4,
+1997,Sixth Man,John Starks,New York Knicks,18,
+1998,Sixth Man,Danny Manning,Phoenix Suns,21,
+1999,Sixth Man,Darrell Armstrong,Orlando Magic,19,
+2000,Sixth Man,Rodney Rogers,Phoenix Suns,21,
+2001,Sixth Man,Aaron McKie,Philadelphia 76ers,20,
+2002,Sixth Man,Corliss Williamson,Detroit Pistons,8,
+2003,Sixth Man,Bobby Jackson,Sacramento Kings,23,
+2004,Sixth Man,Antawn Jamison,Dallas Mavericks,6,
+2005,Sixth Man,Ben Gordon,Chicago Bulls,4,
+2006,Sixth Man,Mike Miller,Memphis Grizzlies,29,
+2007,Sixth Man,Leandro Barbosa,Phoenix Suns,21,
+2008,Sixth Man,Manu Ginóbili,San Antonio Spurs,24,
+2009,Sixth Man,Jason Terry,Dallas Mavericks,6,
+2010,Sixth Man,Jamal Crawford,Atlanta Hawks,1,
+2011,Sixth Man,Lamar Odom,Los Angeles Lakers,13,
+2012,Sixth Man,James Harden,Oklahoma City Thunder,25,
+2013,Sixth Man,J. R. Smith,New York Knicks,18,
+2014,Sixth Man,Jamal Crawford,Los Angeles Clippers,12,
+2015,Sixth Man,Lou Williams,Toronto Raptors,28,
+2016,Sixth Man,Jamal Crawford,Los Angeles Clippers,12,
+2017,Sixth Man,Eric Gordon,Houston Rockets,10,
+2018,Sixth Man,Lou Williams,Los Angeles Clippers,12,
+2019,Sixth Man,Lou Williams,Los Angeles Clippers,12,
+2020,Sixth Man,Montrezl Harrell,Los Angeles Clippers,12,
+2021,Sixth Man,Jordan Clarkson,Utah Jazz,26,
+2022,Sixth Man,Tyler Herro,Miami Heat,14,
+2023,Sixth Man,Malcolm Brogdon,Boston Celtics,2,
+2024,Sixth Man,Naz Reid,Minnesota Timberwolves,16,
+2025,Sixth Man,Payton Pritchard,Boston Celtics,2,
+2026,Sixth Man,Keldon Johnson,San Antonio Spurs,24,
+1986,Most Improved,Alvin Robertson,San Antonio Spurs,24,
+1987,Most Improved,Dale Ellis,Seattle SuperSonics,25,
+1988,Most Improved,Kevin Duckworth,Portland Trail Blazers,22,
+1989,Most Improved,Kevin Johnson,Phoenix Suns,21,
+1990,Most Improved,Rony Seikaly,Miami Heat,14,
+1991,Most Improved,Scott Skiles,Orlando Magic,19,
+1992,Most Improved,Pervis Ellison,Washington Bullets,27,
+1993,Most Improved,Chris Jackson,Denver Nuggets,7,
+1994,Most Improved,Don MacLean,Washington Bullets,27,
+1995,Most Improved,Dana Barros,Philadelphia 76ers,20,
+1996,Most Improved,Gheorghe Mureșan,Washington Bullets,27,
+1997,Most Improved,Isaac Austin,Miami Heat,14,
+1998,Most Improved,Alan Henderson,Atlanta Hawks,1,
+1999,Most Improved,Darrell Armstrong,Orlando Magic,19,
+2000,Most Improved,Jalen Rose,Indiana Pacers,11,
+2001,Most Improved,Tracy McGrady,Orlando Magic,19,
+2002,Most Improved,Jermaine O'Neal,Indiana Pacers,11,
+2003,Most Improved,Gilbert Arenas,Golden State Warriors,9,
+2004,Most Improved,Zach Randolph,Portland Trail Blazers,22,
+2005,Most Improved,Bobby Simmons,Los Angeles Clippers,12,
+2006,Most Improved,Boris Diaw,Phoenix Suns,21,
+2007,Most Improved,Monta Ellis,Golden State Warriors,9,
+2008,Most Improved,Hedo Türkoğlu,Orlando Magic,19,
+2009,Most Improved,Danny Granger,Indiana Pacers,11,
+2010,Most Improved,Aaron Brooks,Houston Rockets,10,
+2011,Most Improved,Kevin Love,Minnesota Timberwolves,16,
+2012,Most Improved,Ryan Anderson,Orlando Magic,19,
+2013,Most Improved,Paul George,Indiana Pacers,11,
+2014,Most Improved,Goran Dragić,Phoenix Suns,21,
+2015,Most Improved,Jimmy Butler,Chicago Bulls,4,
+2016,Most Improved,CJ McCollum,Portland Trail Blazers,22,
+2017,Most Improved,Giannis Antetokounmpo,Milwaukee Bucks,15,
+2018,Most Improved,Victor Oladipo,Indiana Pacers,11,
+2019,Most Improved,Pascal Siakam,Toronto Raptors,28,
+2020,Most Improved,Brandon Ingram,New Orleans Pelicans,3,
+2021,Most Improved,Julius Randle,New York Knicks,18,
+2022,Most Improved,Ja Morant,Memphis Grizzlies,29,
+2023,Most Improved,Lauri Markkanen,Utah Jazz,26,
+2024,Most Improved,Tyrese Maxey,Philadelphia 76ers,20,
+2025,Most Improved,Dyson Daniels,Atlanta Hawks,1,
+2026,Most Improved,Nickeil Alexander-Walker,Atlanta Hawks,1,
+2023,Clutch Player,De'Aaron Fox,Sacramento Kings,23,
+2024,Clutch Player,Stephen Curry,Golden State Warriors,9,
+2025,Clutch Player,Jalen Brunson,New York Knicks,18,
+2026,Clutch Player,Shai Gilgeous-Alexander,Oklahoma City Thunder,25,
+1963,Coach,Harry Gallatin,St. Louis Hawks,1,48–32
+1964,Coach,Alex Hannum,San Francisco Warriors,9,48–32
+1965,Coach,Red Auerbach,Boston Celtics,2,62–18
+1966,Coach,Dolph Schayes,Philadelphia 76ers,20,55–25
+1967,Coach,Johnny Kerr,Chicago Bulls,4,33–48
+1968,Coach,Richie Guerin,St. Louis Hawks,1,56–26
+1969,Coach,Gene Shue,Baltimore Bullets,27,57–25
+1970,Coach,Red Holzman,New York Knicks,18,60–22
+1971,Coach,Dick Motta,Chicago Bulls,4,51–31
+1972,Coach,Bill Sharman,Los Angeles Lakers,13,69–13
+1973,Coach,Tom Heinsohn,Boston Celtics,2,68–14
+1974,Coach,Ray Scott,Detroit Pistons,8,52–30
+1975,Coach,Phil Johnson,Kansas City–Omaha Kings,23,44–38
+1976,Coach,Bill Fitch,Cleveland Cavaliers,5,49–33
+1977,Coach,Tom Nissalke,Houston Rockets,10,49–33
+1978,Coach,Hubie Brown,Atlanta Hawks,1,41–41
+1979,Coach,Cotton Fitzsimmons,Kansas City Kings,23,48–34
+1980,Coach,Bill Fitch,Boston Celtics,2,61–21
+1981,Coach,Jack McKinney,Indiana Pacers,11,44–38
+1982,Coach,Gene Shue,Washington Bullets,27,43–39
+1983,Coach,Don Nelson,Milwaukee Bucks,15,51–31
+1984,Coach,Frank Layden,Utah Jazz,26,45–37
+1985,Coach,Don Nelson,Milwaukee Bucks,15,59–23
+1986,Coach,Mike Fratello,Atlanta Hawks,1,50–32
+1987,Coach,Mike Schuler,Portland Trail Blazers,22,49–33
+1988,Coach,Doug Moe,Denver Nuggets,7,54–28
+1989,Coach,Cotton Fitzsimmons,Phoenix Suns,21,55–27
+1990,Coach,Pat Riley,Los Angeles Lakers,13,63–19
+1991,Coach,Don Chaney,Houston Rockets,10,52–30
+1992,Coach,Don Nelson,Golden State Warriors,9,55–27
+1993,Coach,Pat Riley,New York Knicks,18,60–22
+1994,Coach,Lenny Wilkens,Atlanta Hawks,1,57–25
+1995,Coach,Del Harris,Los Angeles Lakers,13,48–34
+1996,Coach,Phil Jackson,Chicago Bulls,4,72–10
+1997,Coach,Pat Riley,Miami Heat,14,61–21
+1998,Coach,Larry Bird,Indiana Pacers,11,58–24
+1999,Coach,Mike Dunleavy,Portland Trail Blazers,22,35–15
+2000,Coach,Doc Rivers,Orlando Magic,19,41–41
+2001,Coach,Larry Brown,Philadelphia 76ers,20,56–26
+2002,Coach,Rick Carlisle,Detroit Pistons,8,50–32
+2003,Coach,Gregg Popovich,San Antonio Spurs,24,60–22
+2004,Coach,Hubie Brown,Memphis Grizzlies,29,50–32
+2005,Coach,Mike D'Antoni,Phoenix Suns,21,62–20
+2006,Coach,Avery Johnson,Dallas Mavericks,6,60–22
+2007,Coach,Sam Mitchell,Toronto Raptors,28,47–35
+2008,Coach,Byron Scott,New Orleans Hornets,3,56–26
+2009,Coach,Mike Brown,Cleveland Cavaliers,5,66–16
+2010,Coach,Scott Brooks,Oklahoma City Thunder,25,50–32
+2011,Coach,Tom Thibodeau,Chicago Bulls,4,62–20
+2012,Coach,Gregg Popovich,San Antonio Spurs,24,50–16
+2013,Coach,George Karl,Denver Nuggets,7,57–25
+2014,Coach,Gregg Popovich,San Antonio Spurs,24,62–20
+2015,Coach,Mike Budenholzer,Atlanta Hawks,1,60–22
+2016,Coach,Steve Kerr,Golden State Warriors,9,73–9
+2017,Coach,Mike D'Antoni,Houston Rockets,10,55–27
+2018,Coach,Dwane Casey,Toronto Raptors,28,59–23
+2019,Coach,Mike Budenholzer,Milwaukee Bucks,15,60–22
+2020,Coach,Nick Nurse,Toronto Raptors,28,46–18
+2021,Coach,Tom Thibodeau,New York Knicks,18,41–31
+2022,Coach,Monty Williams,Phoenix Suns,21,64–18
+2023,Coach,Mike Brown,Sacramento Kings,23,48–34
+2024,Coach,Mark Daigneault,Oklahoma City Thunder,25,57–25
+2025,Coach,Kenny Atkinson,Cleveland Cavaliers,5,64–18
+2026,Coach,Joe Mazzulla,Boston Celtics,2,56–26
+1947,Points,Joe Fulks,Philadelphia Warriors,9,23.1 PPG
+1948,Points,Max Zaslofsky,Chicago Stags,,21.0 PPG
+1949,Points,George Mikan,Minneapolis Lakers,13,28.3 PPG
+1950,Points,George Mikan,Minneapolis Lakers,13,27.4 PPG
+1951,Points,George Mikan,Minneapolis Lakers,13,28.4 PPG
+1952,Points,Paul Arizin,Philadelphia Warriors,9,25.4 PPG
+1953,Points,Neil Johnston,Philadelphia Warriors,9,22.3 PPG
+1954,Points,Neil Johnston,Philadelphia Warriors,9,24.4 PPG
+1955,Points,Neil Johnston,Philadelphia Warriors,9,22.6 PPG
+1956,Points,Bob Pettit,St. Louis Hawks,1,25.7 PPG
+1957,Points,Paul Arizin,Philadelphia Warriors,9,25.6 PPG
+1958,Points,George Yardley,Detroit Pistons,8,27.8 PPG
+1959,Points,Bob Pettit,St. Louis Hawks,1,29.2 PPG
+1960,Points,Wilt Chamberlain,Philadelphia Warriors,9,37.6 PPG
+1961,Points,Wilt Chamberlain,Philadelphia Warriors,9,38.4 PPG
+1962,Points,Wilt Chamberlain,Philadelphia Warriors,9,50.4 PPG
+1963,Points,Wilt Chamberlain,San Francisco Warriors,9,44.8 PPG
+1964,Points,Wilt Chamberlain,San Francisco Warriors,9,36.9 PPG
+1965,Points,Wilt Chamberlain,San Francisco Warriors / Philadelphia 76ers,20,34.7 PPG
+1966,Points,Wilt Chamberlain,Philadelphia 76ers,20,33.5 PPG
+1967,Points,Rick Barry,San Francisco Warriors,9,35.6 PPG
+1968,Points,Dave Bing,Detroit Pistons,8,27.1 PPG
+1969,Points,Elvin Hayes,San Diego Rockets,10,28.4 PPG
+1970,Points,Jerry West,Los Angeles Lakers,13,31.2 PPG
+1971,Points,Lew Alcindor,Milwaukee Bucks,15,31.7 PPG
+1972,Points,Kareem Abdul-Jabbar,Milwaukee Bucks,15,34.8 PPG
+1973,Points,Nate Archibald,Kansas City–Omaha Kings,23,34.0 PPG
+1974,Points,Bob McAdoo,Buffalo Braves,12,30.6 PPG
+1975,Points,Bob McAdoo,Buffalo Braves,12,34.5 PPG
+1976,Points,Bob McAdoo,Buffalo Braves,12,31.1 PPG
+1977,Points,Pete Maravich,New Orleans Jazz,26,31.1 PPG
+1978,Points,George Gervin,San Antonio Spurs,24,27.2 PPG
+1979,Points,George Gervin,San Antonio Spurs,24,29.6 PPG
+1980,Points,George Gervin,San Antonio Spurs,24,33.1 PPG
+1981,Points,Adrian Dantley,Utah Jazz,26,30.6 PPG
+1982,Points,George Gervin,San Antonio Spurs,24,32.3 PPG
+1983,Points,Alex English,Denver Nuggets,7,28.4 PPG
+1984,Points,Adrian Dantley,Utah Jazz,26,30.6 PPG
+1985,Points,Bernard King,New York Knicks,18,32.9 PPG
+1986,Points,Dominique Wilkins,Atlanta Hawks,1,30.3 PPG
+1987,Points,Michael Jordan,Chicago Bulls,4,37.1 PPG
+1988,Points,Michael Jordan,Chicago Bulls,4,35.0 PPG
+1989,Points,Michael Jordan,Chicago Bulls,4,32.5 PPG
+1990,Points,Michael Jordan,Chicago Bulls,4,33.6 PPG
+1991,Points,Michael Jordan,Chicago Bulls,4,31.5 PPG
+1992,Points,Michael Jordan,Chicago Bulls,4,30.1 PPG
+1993,Points,Michael Jordan,Chicago Bulls,4,32.6 PPG
+1994,Points,David Robinson,San Antonio Spurs,24,29.8 PPG
+1995,Points,Shaquille O'Neal,Orlando Magic,19,29.3 PPG
+1996,Points,Michael Jordan,Chicago Bulls,4,30.4 PPG
+1997,Points,Michael Jordan,Chicago Bulls,4,29.6 PPG
+1998,Points,Michael Jordan,Chicago Bulls,4,28.7 PPG
+1999,Points,Allen Iverson,Philadelphia 76ers,20,26.8 PPG
+2000,Points,Shaquille O'Neal,Los Angeles Lakers,13,29.7 PPG
+2001,Points,Allen Iverson,Philadelphia 76ers,20,31.1 PPG
+2002,Points,Allen Iverson,Philadelphia 76ers,20,31.4 PPG
+2003,Points,Tracy McGrady,Orlando Magic,19,32.1 PPG
+2004,Points,Tracy McGrady,Orlando Magic,19,28.0 PPG
+2005,Points,Allen Iverson,Philadelphia 76ers,20,30.7 PPG
+2006,Points,Kobe Bryant,Los Angeles Lakers,13,35.4 PPG
+2007,Points,Kobe Bryant,Los Angeles Lakers,13,31.6 PPG
+2008,Points,LeBron James,Cleveland Cavaliers,5,30.0 PPG
+2009,Points,Dwyane Wade,Miami Heat,14,30.2 PPG
+2010,Points,Kevin Durant,Oklahoma City Thunder,25,30.1 PPG
+2011,Points,Kevin Durant,Oklahoma City Thunder,25,27.7 PPG
+2012,Points,Kevin Durant,Oklahoma City Thunder,25,28.0 PPG
+2013,Points,Carmelo Anthony,New York Knicks,18,28.7 PPG
+2014,Points,Kevin Durant,Oklahoma City Thunder,25,32.0 PPG
+2015,Points,Russell Westbrook,Oklahoma City Thunder,25,28.1 PPG
+2016,Points,Stephen Curry,Golden State Warriors,9,30.1 PPG
+2017,Points,Russell Westbrook,Oklahoma City Thunder,25,31.6 PPG
+2018,Points,James Harden,Houston Rockets,10,30.4 PPG
+2019,Points,James Harden,Houston Rockets,10,36.1 PPG
+2020,Points,James Harden,Houston Rockets,10,34.3 PPG
+2021,Points,Stephen Curry,Golden State Warriors,9,32.0 PPG
+2022,Points,Joel Embiid,Philadelphia 76ers,20,30.6 PPG
+2023,Points,Joel Embiid,Philadelphia 76ers,20,33.1 PPG
+2024,Points,Luka Dončić,Dallas Mavericks,6,33.9 PPG
+2025,Points,Shai Gilgeous-Alexander,Oklahoma City Thunder,25,32.7 PPG
+2026,Points,Luka Dončić,Los Angeles Lakers,13,33.5 PPG
+1951,Rebounds,Dolph Schayes,Syracuse Nationals,20,16.4 RPG
+1952,Rebounds,Larry Foust,Fort Wayne Pistons,8,13.3 RPG
+1952,Rebounds,Mel Hutchins,Milwaukee Hawks,1,13.3 RPG
+1953,Rebounds,George Mikan,Minneapolis Lakers,13,14.4 RPG
+1954,Rebounds,Harry Gallatin,New York Knicks,18,15.2 RPG
+1955,Rebounds,Neil Johnston,Philadelphia Warriors,9,15.1 RPG
+1956,Rebounds,Bob Pettit,St. Louis Hawks,1,16.2 RPG
+1957,Rebounds,Maurice Stokes,Rochester Royals,23,17.4 RPG
+1958,Rebounds,Bill Russell,Boston Celtics,2,22.7 RPG
+1959,Rebounds,Bill Russell,Boston Celtics,2,23.0 RPG
+1960,Rebounds,Wilt Chamberlain,Philadelphia Warriors,9,27.0 RPG
+1961,Rebounds,Wilt Chamberlain,Philadelphia Warriors,9,27.2 RPG
+1962,Rebounds,Wilt Chamberlain,Philadelphia Warriors,9,25.6 RPG
+1963,Rebounds,Wilt Chamberlain,San Francisco Warriors,9,24.3 RPG
+1964,Rebounds,Bill Russell,Boston Celtics,2,24.7 RPG
+1965,Rebounds,Bill Russell,Boston Celtics,2,24.1 RPG
+1966,Rebounds,Wilt Chamberlain,Philadelphia 76ers,20,24.6 RPG
+1967,Rebounds,Wilt Chamberlain,Philadelphia 76ers,20,24.2 RPG
+1968,Rebounds,Wilt Chamberlain,Philadelphia 76ers,20,23.8 RPG
+1969,Rebounds,Wilt Chamberlain,Los Angeles Lakers,13,21.1 RPG
+1970,Rebounds,Elvin Hayes,San Diego Rockets,10,16.9 RPG
+1971,Rebounds,Wilt Chamberlain,Los Angeles Lakers,13,18.2 RPG
+1972,Rebounds,Wilt Chamberlain,Los Angeles Lakers,13,19.2 RPG
+1973,Rebounds,Wilt Chamberlain,Los Angeles Lakers,13,18.6 RPG
+1974,Rebounds,Elvin Hayes,Capital Bullets,27,18.1 RPG
+1975,Rebounds,Wes Unseld,Washington Bullets,27,14.8 RPG
+1976,Rebounds,Kareem Abdul-Jabbar,Los Angeles Lakers,13,16.9 RPG
+1977,Rebounds,Bill Walton,Portland Trail Blazers,22,14.4 RPG
+1978,Rebounds,Truck Robinson,New Orleans Jazz,26,15.7 RPG
+1979,Rebounds,Moses Malone,Houston Rockets,10,17.6 RPG
+1980,Rebounds,Swen Nater,San Diego Clippers,12,15.0 RPG
+1981,Rebounds,Moses Malone,Houston Rockets,10,14.8 RPG
+1982,Rebounds,Moses Malone,Houston Rockets,10,14.7 RPG
+1983,Rebounds,Moses Malone,Philadelphia 76ers,20,15.3 RPG
+1984,Rebounds,Moses Malone,Philadelphia 76ers,20,13.4 RPG
+1985,Rebounds,Moses Malone,Philadelphia 76ers,20,13.1 RPG
+1986,Rebounds,Bill Laimbeer,Detroit Pistons,8,13.1 RPG
+1987,Rebounds,Charles Barkley,Philadelphia 76ers,20,14.6 RPG
+1988,Rebounds,Michael Cage,Los Angeles Clippers,12,13.0 RPG
+1989,Rebounds,Hakeem Olajuwon,Houston Rockets,10,13.5 RPG
+1990,Rebounds,Hakeem Olajuwon,Houston Rockets,10,14.0 RPG
+1991,Rebounds,David Robinson,San Antonio Spurs,24,13.0 RPG
+1992,Rebounds,Dennis Rodman,Detroit Pistons,8,18.7 RPG
+1993,Rebounds,Dennis Rodman,Detroit Pistons,8,18.3 RPG
+1994,Rebounds,Dennis Rodman,San Antonio Spurs,24,17.3 RPG
+1995,Rebounds,Dennis Rodman,San Antonio Spurs,24,16.8 RPG
+1996,Rebounds,Dennis Rodman,Chicago Bulls,4,14.9 RPG
+1997,Rebounds,Dennis Rodman,Chicago Bulls,4,16.1 RPG
+1998,Rebounds,Dennis Rodman,Chicago Bulls,4,15.0 RPG
+1999,Rebounds,Chris Webber,Sacramento Kings,23,13.0 RPG
+2000,Rebounds,Dikembe Mutombo,Atlanta Hawks,1,14.1 RPG
+2001,Rebounds,Dikembe Mutombo,Atlanta Hawks / Philadelphia 76ers,20,13.5 RPG
+2002,Rebounds,Ben Wallace,Detroit Pistons,8,13.0 RPG
+2003,Rebounds,Ben Wallace,Detroit Pistons,8,15.4 RPG
+2004,Rebounds,Kevin Garnett,Minnesota Timberwolves,16,13.9 RPG
+2005,Rebounds,Kevin Garnett,Minnesota Timberwolves,16,13.5 RPG
+2006,Rebounds,Kevin Garnett,Minnesota Timberwolves,16,12.7 RPG
+2007,Rebounds,Kevin Garnett,Minnesota Timberwolves,16,12.8 RPG
+2008,Rebounds,Dwight Howard,Orlando Magic,19,14.2 RPG
+2009,Rebounds,Dwight Howard,Orlando Magic,19,13.8 RPG
+2010,Rebounds,Dwight Howard,Orlando Magic,19,13.2 RPG
+2011,Rebounds,Kevin Love,Minnesota Timberwolves,16,15.2 RPG
+2012,Rebounds,Dwight Howard,Orlando Magic,19,14.5 RPG
+2013,Rebounds,Dwight Howard,Los Angeles Lakers,13,12.4 RPG
+2014,Rebounds,DeAndre Jordan,Los Angeles Clippers,12,13.6 RPG
+2015,Rebounds,DeAndre Jordan,Los Angeles Clippers,12,14.9 RPG
+2016,Rebounds,Andre Drummond,Detroit Pistons,8,14.8 RPG
+2017,Rebounds,Hassan Whiteside,Miami Heat,14,14.1 RPG
+2018,Rebounds,Andre Drummond,Detroit Pistons,8,16.0 RPG
+2019,Rebounds,Andre Drummond,Detroit Pistons,8,15.6 RPG
+2020,Rebounds,Andre Drummond,Detroit Pistons / Cleveland Cavaliers,5,15.2 RPG
+2021,Rebounds,Clint Capela,Atlanta Hawks,1,14.3 RPG
+2022,Rebounds,Rudy Gobert,Utah Jazz,26,14.7 RPG
+2023,Rebounds,Domantas Sabonis,Sacramento Kings,23,12.3 RPG
+2024,Rebounds,Domantas Sabonis,Sacramento Kings,23,13.7 RPG
+2025,Rebounds,Domantas Sabonis,Sacramento Kings,23,13.9 RPG
+2026,Rebounds,Nikola Jokić,Denver Nuggets,7,12.9 RPG
+1947,Assists,Ernie Calverley,Providence Steamrollers,,3.4 APG
+1948,Assists,Howie Dallmar,Philadelphia Warriors,9,2.5 APG
+1949,Assists,Bob Davies,Rochester Royals,23,5.3 APG
+1950,Assists,Dick McGuire,New York Knicks,18,5.7 APG
+1951,Assists,Andy Phillip,Philadelphia Warriors,9,6.3 APG
+1952,Assists,Andy Phillip,Philadelphia Warriors,9,8.2 APG
+1953,Assists,Bob Cousy,Boston Celtics,2,7.7 APG
+1954,Assists,Bob Cousy,Boston Celtics,2,7.2 APG
+1955,Assists,Bob Cousy,Boston Celtics,2,7.8 APG
+1956,Assists,Bob Cousy,Boston Celtics,2,8.9 APG
+1957,Assists,Bob Cousy,Boston Celtics,2,7.5 APG
+1958,Assists,Bob Cousy,Boston Celtics,2,7.1 APG
+1959,Assists,Bob Cousy,Boston Celtics,2,8.6 APG
+1960,Assists,Bob Cousy,Boston Celtics,2,9.5 APG
+1961,Assists,Oscar Robertson,Cincinnati Royals,23,9.7 APG
+1962,Assists,Oscar Robertson,Cincinnati Royals,23,11.4 APG
+1963,Assists,Guy Rodgers,San Francisco Warriors,9,10.4 APG
+1964,Assists,Oscar Robertson,Cincinnati Royals,23,11.0 APG
+1965,Assists,Oscar Robertson,Cincinnati Royals,23,11.5 APG
+1966,Assists,Oscar Robertson,Cincinnati Royals,23,11.1 APG
+1967,Assists,Guy Rodgers,Chicago Bulls,4,11.2 APG
+1968,Assists,Wilt Chamberlain,Philadelphia 76ers,20,8.6 APG
+1969,Assists,Oscar Robertson,Cincinnati Royals,23,9.8 APG
+1970,Assists,Lenny Wilkens,Seattle SuperSonics,25,9.1 APG
+1971,Assists,Norm Van Lier,Cincinnati Royals,23,10.2 APG
+1972,Assists,Jerry West,Los Angeles Lakers,13,9.7 APG
+1973,Assists,Nate Archibald,Kansas City–Omaha Kings,23,11.4 APG
+1974,Assists,Ernie DiGregorio,Buffalo Braves,12,8.2 APG
+1975,Assists,Kevin Porter,Washington Bullets,27,8.0 APG
+1976,Assists,Slick Watts,Seattle SuperSonics,25,8.1 APG
+1977,Assists,Don Buse,Indiana Pacers,11,8.5 APG
+1978,Assists,Kevin Porter,Detroit Pistons / New Jersey Nets,17,10.2 APG
+1979,Assists,Kevin Porter,Detroit Pistons,8,13.4 APG
+1980,Assists,Michael Ray Richardson,New York Knicks,18,10.2 APG
+1981,Assists,Kevin Porter,Washington Bullets,27,9.1 APG
+1982,Assists,Johnny Moore,San Antonio Spurs,24,9.7 APG
+1983,Assists,Magic Johnson,Los Angeles Lakers,13,10.5 APG
+1984,Assists,Magic Johnson,Los Angeles Lakers,13,13.1 APG
+1985,Assists,Isiah Thomas,Detroit Pistons,8,13.9 APG
+1986,Assists,Magic Johnson,Los Angeles Lakers,13,12.6 APG
+1987,Assists,Magic Johnson,Los Angeles Lakers,13,12.2 APG
+1988,Assists,John Stockton,Utah Jazz,26,13.8 APG
+1989,Assists,John Stockton,Utah Jazz,26,13.6 APG
+1990,Assists,John Stockton,Utah Jazz,26,14.5 APG
+1991,Assists,John Stockton,Utah Jazz,26,14.2 APG
+1992,Assists,John Stockton,Utah Jazz,26,13.7 APG
+1993,Assists,John Stockton,Utah Jazz,26,12.0 APG
+1994,Assists,John Stockton,Utah Jazz,26,12.6 APG
+1995,Assists,John Stockton,Utah Jazz,26,12.3 APG
+1996,Assists,John Stockton,Utah Jazz,26,11.2 APG
+1997,Assists,Mark Jackson,Denver Nuggets / Indiana Pacers,11,11.4 APG
+1998,Assists,Rod Strickland,Washington Wizards,27,10.5 APG
+1999,Assists,Jason Kidd,Phoenix Suns,21,10.8 APG
+2000,Assists,Jason Kidd,Phoenix Suns,21,10.1 APG
+2001,Assists,Jason Kidd,Phoenix Suns,21,9.8 APG
+2002,Assists,Andre Miller,Cleveland Cavaliers,5,10.9 APG
+2003,Assists,Jason Kidd,New Jersey Nets,17,8.9 APG
+2004,Assists,Jason Kidd,New Jersey Nets,17,9.2 APG
+2005,Assists,Steve Nash,Phoenix Suns,21,11.5 APG
+2006,Assists,Steve Nash,Phoenix Suns,21,10.5 APG
+2007,Assists,Steve Nash,Phoenix Suns,21,11.6 APG
+2008,Assists,Chris Paul,New Orleans Hornets,3,11.6 APG
+2009,Assists,Chris Paul,New Orleans Hornets,3,11.0 APG
+2010,Assists,Steve Nash,Phoenix Suns,21,11.0 APG
+2011,Assists,Steve Nash,Phoenix Suns,21,11.4 APG
+2012,Assists,Rajon Rondo,Boston Celtics,2,11.7 APG
+2013,Assists,Rajon Rondo,Boston Celtics,2,11.1 APG
+2014,Assists,Chris Paul,Los Angeles Clippers,12,10.7 APG
+2015,Assists,Chris Paul,Los Angeles Clippers,12,10.2 APG
+2016,Assists,Rajon Rondo,Sacramento Kings,23,11.7 APG
+2017,Assists,James Harden,Houston Rockets,10,11.2 APG
+2018,Assists,Russell Westbrook,Oklahoma City Thunder,25,10.2 APG
+2019,Assists,Russell Westbrook,Oklahoma City Thunder,25,10.7 APG
+2020,Assists,LeBron James,Los Angeles Lakers,13,10.2 APG
+2021,Assists,Russell Westbrook,Washington Wizards,27,11.7 APG
+2022,Assists,Chris Paul,Phoenix Suns,21,10.8 APG
+2023,Assists,James Harden,Philadelphia 76ers,20,10.7 APG
+2024,Assists,Tyrese Haliburton,Indiana Pacers,11,10.9 APG
+2025,Assists,Trae Young,Atlanta Hawks,1,11.6 APG
+2026,Assists,Nikola Jokić,Denver Nuggets,7,10.7 APG

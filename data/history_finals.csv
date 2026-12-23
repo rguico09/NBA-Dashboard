@@ -1,0 +1,81 @@
+season,champion,champion_id,champion_seed,champion_coach,runner_up,runner_up_id,runner_up_seed,runner_up_coach,wins,losses
+1947,Philadelphia Warriors,9,2,Eddie Gottlieb,Chicago Stags,,1,Harold Olsen,4,1
+1948,Baltimore Bullets,,2,Buddy Jeannette,Philadelphia Warriors,9,1,Eddie Gottlieb,4,2
+1949,Minneapolis Lakers,13,2,John Kundla,Washington Capitols,,1,Red Auerbach,4,2
+1950,Minneapolis Lakers,13,1,John Kundla,Syracuse Nationals,20,1,Al Cervi,4,2
+1951,Rochester Royals,23,2,Les Harrison,New York Knicks,18,3,Joe Lapchick,4,3
+1952,Minneapolis Lakers,13,2,John Kundla,New York Knicks,18,3,Joe Lapchick,4,3
+1953,Minneapolis Lakers,13,1,John Kundla,New York Knicks,18,1,Joe Lapchick,4,1
+1954,Minneapolis Lakers,13,1,John Kundla,Syracuse Nationals,20,1,Al Cervi,4,3
+1955,Syracuse Nationals,20,1,Al Cervi,Fort Wayne Pistons,8,1,Charles Eckman,4,3
+1956,Philadelphia Warriors,9,1,George Senesky,Fort Wayne Pistons,8,1,Charles Eckman,4,1
+1957,Boston Celtics,2,1,Red Auerbach,St. Louis Hawks,1,1,Alex Hannum,4,3
+1958,St. Louis Hawks,1,1,Alex Hannum,Boston Celtics,2,1,Red Auerbach,4,2
+1959,Boston Celtics,2,1,Red Auerbach,Minneapolis Lakers,13,2,John Kundla,4,0
+1960,Boston Celtics,2,1,Red Auerbach,St. Louis Hawks,1,1,Ed Macauley,4,3
+1961,Boston Celtics,2,1,Red Auerbach,St. Louis Hawks,1,1,Paul Seymour,4,1
+1962,Boston Celtics,2,1,Red Auerbach,Los Angeles Lakers,13,1,Fred Schaus,4,3
+1963,Boston Celtics,2,1,Red Auerbach,Los Angeles Lakers,13,1,Fred Schaus,4,2
+1964,Boston Celtics,2,1,Red Auerbach,San Francisco Warriors,9,1,Alex Hannum,4,1
+1965,Boston Celtics,2,1,Red Auerbach,Los Angeles Lakers,13,1,Fred Schaus,4,1
+1966,Boston Celtics,2,2,Red Auerbach,Los Angeles Lakers,13,1,Fred Schaus,4,3
+1967,Philadelphia 76ers,20,1,Alex Hannum,San Francisco Warriors,9,1,Bill Sharman,4,2
+1968,Boston Celtics,2,2,Bill Russell,Los Angeles Lakers,13,2,Butch van Breda Kolff,4,2
+1969,Boston Celtics,2,4,Bill Russell,Los Angeles Lakers,13,1,Butch van Breda Kolff,4,3
+1970,New York Knicks,18,1,Red Holzman,Los Angeles Lakers,13,2,Joe Mullaney,4,3
+1971,Milwaukee Bucks,15,1,Larry Costello,Baltimore Bullets,27,1,Gene Shue,4,0
+1972,Los Angeles Lakers,13,1,Bill Sharman,New York Knicks,18,2,Red Holzman,4,1
+1973,New York Knicks,18,2,Red Holzman,Los Angeles Lakers,13,2,Bill Sharman,4,1
+1974,Boston Celtics,2,1,Tom Heinsohn,Milwaukee Bucks,15,1,Larry Costello,4,3
+1975,Golden State Warriors,9,1,Al Attles,Washington Bullets,27,2,K.C. Jones,4,0
+1976,Boston Celtics,2,1,Tom Heinsohn,Phoenix Suns,21,3,John MacLeod,4,2
+1977,Portland Trail Blazers,22,3,Jack Ramsay,Philadelphia 76ers,20,1,Gene Shue,4,2
+1978,Washington Bullets,27,3,Dick Motta,Seattle SuperSonics,25,4,Lenny Wilkens,4,3
+1979,Seattle SuperSonics,25,1,Lenny Wilkens,Washington Bullets,27,1,Dick Motta,4,1
+1980,Los Angeles Lakers,13,1,Paul Westhead,Philadelphia 76ers,20,3,Billy Cunningham,4,2
+1981,Boston Celtics,2,1,Bill Fitch,Houston Rockets,10,6,Del Harris,4,2
+1982,Los Angeles Lakers,13,1,Pat Riley,Philadelphia 76ers,20,3,Billy Cunningham,4,2
+1983,Philadelphia 76ers,20,1,Billy Cunningham,Los Angeles Lakers,13,1,Pat Riley,4,0
+1984,Boston Celtics,2,1,K.C. Jones,Los Angeles Lakers,13,1,Pat Riley,4,3
+1985,Los Angeles Lakers,13,1,Pat Riley,Boston Celtics,2,1,K.C. Jones,4,2
+1986,Boston Celtics,2,1,K.C. Jones,Houston Rockets,10,2,Bill Fitch,4,2
+1987,Los Angeles Lakers,13,1,Pat Riley,Boston Celtics,2,1,K.C. Jones,4,2
+1988,Los Angeles Lakers,13,1,Pat Riley,Detroit Pistons,8,2,Chuck Daly,4,3
+1989,Detroit Pistons,8,1,Chuck Daly,Los Angeles Lakers,13,1,Pat Riley,4,0
+1990,Detroit Pistons,8,1,Chuck Daly,Portland Trail Blazers,22,3,Rick Adelman,4,1
+1991,Chicago Bulls,4,1,Phil Jackson,Los Angeles Lakers,13,3,Mike Dunleavy,4,1
+1992,Chicago Bulls,4,1,Phil Jackson,Portland Trail Blazers,22,1,Rick Adelman,4,2
+1993,Chicago Bulls,4,2,Phil Jackson,Phoenix Suns,21,1,Paul Westphal,4,2
+1994,Houston Rockets,10,2,Rudy Tomjanovich,New York Knicks,18,2,Pat Riley,4,3
+1995,Houston Rockets,10,6,Rudy Tomjanovich,Orlando Magic,19,1,Brian Hill,4,0
+1996,Chicago Bulls,4,1,Phil Jackson,Seattle SuperSonics,25,1,George Karl,4,2
+1997,Chicago Bulls,4,1,Phil Jackson,Utah Jazz,26,1,Jerry Sloan,4,2
+1998,Chicago Bulls,4,1,Phil Jackson,Utah Jazz,26,1,Jerry Sloan,4,2
+1999,San Antonio Spurs,24,1,Gregg Popovich,New York Knicks,18,8,Jeff Van Gundy,4,1
+2000,Los Angeles Lakers,13,1,Phil Jackson,Indiana Pacers,11,1,Larry Bird,4,2
+2001,Los Angeles Lakers,13,2,Phil Jackson,Philadelphia 76ers,20,1,Larry Brown,4,1
+2002,Los Angeles Lakers,13,3,Phil Jackson,New Jersey Nets,17,1,Byron Scott,4,0
+2003,San Antonio Spurs,24,1,Gregg Popovich,New Jersey Nets,17,2,Byron Scott,4,2
+2004,Detroit Pistons,8,3,Larry Brown,Los Angeles Lakers,13,2,Phil Jackson,4,1
+2005,San Antonio Spurs,24,2,Gregg Popovich,Detroit Pistons,8,2,Larry Brown,4,3
+2006,Miami Heat,14,2,Pat Riley,Dallas Mavericks,6,4,Avery Johnson,4,2
+2007,San Antonio Spurs,24,3,Gregg Popovich,Cleveland Cavaliers,5,2,Mike Brown,4,0
+2008,Boston Celtics,2,1,Doc Rivers,Los Angeles Lakers,13,1,Phil Jackson,4,2
+2009,Los Angeles Lakers,13,1,Phil Jackson,Orlando Magic,19,3,Stan Van Gundy,4,1
+2010,Los Angeles Lakers,13,1,Phil Jackson,Boston Celtics,2,4,Doc Rivers,4,3
+2011,Dallas Mavericks,6,3,Rick Carlisle,Miami Heat,14,2,Erik Spoelstra,4,2
+2012,Miami Heat,14,2,Erik Spoelstra,Oklahoma City Thunder,25,2,Scott Brooks,4,1
+2013,Miami Heat,14,1,Erik Spoelstra,San Antonio Spurs,24,2,Gregg Popovich,4,3
+2014,San Antonio Spurs,24,1,Gregg Popovich,Miami Heat,14,2,Erik Spoelstra,4,1
+2015,Golden State Warriors,9,1,Steve Kerr,Cleveland Cavaliers,5,2,David Blatt,4,2
+2016,Cleveland Cavaliers,5,1,Tyronn Lue,Golden State Warriors,9,1,Steve Kerr,4,3
+2017,Golden State Warriors,9,1,Steve Kerr,Cleveland Cavaliers,5,2,Tyronn Lue,4,1
+2018,Golden State Warriors,9,2,Steve Kerr,Cleveland Cavaliers,5,4,Tyronn Lue,4,0
+2019,Toronto Raptors,28,2,Nick Nurse,Golden State Warriors,9,1,Steve Kerr,4,2
+2020,Los Angeles Lakers,13,1,Frank Vogel,Miami Heat,14,5,Erik Spoelstra,4,2
+2021,Milwaukee Bucks,15,3,Mike Budenholzer,Phoenix Suns,21,2,Monty Williams,4,2
+2022,Golden State Warriors,9,3,Steve Kerr,Boston Celtics,2,2,Ime Udoka,4,2
+2023,Denver Nuggets,7,1,Michael Malone,Miami Heat,14,8,Erik Spoelstra,4,1
+2024,Boston Celtics,2,1,Joe Mazzulla,Dallas Mavericks,6,5,Jason Kidd,4,1
+2025,Oklahoma City Thunder,25,1,Mark Daigneault,Indiana Pacers,11,4,Rick Carlisle,4,3
+2026,New York Knicks,18,3,Mike Brown,San Antonio Spurs,24,2,Mitch Johnson,4,1

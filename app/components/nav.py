@@ -9,6 +9,7 @@ PAGES = {
     "/player": "views/player.py",
     "/schedule": "views/schedule.py",
     "/leaders": "views/leaders.py",
+    "/history": "views/history.py",
 }
 
 # Links keep real hrefs, so keyboard use, middle-click and "open in new tab" still work.

@@ -6,7 +6,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
-from logic import build_bracket, game_log, leaders, player_averages  # noqa: E402
+from logic import (  # noqa: E402
+    build_bracket, game_log, leaders, match_player, player_averages, season_name, titles_by_franchise)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
 
@@ -108,3 +109,30 @@ def test_play_in_matchups():
 def test_missing_seed_is_an_error():
     with pytest.raises(ValueError, match="8"):
         build_bracket({s: t for s, t in SEEDS.items() if s != 8})
+
+
+def test_season_name_crosses_the_century():
+    assert [season_name(s) for s in (1947, 2000, 2026)] == ["1946-47", "1999-00", "2025-26"]
+
+
+def test_titles_follow_a_franchise_through_a_move_but_not_a_folded_namesake():
+    finals = pd.DataFrame({
+        "season": [1948, 1971, 1978, 1979],
+        "champion": ["Baltimore Bullets", "Bucks", "Washington Bullets", "Sonics"],
+        "champion_id": pd.array([None, 15, 27, 25], dtype="Int64"),
+        "runner_up": ["Warriors", "Baltimore Bullets", "Sonics", "Washington Bullets"],
+        "runner_up_id": pd.array([9, 27, 25, 27], dtype="Int64"),
+    })
+    out = titles_by_franchise(finals)
+    wizards = out[out["team_id"].eq(27).fillna(False)].iloc[0]
+    assert (wizards.titles, wizards.appearances, wizards.years_won) == (1, 3, [1978])
+    folded = out[out["team_id"].isna()].iloc[0]
+    assert (folded["name"], folded.titles, folded.appearances) == ("Baltimore Bullets", 1, 1)
+
+
+def test_match_player_ignores_accents_and_skips_later_namesakes():
+    rosters = pd.DataFrame({"player_id": [1, 2], "name": ["Nikola Jokic", "Larry Johnson"],
+                            "experience": [12, 3]})
+    assert match_player("Nikola Jokić", 2021, rosters, 2027) == 1
+    assert match_player("Larry Johnson", 1992, rosters, 2027) is None
+    assert match_player("Nobody", 2021, rosters, 2027) is None

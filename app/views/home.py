@@ -1,7 +1,7 @@
 import streamlit as st
 
 import data
-from components import ui
+from components import refresh, ui
 from logic import leaders
 
 RESULTS_SHOWN = 6
@@ -11,6 +11,7 @@ teams, games, today = data.teams(), data.games(), data.today()
 st.title(f"NBA {data.season_label()}")
 updated = data.last_updated()
 st.caption(f"Data updated {updated:%b} {updated.day}, {updated.hour % 12 or 12}:{updated:%M %p} ET")
+refresh.button()
 
 main, side = st.columns([2, 1], gap="medium")
 
