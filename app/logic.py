@@ -1,4 +1,6 @@
-"""Pure calculations behind the dashboard: player averages and the playoff bracket."""
+"""Pure calculations behind the dashboard: averages, the playoff bracket and past titles."""
+
+import unicodedata
 
 import pandas as pd
 
@@ -103,3 +105,47 @@ def build_bracket(seeds: dict) -> dict:
         ],
         "first_round": [(slot(high), slot(low)) for high, low in FIRST_ROUND],
     }
+
+
+def season_name(season: int) -> str:
+    """2026 -> '2025-26'."""
+    return f"{season - 1}-{season % 100:02d}"
+
+
+def titles_by_franchise(finals: pd.DataFrame) -> pd.DataFrame:
+    """Titles and Finals appearances per franchise, most titles first.
+
+    Teams that moved or changed names count as one franchise (same id). Teams
+    that folded have no id, so their name identifies them.
+    """
+    sides = []
+    for side, won in (("champion", True), ("runner_up", False)):
+        rows = finals[["season", side, f"{side}_id"]].copy()
+        rows.columns = ["season", "name", "team_id"]
+        rows["won"] = won
+        sides.append(rows)
+    rows = pd.concat(sides).sort_values("season")
+    rows["franchise"] = rows["team_id"].astype("object").where(rows["team_id"].notna(), rows["name"])
+    out = pd.DataFrame([
+        {"team_id": group["team_id"].iloc[0], "name": group["name"].iloc[-1],
+         "titles": int(group["won"].sum()), "appearances": len(group),
+         "years_won": group.loc[group["won"], "season"].tolist()}
+        for _, group in rows.groupby("franchise", sort=False)])
+    return out.sort_values(["titles", "appearances", "name"], ascending=[False, False, True],
+                           ignore_index=True)
+
+
+def _plain_name(name):
+    letters = unicodedata.normalize("NFKD", name)
+    return "".join(c for c in letters if c.isalnum()).lower()
+
+
+def match_player(name: str, season: int, rosters: pd.DataFrame, current_season: int):
+    """The player_id of a current player with this name, or None.
+
+    Accents and punctuation are ignored. Players who were not yet in the league
+    that season are skipped, so a namesake is not linked by mistake.
+    """
+    known = rosters[rosters["name"].map(_plain_name) == _plain_name(name)]
+    known = known[current_season - known["experience"].fillna(0) <= season]
+    return int(known["player_id"].iloc[0]) if len(known) == 1 else None

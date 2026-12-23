@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from components import nav, ui
+from components import nav, refresh, ui
 from data import DB_PATH
 
 st.set_page_config(page_title="NBA Dashboard", page_icon="🏀", layout="wide")
@@ -14,6 +14,7 @@ page = st.navigation(
             st.Page("views/home.py", title="Home", default=True),
             st.Page("views/teams.py", title="Teams", url_path="teams"),
             st.Page("views/schedule.py", title="Schedule", url_path="schedule"),
+            st.Page("views/history.py", title="History", url_path="history"),
             st.Page("views/player.py", title="Player", url_path="player", visibility="hidden"),
         ],
         "Standings": [
@@ -30,7 +31,8 @@ page = st.navigation(
 )
 
 if not DB_PATH.exists():
-    st.error("No data yet. Run `python pipeline/refresh_dashboard.py`, then reload this page.")
+    st.info("No data yet. Select “Refresh data” to download it.")
+    refresh.button()
     st.stop()
 
 nav.mount()

@@ -1,4 +1,4 @@
-"""Read-only access to data/dashboard.db. Nothing here (or in any page) calls an API."""
+"""Read-only access to data/dashboard.db and the history CSVs. Only the refresh script calls an API."""
 
 import sqlite3
 from datetime import datetime
@@ -8,9 +8,10 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import streamlit as st
 
-from logic import player_averages
+from logic import player_averages, season_name
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "dashboard.db"
+DATA = Path(__file__).resolve().parent.parent / "data"
+DB_PATH = DATA / "dashboard.db"
 EASTERN = ZoneInfo("America/New_York")
 
 
@@ -52,6 +53,23 @@ def games():
     return df
 
 
+@st.cache_data(show_spinner=False, max_entries=4)
+def _csv(name, version):
+    return pd.read_csv(DATA / name, dtype={"team_id": "Int64", "champion_id": "Int64", "runner_up_id": "Int64"},
+                       keep_default_na=False, na_values={c: [""] for c in ("team_id", "champion_id", "runner_up_id")})
+
+
+def history(name):
+    """Past seasons: "finals" (one row each) or "awards" (one row per winner)."""
+    path = DATA / f"history_{name}.csv"
+    return _csv(path.name, path.stat().st_mtime)
+
+
+def current_season():
+    """The year the season in the database ends in."""
+    return int(table("meta").set_index("key").loc["season", "value"])
+
+
 def last_updated():
     """The oldest table refresh time, so one stale table is not hidden by the others."""
     meta = table("meta")
@@ -60,8 +78,7 @@ def last_updated():
 
 
 def season_label():
-    season = int(table("meta").set_index("key").loc["season", "value"])
-    return f"{season - 1}-{season % 100:02d}"
+    return season_name(current_season())
 
 
 def today():
