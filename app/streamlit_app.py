@@ -15,6 +15,7 @@ page = st.navigation(
             st.Page("views/teams.py", title="Teams", url_path="teams"),
             st.Page("views/schedule.py", title="Schedule", url_path="schedule"),
             st.Page("views/history.py", title="History", url_path="history"),
+            st.Page("views/records.py", title="Records", url_path="records"),
             st.Page("views/player.py", title="Player", url_path="player", visibility="hidden"),
         ],
         "Standings": [

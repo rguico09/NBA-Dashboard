@@ -89,19 +89,24 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def fetch(page):
-    """All tables on a Wikipedia page."""
+def download(page):
+    """The HTML of a Wikipedia page."""
     request = Request(f"https://en.wikipedia.org/wiki/{page}",
                       headers={"User-Agent": "nba-history-builder/1.0"})
     context = ssl.create_default_context(cafile=certifi.where())
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             with urlopen(request, timeout=30, context=context) as response:
-                return pd.read_html(io.StringIO(response.read().decode("utf-8")))
+                return response.read().decode("utf-8")
         except OSError:
             if attempt == MAX_ATTEMPTS:
                 raise
             time.sleep(2 * attempt)
+
+
+def fetch(page):
+    """All tables on a Wikipedia page."""
+    return pd.read_html(io.StringIO(download(page)))
 
 
 def clean(value):

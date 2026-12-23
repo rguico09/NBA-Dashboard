@@ -1,0 +1,147 @@
+"""Build data/records.csv, the all-time NBA records, from Wikipedia's lists.
+
+Career totals grow as active players add to them, so run this whenever they
+should be brought up to date:
+
+    python pipeline/build_records.py
+
+Only regular-season records are kept. Each ranking holds every row placed 10th
+or better, so ties can make it longer than 10. Seasons still in progress are left
+out of the team records. Nothing is written unless every check passes.
+"""
+
+import io
+import re
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+import pandas as pd
+
+from build_history import DATA, clean, download, find_table, require, season_year, team_id
+
+PLACES = 10
+PLAYOFF_COLOR = "#AFE6BA"  # the lists mark playoff games only by coloring the row or its cells
+DATE = r"(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}"
+
+# record: (page, column holding the number)
+SINGLE_GAME = {
+    "Points": ("List_of_NBA_single-game_scoring_leaders", "Points"),
+    "Rebounds": ("List_of_NBA_single-game_rebounding_leaders", "Rebounds"),
+    "Assists": ("List_of_NBA_single-game_assists_leaders", "Assists"),
+    "Steals": ("List_of_NBA_single-game_steals_leaders", "Steals"),
+    "Blocks": ("List_of_NBA_single-game_blocks_leaders", "Blocks"),
+    "Three-pointers": ("List_of_NBA_single-game_3-point_scoring_leaders", "3PM"),
+}
+# record: (page, player column, total column, per-game column)
+CAREER = {
+    "Points": ("List_of_NBA_career_scoring_leaders", "Player", "Total points", "Points per game"),
+    "Rebounds": ("List_of_NBA_career_rebounding_leaders", "Player", "Total rebounds", "Rebounds per game average"),
+    "Assists": ("List_of_NBA_career_assists_leaders", "Player", "Total assists", "Assists per game average"),
+    "Steals": ("List_of_NBA_career_steals_leaders", "Player", "Total steals", "Steals per game average"),
+    "Blocks": ("List_of_NBA_career_blocks_leaders", "Player", "Total blocks", "Blocks per game average"),
+    "Three-pointers": ("List_of_NBA_career_3-point_scoring_leaders", "Name",
+                       "Total 3-point field goals made", "3-point field goals made per game"),
+    "Games played": ("List_of_NBA_career_games_played_leaders", "Player", "Games played", None),
+}
+TEAMS = "List_of_NBA_teams_by_single_season_win_percentage"
+
+COLUMNS = ["kind", "record", "rank", "value", "name", "active", "team", "team_id", "opponent",
+           "date", "season", "detail", "as_of"]
+
+
+def ranked(rows, record, ascending=False, by="value"):
+    """Rows placed 10th or better, with equal results sharing a place."""
+    out = pd.DataFrame(rows)
+    out["rank"] = out[by].rank(method="min", ascending=ascending).astype(int)
+    out = out[out["rank"] <= PLACES].sort_values("rank", kind="stable")
+    require(len(out) >= PLACES, f"{record}: only {len(out)} rows")
+    return out.assign(record=record)
+
+
+def is_active(name):
+    return "^" in name
+
+
+def build_single_game(record, page):
+    _, column = SINGLE_GAME[record]
+    playoff_dates = {found for row in re.findall(r"<tr\b.*?</tr>", page, flags=re.S) if PLAYOFF_COLOR in row
+                     for found in re.findall(DATE, re.sub(r"<[^>]+>", "", row))}
+    if "Occurred in playoff competition" in page:
+        require(playoff_dates, f"{record}: playoff games are no longer marked the same way")
+    table = find_table(pd.read_html(io.StringIO(page)), column, "Player", "Team", "Opponent", "Date")
+    rows = []
+    for row in table.dropna(subset=[column, "Player", "Date"]).to_dict("records"):
+        found = re.search(DATE, str(row["Date"]))
+        require(found, f"{record}: unreadable date {row['Date']!r}")
+        if found[0] in playoff_dates:
+            continue
+        day = pd.to_datetime(found[0], format="%B %d, %Y")
+        season = day.year + (day.month >= 9)
+        team = clean(row["Team"])
+        rows.append({"value": int(row[column]), "name": clean(row["Player"]), "active": is_active(row["Player"]),
+                     "team": team, "team_id": team_id(team, season), "opponent": clean(row["Opponent"]),
+                     "date": f"{day:%Y-%m-%d}", "season": season})
+    return ranked(rows, record).assign(kind="game")
+
+
+def build_career(record, page):
+    _, player, total, average = CAREER[record]
+    table = find_table(pd.read_html(io.StringIO(page)), "Rank", player, total, *([average] if average else []))
+    rows = []
+    for row in table.dropna(subset=["Rank", player, total]).to_dict("records"):
+        value = int(row[total])
+        if average is None:
+            detail = f"{int(row['Seasons'])} seasons"
+        else:
+            detail = f"{row[average]:.1f} per game"
+            if "Games played" in row:
+                games = int(row["Games played"])
+                require(abs(value / games - row[average]) < 0.06, f"{record}: average does not match for {row[player]}")
+                detail = f"{games:,} games · {detail}"
+        rows.append({"value": value, "name": clean(row[player]), "active": is_active(row[player]), "detail": detail})
+    return ranked(rows, record).assign(kind="career")
+
+
+def build_teams(page, last):
+    """Best and worst records by winning percentage, through the last finished season."""
+    tables = [t for t in pd.read_html(io.StringIO(page)) if ("Regular season", "PCT") in t.columns]
+    require(len(tables) == 2, f"expected best and worst team tables, got {len(tables)}")
+    out = []
+    for record, table in zip(("Best record", "Worst record"), tables):
+        rows = []
+        for row in table.to_dict("records"):
+            season = season_year(row[("Season", "Season")])
+            if season > last:
+                continue
+            wins, losses = int(row[("Regular season", "W")]), int(row[("Regular season", "L")])
+            pct = wins / (wins + losses)
+            name = clean(row[("Team", "Team")])
+            require(abs(pct - float(row[("Regular season", "PCT")])) < 0.001, f"percentage mismatch: {name} {season}")
+            result = clean(row.get(("Postseason", "Results"), ""))
+            rows.append({"pct": pct, "value": f"{wins}–{losses}", "name": name, "active": False, "team": name,
+                         "team_id": team_id(name, season), "season": season, "detail": result})
+        worst = record == "Worst record"
+        require((min if worst else max)(r["pct"] for r in rows) == rows[0]["pct"], f"{record}: tables out of order")
+        out.append(ranked(rows, record, ascending=worst, by="pct").assign(kind="team"))
+    return out
+
+
+def main():
+    last = int(pd.read_csv(DATA / "history_finals.csv")["season"].max())
+    names = [TEAMS, *(spec[0] for spec in [*SINGLE_GAME.values(), *CAREER.values()])]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pages = dict(zip(names, pool.map(download, names)))
+
+    out = pd.concat([
+        *(build_single_game(record, pages[spec[0]]) for record, spec in SINGLE_GAME.items()),
+        *(build_career(record, pages[spec[0]]) for record, spec in CAREER.items()),
+        *build_teams(pages[TEAMS], last),
+    ], ignore_index=True).assign(as_of=date.today().isoformat())
+    for column in ("team_id", "season"):
+        out[column] = out[column].astype("Int64")
+    out[COLUMNS].to_csv(DATA / "records.csv", index=False)
+    print(f"records: {len(out)} rows in {out.groupby(['kind', 'record']).ngroups} rankings")
+
+
+if __name__ == "__main__":
+    main()

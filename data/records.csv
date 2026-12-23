@@ -1,0 +1,186 @@
+kind,record,rank,value,name,active,team,team_id,opponent,date,season,detail,as_of
+game,Points,1,100,Wilt Chamberlain,False,Philadelphia Warriors,9,New York Knicks,1962-03-02,1962,,2026-12-23
+game,Points,2,83,Bam Adebayo,True,Miami Heat,14,Washington Wizards,2026-03-10,2026,,2026-12-23
+game,Points,3,81,Kobe Bryant,False,Los Angeles Lakers,13,Toronto Raptors,2006-01-22,2006,,2026-12-23
+game,Points,4,78,Wilt Chamberlain,False,Philadelphia Warriors,9,Los Angeles Lakers,1961-12-08,1962,,2026-12-23
+game,Points,5,73,Wilt Chamberlain,False,Philadelphia Warriors,9,Chicago Packers,1962-01-13,1962,,2026-12-23
+game,Points,5,73,Wilt Chamberlain,False,San Francisco Warriors,9,New York Knicks,1962-11-16,1963,,2026-12-23
+game,Points,5,73,David Thompson,False,Denver Nuggets,7,Detroit Pistons,1978-04-09,1978,,2026-12-23
+game,Points,5,73,Luka Dončić,True,Dallas Mavericks,6,Atlanta Hawks,2024-01-26,2024,,2026-12-23
+game,Points,9,72,Wilt Chamberlain,False,San Francisco Warriors,9,Los Angeles Lakers,1962-11-03,1963,,2026-12-23
+game,Points,10,71,Elgin Baylor,False,Los Angeles Lakers,13,New York Knicks,1960-11-15,1961,,2026-12-23
+game,Points,10,71,David Robinson,False,San Antonio Spurs,24,Los Angeles Clippers,1994-04-24,1994,,2026-12-23
+game,Points,10,71,Donovan Mitchell,True,Cleveland Cavaliers,5,Chicago Bulls,2023-01-02,2023,,2026-12-23
+game,Points,10,71,Damian Lillard,True,Portland Trail Blazers,22,Houston Rockets,2023-02-26,2023,,2026-12-23
+game,Rebounds,1,55,Wilt Chamberlain,False,Philadelphia Warriors,9,Boston Celtics,1960-11-24,1961,,2026-12-23
+game,Rebounds,2,51,Bill Russell,False,Boston Celtics,2,Syracuse Nationals,1960-02-05,1960,,2026-12-23
+game,Rebounds,3,49,Bill Russell,False,Boston Celtics,2,Philadelphia Warriors,1957-11-16,1958,,2026-12-23
+game,Rebounds,3,49,Bill Russell,False,Boston Celtics,2,Detroit Pistons,1965-03-11,1965,,2026-12-23
+game,Rebounds,5,45,Wilt Chamberlain,False,Philadelphia Warriors,9,Syracuse Nationals,1960-02-06,1960,,2026-12-23
+game,Rebounds,5,45,Wilt Chamberlain,False,Philadelphia Warriors,9,Los Angeles Lakers,1961-01-21,1961,,2026-12-23
+game,Rebounds,7,43,Wilt Chamberlain,False,Philadelphia Warriors,9,New York Knicks,1959-11-10,1960,,2026-12-23
+game,Rebounds,7,43,Wilt Chamberlain,False,Philadelphia Warriors,9,Los Angeles Lakers,1961-12-08,1962,,2026-12-23
+game,Rebounds,7,43,Bill Russell,False,Boston Celtics,2,Los Angeles Lakers,1963-01-20,1963,,2026-12-23
+game,Rebounds,7,43,Wilt Chamberlain,False,Philadelphia 76ers,20,Boston Celtics,1965-03-06,1965,,2026-12-23
+game,Assists,1,30,Scott Skiles,False,Orlando Magic,19,Denver Nuggets,1990-12-30,1991,,2026-12-23
+game,Assists,2,29,Kevin Porter,False,New Jersey Nets,17,Houston Rockets,1978-02-24,1978,,2026-12-23
+game,Assists,3,28,Bob Cousy,False,Boston Celtics,2,Minneapolis Lakers,1959-02-27,1959,,2026-12-23
+game,Assists,3,28,Guy Rodgers,False,San Francisco Warriors,9,St. Louis Hawks,1963-03-14,1963,,2026-12-23
+game,Assists,3,28,John Stockton,False,Utah Jazz,26,San Antonio Spurs,1991-01-15,1991,,2026-12-23
+game,Assists,6,27,Geoff Huston,False,Cleveland Cavaliers,5,Golden State Warriors,1982-01-27,1982,,2026-12-23
+game,Assists,6,27,John Stockton,False,Utah Jazz,26,New York Knicks,1989-12-19,1990,,2026-12-23
+game,Assists,8,26,John Stockton,False,Utah Jazz,26,Portland Trail Blazers,1988-04-14,1988,,2026-12-23
+game,Assists,9,25,Ernie DiGregorio,False,Buffalo Braves,12,Portland Trail Blazers,1974-01-01,1974,,2026-12-23
+game,Assists,9,25,Kevin Porter,False,Detroit Pistons,8,Boston Celtics,1979-03-09,1979,,2026-12-23
+game,Assists,9,25,Kevin Porter,False,Detroit Pistons,8,Phoenix Suns,1979-04-01,1979,,2026-12-23
+game,Assists,9,25,Isiah Thomas,False,Detroit Pistons,8,Dallas Mavericks,1985-02-13,1985,,2026-12-23
+game,Assists,9,25,Nate McMillan,False,Seattle SuperSonics,25,Los Angeles Clippers,1987-02-23,1987,,2026-12-23
+game,Assists,9,25,Kevin Johnson,False,Phoenix Suns,21,San Antonio Spurs,1994-04-06,1994,,2026-12-23
+game,Assists,9,25,Jason Kidd,False,Dallas Mavericks,6,Utah Jazz,1996-02-08,1996,,2026-12-23
+game,Assists,9,25,Rajon Rondo,False,New Orleans Pelicans,3,Brooklyn Nets,2017-12-27,2018,,2026-12-23
+game,Steals,1,11,Larry Kenon,False,San Antonio Spurs,24,Kansas City Kings,1976-12-26,1977,,2026-12-23
+game,Steals,1,11,Kendall Gill,False,New Jersey Nets,17,Miami Heat,1999-04-03,1999,,2026-12-23
+game,Steals,3,10,Jerry West,False,Los Angeles Lakers,13,Seattle SuperSonics,1973-12-07,1974,,2026-12-23
+game,Steals,3,10,Larry Steele,False,Portland Trail Blazers,22,Los Angeles Lakers,1974-11-16,1975,,2026-12-23
+game,Steals,3,10,Fred Brown,False,Seattle SuperSonics,25,Philadelphia 76ers,1976-12-03,1977,,2026-12-23
+game,Steals,3,10,Gus Williams,False,Seattle SuperSonics,25,New Jersey Nets,1978-02-22,1978,,2026-12-23
+game,Steals,3,10,Eddie Jordan,False,New Jersey Nets,17,Philadelphia 76ers,1979-03-23,1979,,2026-12-23
+game,Steals,3,10,Johnny Moore,False,San Antonio Spurs,24,Indiana Pacers,1985-03-06,1985,,2026-12-23
+game,Steals,3,10,Fat Lever,False,Denver Nuggets,7,Indiana Pacers,1985-03-09,1985,,2026-12-23
+game,Steals,3,10,Clyde Drexler,False,Portland Trail Blazers,22,Milwaukee Bucks,1986-01-10,1986,,2026-12-23
+game,Steals,3,10,Alvin Robertson,False,San Antonio Spurs,24,Phoenix Suns,1986-02-18,1986,,2026-12-23
+game,Steals,3,10,Alvin Robertson,False,San Antonio Spurs,24,Los Angeles Clippers,1986-11-22,1987,,2026-12-23
+game,Steals,3,10,Ron Harper,False,Cleveland Cavaliers,5,Philadelphia 76ers,1987-03-10,1987,,2026-12-23
+game,Steals,3,10,Michael Jordan,False,Chicago Bulls,4,New Jersey Nets,1988-01-29,1988,,2026-12-23
+game,Steals,3,10,Alvin Robertson,False,San Antonio Spurs,24,Houston Rockets,1989-01-11,1989,,2026-12-23
+game,Steals,3,10,Alvin Robertson,False,Milwaukee Bucks,15,Utah Jazz,1990-11-19,1991,,2026-12-23
+game,Steals,3,10,Kevin Johnson,False,Phoenix Suns,21,Washington Bullets,1993-12-09,1994,,2026-12-23
+game,Steals,3,10,Clyde Drexler,False,Houston Rockets,10,Sacramento Kings,1996-11-01,1997,,2026-12-23
+game,Steals,3,10,Mookie Blaylock,False,Atlanta Hawks,1,Philadelphia 76ers,1998-04-14,1998,,2026-12-23
+game,Steals,3,10,Michael Finley,False,Dallas Mavericks,6,Philadelphia 76ers,2001-01-23,2001,,2026-12-23
+game,Steals,3,10,Brandon Roy,False,Portland Trail Blazers,22,Washington Wizards,2009-01-24,2009,,2026-12-23
+game,Steals,3,10,Draymond Green,True,Golden State Warriors,9,Memphis Grizzlies,2017-02-10,2017,,2026-12-23
+game,Steals,3,10,Lou Williams,False,Los Angeles Clippers,12,Utah Jazz,2018-01-20,2018,,2026-12-23
+game,Steals,3,10,T. J. McConnell,True,Indiana Pacers,11,Cleveland Cavaliers,2021-03-03,2021,,2026-12-23
+game,Blocks,1,17,Elmore Smith,False,Los Angeles Lakers,13,Portland Trail Blazers,1973-10-28,1974,,2026-12-23
+game,Blocks,2,15,Manute Bol,False,Washington Bullets,27,Atlanta Hawks,1986-01-25,1986,,2026-12-23
+game,Blocks,2,15,Manute Bol,False,Washington Bullets,27,Indiana Pacers,1987-02-26,1987,,2026-12-23
+game,Blocks,2,15,Shaquille O'Neal,False,Orlando Magic,19,New Jersey Nets,1993-11-20,1994,,2026-12-23
+game,Blocks,5,14,Elmore Smith,False,Los Angeles Lakers,13,Detroit Pistons,1973-10-26,1974,,2026-12-23
+game,Blocks,5,14,Elmore Smith,False,Los Angeles Lakers,13,Houston Rockets,1973-11-04,1974,,2026-12-23
+game,Blocks,5,14,Mark Eaton,False,Utah Jazz,26,Portland Trail Blazers,1985-01-18,1985,,2026-12-23
+game,Blocks,5,14,Mark Eaton,False,Utah Jazz,26,San Antonio Spurs,1989-02-18,1989,,2026-12-23
+game,Blocks,9,13,George T. Johnson,False,San Antonio Spurs,24,Golden State Warriors,1981-02-24,1981,,2026-12-23
+game,Blocks,9,13,Mark Eaton,False,Utah Jazz,26,Portland Trail Blazers,1983-02-18,1983,,2026-12-23
+game,Blocks,9,13,Darryl Dawkins,False,New Jersey Nets,17,Philadelphia 76ers,1983-11-05,1984,,2026-12-23
+game,Blocks,9,13,Ralph Sampson,False,Houston Rockets,10,Chicago Bulls,1983-12-09,1984,,2026-12-23
+game,Blocks,9,13,Manute Bol,False,Golden State Warriors,9,New Jersey Nets,1990-02-02,1990,,2026-12-23
+game,Blocks,9,13,Shawn Bradley,False,Dallas Mavericks,6,Portland Trail Blazers,1998-04-07,1998,,2026-12-23
+game,Three-pointers,1,14,Klay Thompson,True,Golden State Warriors,9,Chicago Bulls,2018-10-29,2019,,2026-12-23
+game,Three-pointers,2,13,Stephen Curry,True,Golden State Warriors,9,New Orleans Pelicans,2016-11-07,2017,,2026-12-23
+game,Three-pointers,2,13,Zach LaVine,True,Chicago Bulls,4,Charlotte Hornets,2019-11-23,2020,,2026-12-23
+game,Three-pointers,2,13,Damian Lillard,True,Portland Trail Blazers,22,Houston Rockets,2023-02-26,2023,,2026-12-23
+game,Three-pointers,5,12,Kobe Bryant,False,Los Angeles Lakers,13,Seattle SuperSonics,2003-01-07,2003,,2026-12-23
+game,Three-pointers,5,12,Donyell Marshall,False,Toronto Raptors,28,Philadelphia 76ers,2005-03-13,2005,,2026-12-23
+game,Three-pointers,5,12,Stephen Curry,True,Golden State Warriors,9,Oklahoma City Thunder,2016-02-27,2016,,2026-12-23
+game,Three-pointers,5,12,Klay Thompson,True,Golden State Warriors,9,Oklahoma City Thunder,2023-02-06,2023,,2026-12-23
+game,Three-pointers,5,12,Klay Thompson,True,Golden State Warriors,9,Houston Rockets,2023-02-24,2023,,2026-12-23
+game,Three-pointers,5,12,Keegan Murray,True,Sacramento Kings,23,Utah Jazz,2023-12-16,2024,,2026-12-23
+game,Three-pointers,5,12,Stephen Curry,True,Golden State Warriors,9,Orlando Magic,2025-02-27,2025,,2026-12-23
+game,Three-pointers,5,12,Stephen Curry,True,Golden State Warriors,9,Memphis Grizzlies,2025-04-01,2025,,2026-12-23
+game,Three-pointers,5,12,Stephen Curry,True,Golden State Warriors,9,Portland Trail Blazers,2025-12-14,2026,,2026-12-23
+game,Three-pointers,5,12,Trey Murphy III,True,New Orleans Pelicans,3,Milwaukee Bucks,2026-02-04,2026,,2026-12-23
+career,Points,1,43850,LeBron James,True,,,,,,"1,645 games · 26.7 per game",2026-12-23
+career,Points,2,38387,Kareem Abdul-Jabbar,False,,,,,,"1,560 games · 24.6 per game",2026-12-23
+career,Points,3,36928,Karl Malone,False,,,,,,"1,476 games · 25.0 per game",2026-12-23
+career,Points,4,33643,Kobe Bryant,False,,,,,,"1,346 games · 25.0 per game",2026-12-23
+career,Points,5,33219,Kevin Durant,True,,,,,,"1,230 games · 27.0 per game",2026-12-23
+career,Points,6,32292,Michael Jordan,False,,,,,,"1,072 games · 30.1 per game",2026-12-23
+career,Points,7,31560,Dirk Nowitzki,False,,,,,,"1,522 games · 20.7 per game",2026-12-23
+career,Points,8,31419,Wilt Chamberlain,False,,,,,,"1,045 games · 30.1 per game",2026-12-23
+career,Points,9,29871,James Harden,True,,,,,,"1,249 games · 23.9 per game",2026-12-23
+career,Points,10,28596,Shaquille O'Neal,False,,,,,,"1,207 games · 23.7 per game",2026-12-23
+career,Rebounds,1,23924,Wilt Chamberlain,False,,,,,,"1,045 games · 22.9 per game",2026-12-23
+career,Rebounds,2,21620,Bill Russell,False,,,,,,963 games · 22.5 per game,2026-12-23
+career,Rebounds,3,17440,Kareem Abdul-Jabbar,False,,,,,,"1,560 games · 11.2 per game",2026-12-23
+career,Rebounds,4,16279,Elvin Hayes,False,,,,,,"1,303 games · 12.5 per game",2026-12-23
+career,Rebounds,5,16212,Moses Malone,False,,,,,,"1,329 games · 12.2 per game",2026-12-23
+career,Rebounds,6,15091,Tim Duncan,False,,,,,,"1,392 games · 10.8 per game",2026-12-23
+career,Rebounds,7,14968,Karl Malone,False,,,,,,"1,476 games · 10.1 per game",2026-12-23
+career,Rebounds,8,14715,Robert Parish,False,,,,,,"1,611 games · 9.1 per game",2026-12-23
+career,Rebounds,9,14662,Kevin Garnett,False,,,,,,"1,462 games · 10.0 per game",2026-12-23
+career,Rebounds,10,14627,Dwight Howard,False,,,,,,"1,242 games · 11.8 per game",2026-12-23
+career,Assists,1,15806,John Stockton,False,,,,,,"1,504 games · 10.5 per game",2026-12-23
+career,Assists,2,12552,Chris Paul,False,,,,,,"1,370 games · 9.2 per game",2026-12-23
+career,Assists,3,12157,LeBron James,True,,,,,,"1,644 games · 7.4 per game",2026-12-23
+career,Assists,4,12091,Jason Kidd,False,,,,,,"1,391 games · 8.7 per game",2026-12-23
+career,Assists,5,10351,Russell Westbrook,False,,,,,,"1,301 games · 8.0 per game",2026-12-23
+career,Assists,6,10335,Steve Nash,False,,,,,,"1,217 games · 8.5 per game",2026-12-23
+career,Assists,7,10334,Mark Jackson,False,,,,,,"1,296 games · 8.0 per game",2026-12-23
+career,Assists,8,10141,Magic Johnson,False,,,,,,906 games · 11.2 per game,2026-12-23
+career,Assists,9,9887,Oscar Robertson,False,,,,,,"1,040 games · 9.5 per game",2026-12-23
+career,Assists,10,9061,Isiah Thomas,False,,,,,,979 games · 9.3 per game,2026-12-23
+career,Steals,1,3265,John Stockton,False,,,,,,"1,504 games · 2.2 per game",2026-12-23
+career,Steals,2,2728,Chris Paul,False,,,,,,"1,370 games · 2.0 per game",2026-12-23
+career,Steals,3,2684,Jason Kidd,False,,,,,,"1,391 games · 1.9 per game",2026-12-23
+career,Steals,4,2514,Michael Jordan,False,,,,,,"1,072 games · 2.4 per game",2026-12-23
+career,Steals,5,2445,Gary Payton,False,,,,,,"1,335 games · 1.8 per game",2026-12-23
+career,Steals,6,2440,LeBron James,True,,,,,,"1,644 games · 1.5 per game",2026-12-23
+career,Steals,7,2310,Maurice Cheeks,False,,,,,,"1,101 games · 2.1 per game",2026-12-23
+career,Steals,8,2307,Scottie Pippen,False,,,,,,"1,178 games · 2.0 per game",2026-12-23
+career,Steals,9,2207,Clyde Drexler,False,,,,,,"1,086 games · 2.0 per game",2026-12-23
+career,Steals,10,2162,Hakeem Olajuwon,False,,,,,,"1,238 games · 1.8 per game",2026-12-23
+career,Blocks,1,3830,Hakeem Olajuwon,False,,,,,,"1,238 games · 3.1 per game",2026-12-23
+career,Blocks,2,3289,Dikembe Mutombo,False,,,,,,"1,196 games · 2.8 per game",2026-12-23
+career,Blocks,3,3189,Kareem Abdul-Jabbar,False,,,,,,"1,239 games · 2.6 per game",2026-12-23
+career,Blocks,4,3064,Mark Eaton,False,,,,,,875 games · 3.5 per game,2026-12-23
+career,Blocks,5,3020,Tim Duncan,False,,,,,,"1,392 games · 2.2 per game",2026-12-23
+career,Blocks,6,2954,David Robinson,False,,,,,,987 games · 3.0 per game,2026-12-23
+career,Blocks,7,2894,Patrick Ewing,False,,,,,,"1,183 games · 2.5 per game",2026-12-23
+career,Blocks,8,2732,Shaquille O'Neal,False,,,,,,"1,207 games · 2.3 per game",2026-12-23
+career,Blocks,9,2542,Tree Rollins,False,,,,,,"1,156 games · 2.2 per game",2026-12-23
+career,Blocks,10,2361,Robert Parish,False,,,,,,"1,611 games · 1.5 per game",2026-12-23
+career,Three-pointers,1,4325,Stephen Curry,True,,,,,,4.0 per game,2026-12-23
+career,Three-pointers,2,3470,James Harden,True,,,,,,2.8 per game,2026-12-23
+career,Three-pointers,3,3000,Klay Thompson,True,,,,,,3.1 per game,2026-12-23
+career,Three-pointers,4,2973,Ray Allen,False,,,,,,2.3 per game,2026-12-23
+career,Three-pointers,5,2860,Damian Lillard,True,,,,,,3.1 per game,2026-12-23
+career,Three-pointers,6,2678,LeBron James,True,,,,,,1.6 per game,2026-12-23
+career,Three-pointers,7,2560,Reggie Miller,False,,,,,,1.8 per game,2026-12-23
+career,Three-pointers,8,2521,Paul George,True,,,,,,2.6 per game,2026-12-23
+career,Three-pointers,9,2450,Kyle Korver,False,,,,,,2.0 per game,2026-12-23
+career,Three-pointers,10,2423,Kevin Durant,True,,,,,,2.0 per game,2026-12-23
+career,Games played,1,1645,LeBron James,True,,,,,,24 seasons,2026-12-23
+career,Games played,2,1611,Robert Parish,False,,,,,,21 seasons,2026-12-23
+career,Games played,3,1560,Kareem Abdul-Jabbar,False,,,,,,20 seasons,2026-12-23
+career,Games played,4,1541,Vince Carter,False,,,,,,22 seasons,2026-12-23
+career,Games played,5,1522,Dirk Nowitzki,False,,,,,,21 seasons,2026-12-23
+career,Games played,6,1504,John Stockton,False,,,,,,19 seasons,2026-12-23
+career,Games played,7,1476,Karl Malone,False,,,,,,19 seasons,2026-12-23
+career,Games played,8,1462,Kevin Garnett,False,,,,,,21 seasons,2026-12-23
+career,Games played,9,1424,Kevin Willis,False,,,,,,21 seasons,2026-12-23
+career,Games played,10,1410,Jason Terry,False,,,,,,19 seasons,2026-12-23
+team,Best record,1,73–9,Golden State Warriors,False,Golden State Warriors,9,,,2016,Lost in NBA Finals,2026-12-23
+team,Best record,2,72–10,Chicago Bulls,False,Chicago Bulls,4,,,1996,Won NBA Championship,2026-12-23
+team,Best record,3,69–13,Los Angeles Lakers,False,Los Angeles Lakers,13,,,1972,Won NBA Championship,2026-12-23
+team,Best record,3,69–13,Chicago Bulls,False,Chicago Bulls,4,,,1997,Won NBA Championship,2026-12-23
+team,Best record,5,68–13,Philadelphia 76ers,False,Philadelphia 76ers,20,,,1967,Won NBA Championship,2026-12-23
+team,Best record,6,68–14,Oklahoma City Thunder,False,Oklahoma City Thunder,25,,,2025,Won NBA Championship,2026-12-23
+team,Best record,6,68–14,Boston Celtics,False,Boston Celtics,2,,,1973,Lost Eastern Conference Finals,2026-12-23
+team,Best record,8,67–15,Golden State Warriors,False,Golden State Warriors,9,,,2017,Won NBA Championship,2026-12-23
+team,Best record,8,67–15,San Antonio Spurs,False,San Antonio Spurs,24,,,2016,Lost Western Conference Semifinals,2026-12-23
+team,Best record,8,67–15,Chicago Bulls,False,Chicago Bulls,4,,,1992,Won NBA Championship,2026-12-23
+team,Best record,8,67–15,Golden State Warriors,False,Golden State Warriors,9,,,2015,Won NBA Championship,2026-12-23
+team,Best record,8,67–15,Boston Celtics,False,Boston Celtics,2,,,1986,Won NBA Championship,2026-12-23
+team,Best record,8,67–15,Los Angeles Lakers,False,Los Angeles Lakers,13,,,2000,Won NBA Championship,2026-12-23
+team,Best record,8,67–15,Dallas Mavericks,False,Dallas Mavericks,6,,,2007,Lost Western Conference 1st round,2026-12-23
+team,Worst record,1,7–59,Charlotte Bobcats,False,Charlotte Bobcats,30,,,2012,,2026-12-23
+team,Worst record,2,9–73,Philadelphia 76ers,False,Philadelphia 76ers,20,,,1973,,2026-12-23
+team,Worst record,3,10–72,Philadelphia 76ers,False,Philadelphia 76ers,20,,,2016,,2026-12-23
+team,Worst record,4,6–42,Providence Steamrollers,False,Providence Steamrollers,,,,1948,,2026-12-23
+team,Worst record,5,11–71,Dallas Mavericks,False,Dallas Mavericks,6,,,1993,,2026-12-23
+team,Worst record,5,11–71,Denver Nuggets,False,Denver Nuggets,7,,,1998,,2026-12-23
+team,Worst record,7,12–70,Los Angeles Clippers,False,Los Angeles Clippers,12,,,1987,,2026-12-23
+team,Worst record,7,12–70,New Jersey Nets,False,New Jersey Nets,17,,,2010,,2026-12-23
+team,Worst record,9,13–69,Atlanta Hawks,False,Atlanta Hawks,1,,,2005,,2026-12-23
+team,Worst record,9,13–69,Dallas Mavericks,False,Dallas Mavericks,6,,,1994,,2026-12-23
