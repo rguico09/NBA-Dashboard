@@ -26,6 +26,9 @@ CSS = """
 .trow .end { margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .trow .score { font:600 1.35rem/1.4 'Barlow Condensed',sans-serif; }
 .lost { color:var(--muted); }
+.won .score { color:var(--win); }
+.wbadge { flex:none; width:1.35rem; border-radius:4px; text-align:center; font-size:.8rem; font-weight:700; line-height:1.35rem;
+  color:var(--win); background:color-mix(in srgb, var(--win) 20%, transparent); }
 .meta { color:var(--muted); font-size:.85rem; display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.3rem; }
 .tag { color:var(--maple); font-weight:600; }
 .team { border-left:4px solid var(--team); display:flex; align-items:center; gap:.75rem; }
@@ -176,13 +179,16 @@ def game_card(game, teams, show_date=False):
     for side, other in (("away", "home"), ("home", "away")):
         team = teams.loc[game[f"{side}_id"]]
         if pre:
-            end, lost = f'<span class="end muted">{record(team)}</span>', ""
+            end, result, badge = f'<span class="end muted">{record(team)}</span>', "", ""
         else:
             score = game[f"{side}_score"]
             end = f'<span class="end score">{"–" if pd.isna(score) else int(score)}</span>'
-            lost = " lost" if final and score < game[f"{other}_score"] else ""
-        rows += team_link(team, f'<div class="trow{lost}">{logo(team)}'
-                                f'<span class="tname">{text(team["name"])}</span>{end}</div>')
+            won = final and score > game[f"{other}_score"]
+            lost = final and score < game[f"{other}_score"]
+            result = " won" if won else " lost" if lost else ""
+            badge = '<span class="wbadge" title="Winner">W</span>' if won else ""
+        rows += team_link(team, f'<div class="trow{result}">{logo(team)}'
+                                f'<span class="tname">{text(team["name"])}</span>{badge}{end}</div>')
     place = ""
     if pre:
         parts = [text(game["tv"]), text(game["venue"])]
