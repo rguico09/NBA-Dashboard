@@ -33,6 +33,22 @@ CSS = """
 .hero { border-left:6px solid var(--team); overflow:hidden;
   background:linear-gradient(100deg, color-mix(in srgb, var(--team) 38%, var(--card)), var(--card) 75%); display:flex; gap:1.25rem; align-items:center; margin-bottom:1rem; }
 .hero h1 { margin:0; padding:0; font-size:2.2rem; line-height:1.1; }
+/* Favourite stars: each button sits in the corner of its card. The label stays for screen readers. */
+.st-key-team_grid { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); align-items:start; }
+/* Streamlit pulls Markdown up by 1rem, which would close the gaps between rows. */
+.st-key-team_grid [data-testid="stMarkdownContainer"] { margin-bottom:0; }
+[class*="st-key-starred_"] { position:relative; }
+[class*="st-key-starred_"] .team, [class*="st-key-starred_"] .hero { padding-right:3.25rem; }
+[class*="st-key-fav_"] { position:absolute; top:0; right:.25rem; bottom:0; width:44px !important;
+  display:flex; align-items:center; z-index:1; }
+.st-key-starred_hero [class*="st-key-fav_"] { right:.5rem; }
+[class*="st-key-fav_"] button { width:44px; min-height:44px; padding:0; background:none !important;
+  border-color:transparent !important; color:var(--muted) !important; }
+[class*="st-key-fav_"] button * { font-size:0 !important; }
+[class*="st-key-fav_"] button::before { content:"☆"; font-size:1.5rem; line-height:1; }
+[class*="st-key-fav_"] button[data-testid="stBaseButton-primary"]::before { content:"★"; }
+[class*="st-key-fav_"] button[data-testid="stBaseButton-primary"],
+[class*="st-key-fav_"] button:hover { color:var(--maple) !important; }
 .scroll { overflow-x:auto; }
 table.st { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; margin:0; }
 table.st th { color:var(--muted); font-weight:500; font-size:.85rem; text-align:right; }
@@ -93,6 +109,13 @@ def logo(team, size=24):
 
 def team_link(team, inner):
     return f'<a href="/teams?team={int(team["team_id"])}" target="_self">{inner}</a>'
+
+
+def team_card(team):
+    return team_link(team, f'<div class="card team" style="--team:{accent(team)}">{logo(team, 44)}'
+                           f'<div><div class="tname">{text(team["full_name"])}</div>'
+                           f'<div class="muted num">{record(team)} · No. {team["seed"]} {team["conference"]}'
+                           f'</div></div></div>')
 
 
 def player_link(player_id, inner):

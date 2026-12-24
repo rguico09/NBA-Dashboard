@@ -1,6 +1,7 @@
 import streamlit as st
 
 import data
+import favourites
 from components import refresh, ui
 from logic import leaders
 
@@ -12,6 +13,15 @@ st.title(f"NBA {data.season_label()}")
 updated = data.last_updated()
 st.caption(f"Data updated {updated:%b} {updated.day}, {updated.hour % 12 or 12}:{updated:%M %p} ET")
 refresh.button()
+
+st.header("Favourite teams")
+favourite_teams = teams[teams["team_id"].isin(favourites.load())].sort_values("full_name")
+if favourite_teams.empty:
+    ui.html('<div class="empty">Select the star next to a team on the '
+            '<a href="/teams" target="_self"><span class="tname tag">Teams page</span></a> to add it here.</div>')
+else:
+    cards = "".join(ui.team_card(t) for t in favourite_teams.to_dict("records"))
+    ui.html(f'<div class="grid">{cards}</div>')
 
 main, side = st.columns([2, 1], gap="medium")
 

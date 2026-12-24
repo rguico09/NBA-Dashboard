@@ -1,6 +1,7 @@
 import streamlit as st
 
 import data
+import favourites
 from components import ui
 from logic import HELP, STATS
 
@@ -11,22 +12,23 @@ def show_grid():
     st.title("Teams")
     choice = st.segmented_control("Conference", ["All", "East", "West"], default="All") or "All"
     shown = teams if choice == "All" else teams[teams["conference"] == choice]
-    cards = "".join(
-        ui.team_link(t, f'<div class="card team" style="--team:{ui.accent(t)}">{ui.logo(t, 44)}'
-                        f'<div><div class="tname">{ui.text(t["full_name"])}</div>'
-                        f'<div class="muted num">{ui.record(t)} · No. {t["seed"]} {t["conference"]}</div></div></div>')
-        for t in shown.sort_values("full_name").to_dict("records"))
-    ui.html(f'<div class="grid">{cards}</div>')
+    with st.container(key="team_grid"):
+        for team in shown.sort_values("full_name").to_dict("records"):
+            with st.container(key=f"starred_{team['team_id']}"):
+                ui.html(ui.team_card(team))
+                favourites.star(team)
 
 
 def show_team(team):
     ui.html('<a href="/teams" target="_self"><span class="tname tag">← All teams</span></a>')
-    ui.html(f"""
-        <div class="card hero" style="--team:{ui.accent(team)}">{ui.logo(team, 76)}
-        <div><h1>{ui.text(team["full_name"])}</h1>
-        <div class="num">{ui.record(team)} · No. {team["seed"]} in the {team["conference"]}</div>
-        <div class="muted num">Home {team["home"]} · Road {team["road"]} · Last 10 {team["last_ten"]}
-        · Streak {team["streak"]}</div></div></div>""")
+    with st.container(key="starred_hero"):
+        ui.html(f"""
+            <div class="card hero" style="--team:{ui.accent(team)}">{ui.logo(team, 76)}
+            <div><h1>{ui.text(team["full_name"])}</h1>
+            <div class="num">{ui.record(team)} · No. {team["seed"]} in the {team["conference"]}</div>
+            <div class="muted num">Home {team["home"]} · Road {team["road"]} · Last 10 {team["last_ten"]}
+            · Streak {team["streak"]}</div></div></div>""")
+        favourites.star(team)
 
     st.header("Next games")
     games = data.games()
