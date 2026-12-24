@@ -180,8 +180,22 @@ def fetch_games(season):
     return out
 
 
-def fetch_player_games(season):
-    df = call(nba.load_nba_player_boxscore, [season], return_as_pandas=True)
+def fetch_player_games(season, final_ids):
+    """Every box score this season. The season file runs about a day behind, so finished
+    games it does not have yet are fetched one at a time."""
+    out = _shape_player_games(call(nba.load_nba_player_boxscore, [season], return_as_pandas=True))
+    require(len(out) > 0, "no player box scores returned")
+    frames = [out]
+    for game_id in sorted(set(final_ids) - set(out["game_id"])):
+        try:
+            frames.append(_shape_player_games(
+                call(nba.espn_nba_player_box, game_id=game_id, return_as_pandas=True)))
+        except Exception as exc:  # one missing game should not hold back the rest
+            print(f"  no box score for game {game_id} ({type(exc).__name__}: {exc})")
+    return pd.concat(frames, ignore_index=True).drop_duplicates(["game_id", "player_id"])
+
+
+def _shape_player_games(df):
     columns = {
         "game_id": "game_id", "athlete_id": "player_id", "athlete_display_name": "player_name",
         "team_id": "team_id", "game_date": "game_date", "season_type": "season_type",
@@ -193,7 +207,6 @@ def fetch_player_games(season):
     }
     out = df[list(columns)].rename(columns=columns)
     out["game_date"] = out["game_date"].astype(str).str[:10]
-    require(len(out) > 0, "no player box scores returned")
     return out
 
 
@@ -261,11 +274,15 @@ def main():
         require(ids, "no teams stored yet")
         return ids
 
+    def final_ids():
+        return [row[0] for row in conn.execute(
+            "SELECT game_id FROM games WHERE state = 'post' AND detail LIKE 'Final%'")]
+
     jobs = {
         "teams": fetch_teams,
         "standings": lambda: fetch_standings(season),
         "games": lambda: fetch_games(season),
-        "player_games": lambda: fetch_player_games(season),
+        "player_games": lambda: fetch_player_games(season, final_ids()),
         "injuries": fetch_injuries,
         "rosters": lambda: fetch_rosters(team_ids()),
     }

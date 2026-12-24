@@ -10,6 +10,7 @@ A Streamlit dashboard for the current NBA season, with data from
   make it a favourite
 - **Player pages:** averages, points by game and a game log; select any player's name
 - **Schedule:** step through day by day, or list upcoming and completed games, for any team
+- **Game details:** select any finished game for its score, team stats and box scores
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
   titles by team
 - **Records:** all-time top 5 or 10 for single games, careers, team seasons and most awards

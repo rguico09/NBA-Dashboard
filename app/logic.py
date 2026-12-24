@@ -88,6 +88,20 @@ def game_log(player_games: pd.DataFrame, games: pd.DataFrame, player_id: int) ->
     return log.reset_index(drop=True)
 
 
+def box_score(player_games: pd.DataFrame, game_id: int) -> pd.DataFrame:
+    """Every player listed for one game, most minutes first; those who sat out have no minutes."""
+    lines = player_games[player_games["game_id"] == game_id]
+    return lines.sort_values(["minutes", "points"], ascending=False, na_position="last")
+
+
+def team_totals(lines: pd.DataFrame) -> pd.Series:
+    """One team's box score added up, with shooting percentages (NaN with no attempts)."""
+    totals = lines[[*PER_GAME.values(), *(c for pair in SHOOTING.values() for c in pair)]].sum()
+    for label, (made, attempted) in SHOOTING.items():
+        totals[label] = 100 * totals[made] / totals[attempted] if totals[attempted] else float("nan")
+    return totals
+
+
 def build_bracket(seeds: dict) -> dict:
     """Lay out one conference's play-in and first round from a {seed: team} mapping.
 

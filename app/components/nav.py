@@ -4,6 +4,8 @@ from urllib.parse import parse_qsl, urlsplit
 
 import streamlit as st
 
+from components import game
+
 PAGES = {
     "/teams": "views/teams.py",
     "/player": "views/player.py",
@@ -78,5 +80,11 @@ def mount():
     href = _component(key="nba_nav", on_href_change=lambda: None).href
     if href:
         parts = urlsplit(href)
-        if parts.path in PAGES:
-            st.switch_page(PAGES[parts.path], query_params=dict(parse_qsl(parts.query)))
+        params = dict(parse_qsl(parts.query))
+        if "game" in params:  # game details open over the current page
+            game.open_if_requested(params["game"])
+        elif parts.path in PAGES:
+            st.switch_page(PAGES[parts.path], query_params=params)
+    elif "game" in st.query_params:
+        # Opened from a link in a new tab. Drop the id so the next click does not reopen it.
+        game.open_if_requested(st.query_params.pop("game"))
