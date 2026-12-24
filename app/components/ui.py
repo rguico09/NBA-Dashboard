@@ -11,7 +11,7 @@ from logic import HELP
 CSS = """
 <style>
 :root { --card:#1d2227; --line:#30373e; --muted:#a3a9ae; --maple:#e0a45e; --win:#6fbf8b; --loss:#e58a7b; }
-.block-container, .stMainBlockContainer { max-width:1280px; padding-top:4.75rem; }
+.block-container, .stMainBlockContainer { max-width:1440px; padding-top:4.75rem; }
 .stMainBlockContainer h1 { padding-top:0; }
 .nba a { color:inherit !important; text-decoration:none !important; }
 .nba a:hover .tname, .nba a:focus-visible .tname { text-decoration:underline; text-underline-offset:3px; }
@@ -29,12 +29,15 @@ CSS = """
 .meta { color:var(--muted); font-size:.85rem; display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.3rem; }
 .tag { color:var(--maple); font-weight:600; }
 .team { border-left:4px solid var(--team); display:flex; align-items:center; gap:.75rem; }
-.team .tname { font-weight:600; }
+.team > div { min-width:0; }
+.team .tname { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hero { border-left:6px solid var(--team); overflow:hidden;
   background:linear-gradient(100deg, color-mix(in srgb, var(--team) 38%, var(--card)), var(--card) 75%); display:flex; gap:1.25rem; align-items:center; margin-bottom:1rem; }
 .hero h1 { margin:0; padding:0; font-size:2.2rem; line-height:1.1; }
 /* Favourite stars: each button sits in the corner of its card. The label stays for screen readers. */
-.st-key-team_grid { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); align-items:start; }
+.st-key-team_grid { display:grid; gap:.75rem; align-items:start; }
+/* Wide enough for the longest team name on one line, so every team card is the same size. */
+.st-key-team_grid, .grid.teams { grid-template-columns:repeat(auto-fill,minmax(min(100%,305px),1fr)); }
 /* Streamlit pulls Markdown up by 1rem, which would close the gaps between rows. */
 .st-key-team_grid [data-testid="stMarkdownContainer"] { margin-bottom:0; }
 [class*="st-key-starred_"] { position:relative; }

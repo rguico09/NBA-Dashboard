@@ -21,7 +21,7 @@ if favourite_teams.empty:
             '<a href="/teams" target="_self"><span class="tname tag">Teams page</span></a> to add it here.</div>')
 else:
     cards = "".join(ui.team_card(t) for t in favourite_teams.to_dict("records"))
-    ui.html(f'<div class="grid">{cards}</div>')
+    ui.html(f'<div class="grid teams">{cards}</div>')
 
 main, side = st.columns([2, 1], gap="medium")
 
