@@ -5,8 +5,9 @@ A Streamlit dashboard for the current NBA season, with data from
 
 ## Pages
 
-- **Home:** today's games, latest results, conference and player leaders
-- **Teams:** all 30 teams; select one for its next games, roster and player averages
+- **Home:** your favourite teams, today's games, latest results, conference and player leaders
+- **Teams:** all 30 teams; select one for its next games, roster and player averages, or its star to
+  make it a favourite
 - **Player pages:** averages, points by game and a game log; select any player's name
 - **Schedule:** step through day by day, or list upcoming and completed games, for any team
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
@@ -36,9 +37,12 @@ venv/bin/python pipeline/refresh_dashboard.py
 venv/bin/streamlit run app/streamlit_app.py
 ```
 
-The app only reads files in `data/`. Scores, standings and rosters change only when you select
+Apart from saving favourites, the app only reads files in `data/`. Scores, standings and rosters change only when you select
 **Refresh data** on the Home page or run the refresh script again. If one source fails, its table
 keeps the previous data and you are told which one.
+
+Favourite teams are saved in `data/favourites.json`, which is not committed. Everyone using the same
+running app shares them.
 
 Past seasons are stored in `data/history_finals.csv` and `data/history_awards.csv`, built from
 Wikipedia. Rebuild them once a year, after the Finals:
