@@ -8,6 +8,8 @@ import streamlit as st
 
 from logic import HELP
 
+WIN_BADGE = '<span class="wbadge" title="Winner">W</span>'
+
 CSS = """
 <style>
 :root { --card:#1d2227; --line:#30373e; --muted:#a3a9ae; --maple:#e0a45e; --win:#6fbf8b; --loss:#e58a7b; }
@@ -26,6 +28,9 @@ CSS = """
 .trow .end { margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .trow .score { font:600 1.35rem/1.4 'Barlow Condensed',sans-serif; }
 .lost { color:var(--muted); }
+.won .score { color:var(--win); }
+.wbadge { flex:none; width:1.35rem; border-radius:4px; text-align:center; font-size:.8rem; font-weight:700; line-height:1.35rem;
+  color:var(--win); background:color-mix(in srgb, var(--win) 20%, transparent); }
 .meta { color:var(--muted); font-size:.85rem; display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.3rem; }
 .tag { color:var(--maple); font-weight:600; }
 .team { border-left:4px solid var(--team); display:flex; align-items:center; gap:.75rem; }
@@ -52,6 +57,30 @@ CSS = """
 [class*="st-key-fav_"] button[data-testid="stBaseButton-primary"]::before { content:"★"; }
 [class*="st-key-fav_"] button[data-testid="stBaseButton-primary"],
 [class*="st-key-fav_"] button:hover { color:var(--maple) !important; }
+.result { display:block; border-radius:6px; }
+.result:hover .card, .result:focus-visible .card { border-color:var(--maple); }
+.nba a.result:hover .tname, .nba a.result:focus-visible .tname { text-decoration:none; }
+.result .more { margin-left:auto; }
+.result:hover .more, .result:focus-visible .more { color:var(--maple); }
+/* Game details: a large card that leaves the page visible around it. */
+[data-testid="stDialog"] > div:has(.scoreboard) { width:min(900px, 94vw); max-width:none; }
+/* Only the details scroll, so the title and close button stay in view. */
+[role="dialog"]:has(.scoreboard) { width:100%; max-height:82vh; }
+[role="dialog"] > div:has(.scoreboard) { overflow-y:auto; min-height:0; }
+.scoreboard, table.versus { margin-bottom:1rem !important; }
+.scoreboard { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.scoreboard .side { display:flex; align-items:center; gap:.9rem; background:var(--card);
+  border:1px solid var(--line); border-radius:6px; padding:.75rem .9rem; }
+.scoreboard .side > div { min-width:0; }
+.scoreboard .score { font:600 2.6rem/1 'Barlow Condensed',sans-serif; }
+table.versus { width:100%; border-collapse:collapse; table-layout:fixed; margin:0; font-variant-numeric:tabular-nums; }
+table.versus th, table.versus td { border:0; border-bottom:1px solid var(--line); padding:.4rem .5rem; text-align:center; }
+table.versus tbody th { color:var(--muted); font-weight:500; }
+table.versus thead .trow { justify-content:center; }
+table.versus .better { color:var(--win); font-weight:700; }
+table.versus .better .muted { font-weight:400; }
+table.st tr.total td { font-weight:700; }
+.dnp { font-size:.9rem; margin-top:.6rem; }
 .scroll { overflow-x:auto; }
 table.st { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; margin:0; }
 table.st th { color:var(--muted); font-weight:500; font-size:.85rem; text-align:right; }
@@ -75,6 +104,7 @@ table.st tr.playin td:first-child { box-shadow:inset 3px 0 var(--maple); }
 @media (max-width:640px) {
   .block-container, .stMainBlockContainer { padding-left:1rem; padding-right:1rem; }
   .full { display:none; } .short { display:inline; }
+  .scoreboard .side { gap:.6rem; padding:.6rem; } .scoreboard .side img { width:36px; height:36px; }
   .hero { gap:.8rem; } .hero h1 { font-size:1.7rem; }
   table.st th, table.st td { padding:.45rem .5rem; }
 }
@@ -119,6 +149,12 @@ def team_card(team):
                            f'<div><div class="tname">{text(team["full_name"])}</div>'
                            f'<div class="muted num">{record(team)} · No. {team["seed"]} {team["conference"]}'
                            f'</div></div></div>')
+
+
+def game_link(game, inner):
+    """Opens the game's details over the current page, or over the schedule in a new tab."""
+    href = f'/schedule?day={game["game_date"]}&amp;game={int(game["game_id"])}'
+    return f'<a class="result" href="{href}" target="_self">{inner}</a>'
 
 
 def player_link(player_id, inner):
@@ -176,18 +212,26 @@ def game_card(game, teams, show_date=False):
     for side, other in (("away", "home"), ("home", "away")):
         team = teams.loc[game[f"{side}_id"]]
         if pre:
-            end, lost = f'<span class="end muted">{record(team)}</span>', ""
+            end, result, badge = f'<span class="end muted">{record(team)}</span>', "", ""
         else:
             score = game[f"{side}_score"]
             end = f'<span class="end score">{"–" if pd.isna(score) else int(score)}</span>'
-            lost = " lost" if final and score < game[f"{other}_score"] else ""
-        rows += team_link(team, f'<div class="trow{lost}">{logo(team)}'
-                                f'<span class="tname">{text(team["name"])}</span>{end}</div>')
+            won = final and score > game[f"{other}_score"]
+            lost = final and score < game[f"{other}_score"]
+            result = " won" if won else " lost" if lost else ""
+            badge = WIN_BADGE if won else ""
+        row = (f'<div class="trow{result}">{logo(team)}'
+               f'<span class="tname">{text(team["name"])}</span>{badge}{end}</div>')
+        # A finished game's whole card is one link, and links cannot be nested.
+        rows += row if final else team_link(team, row)
     place = ""
     if pre:
         parts = [text(game["tv"]), text(game["venue"])]
         place = f'<div class="meta" style="margin:.3rem 0 0">{" · ".join(p for p in parts if p)}</div>'
-    return f'<div class="card"><div class="meta">{"".join(meta)}</div>{rows}{place}</div>'
+    if final:
+        meta.append('<span class="more">Box score ›</span>')
+    card = f'<div class="card"><div class="meta">{"".join(meta)}</div>{rows}{place}</div>'
+    return game_link(game, card) if final else card
 
 
 def game_grid(games, teams, show_date=False):

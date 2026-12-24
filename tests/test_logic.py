@@ -7,8 +7,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 from logic import (  # noqa: E402
-    award_counts, build_bracket, game_log, leaders, match_player, player_averages, season_name,
-    titles_by_franchise, top_places)
+    award_counts, box_score, build_bracket, game_log, leaders, match_player, player_averages, season_name,
+    team_totals, titles_by_franchise, top_places)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
 
@@ -155,3 +155,15 @@ def test_match_player_ignores_accents_and_skips_later_namesakes():
     assert match_player("Nikola Jokić", 2021, rosters, 2027) == 1
     assert match_player("Larry Johnson", 1992, rosters, 2027) is None
     assert match_player("Nobody", 2021, rosters, 2027) is None
+
+
+def test_box_score_lists_one_game_by_minutes_with_absent_players_last():
+    lines = pd.DataFrame([line(1, player_id=1, minutes=None), line(1, player_id=2, minutes=12),
+                          line(1, player_id=3, minutes=35), line(2, player_id=4)])
+    assert box_score(lines, 1)["player_id"].tolist() == [3, 2, 1]
+
+
+def test_team_totals_add_players_up_and_leave_percentage_missing_without_attempts():
+    out = team_totals(pd.DataFrame([line(1, fgm=1, fga=2, fg3m=0, fg3a=0), line(1, player_id=8, fgm=2, fga=8, fg3m=0, fg3a=0)]))
+    assert (out["points"], out["rebounds"], out["FG%"]) == (40, 8, 30)
+    assert pd.isna(out["3P%"])
