@@ -1,4 +1,4 @@
-"""Hover menus for the navbar, and links that switch pages without reloading the app."""
+"""Hover menus for the navbar and st.menu_button, and links that switch pages without reloading the app."""
 
 from urllib.parse import parse_qsl, urlsplit
 
@@ -22,8 +22,8 @@ export default function ({ setTriggerValue }) {
   const controller = new AbortController();
   window.__nbaNav = controller;
   const options = { capture: true, signal: controller.signal };
-  const SECTION = '[data-testid="stTopNavSection"]';
-  const MENU = '[data-testid="stTopNavPopoverBody"]';
+  const SECTION = '[data-testid="stTopNavSection"], [data-testid="stMenuButtonButton"]';
+  const MENU = '[data-testid="stTopNavPopoverBody"], [data-testid="stMenuButtonBody"]';
   const isOpen = (button) => button.getAttribute('aria-expanded') === 'true';
   const openSections = () => [...document.querySelectorAll(SECTION)].filter(isOpen);
   let hovering = false;

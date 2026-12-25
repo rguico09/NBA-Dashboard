@@ -31,6 +31,20 @@ SHOT_ZONES = ["At the rim", "Paint", "Mid-range", "Corner 3", "Above-the-break 3
 # Award lists use the name from the time, so wins under both names must be added together.
 RENAMED = {"Lew Alcindor": "Kareem Abdul-Jabbar"}
 
+# The standings source only gives each team's record against its division, not which one it is in.
+DIVISIONS = {
+    "East": {
+        "Atlantic": ["BOS", "BKN", "NY", "PHI", "TOR"],
+        "Central": ["CHI", "CLE", "DET", "IND", "MIL"],
+        "Southeast": ["ATL", "CHA", "MIA", "ORL", "WSH"],
+    },
+    "West": {
+        "Northwest": ["DEN", "MIN", "OKC", "POR", "UTAH"],
+        "Pacific": ["GS", "LAC", "LAL", "PHX", "SAC"],
+        "Southwest": ["DAL", "HOU", "MEM", "NO", "SA"],
+    },
+}
+
 # First-round pairings in bracket order: neighbours meet in the second round.
 FIRST_ROUND = [(1, 8), (4, 5), (3, 6), (2, 7)]
 
@@ -96,6 +110,16 @@ def favourites_first(games: pd.DataFrame, team_ids: set) -> pd.DataFrame:
     """The same games with any involving `team_ids` moved to the front, otherwise in their original order."""
     mine = games["home_id"].isin(team_ids) | games["away_id"].isin(team_ids)
     return pd.concat([games[mine], games[~mine]])
+
+
+def teams_in(teams: pd.DataFrame, group: str) -> pd.DataFrame:
+    """The teams in a conference or division; every team when `group` is neither."""
+    if group in DIVISIONS:
+        return teams[teams["conference"] == group]
+    for divisions in DIVISIONS.values():
+        if group in divisions:
+            return teams[teams["abbreviation"].isin(divisions[group])]
+    return teams
 
 
 def last_and_next(games: pd.DataFrame, team_id: int, today: str):

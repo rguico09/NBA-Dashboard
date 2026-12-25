@@ -3,15 +3,40 @@ import streamlit as st
 import data
 import favourites
 from components import ui
-from logic import HELP, STATS
+from logic import DIVISIONS, HELP, STATS, teams_in
 
 teams = data.teams()
 
 
+def show_all():
+    st.query_params.pop("group", None)
+
+
+def choose_group(key):
+    st.query_params["group"] = st.session_state[key]
+
+
+def group_filter(group):
+    """An All button and a menu per conference; nav.py also opens the menus on hover."""
+    known = any(group == conference or group in divisions for conference, divisions in DIVISIONS.items())
+    with st.container(key="team_filter", horizontal=True, gap="small"):
+        st.button("All", key="group_all", type="secondary" if known else "primary", on_click=show_all)
+        for conference, divisions in DIVISIONS.items():
+            key = f"group_{conference}"
+            chosen = group == conference or group in divisions
+            st.menu_button(
+                f"{conference} · {group}" if group in divisions else conference,
+                [conference, *divisions], key=key, type="primary" if chosen else "secondary",
+                format_func=lambda option: f"All {option} teams" if option in DIVISIONS else option,
+                on_click=choose_group, args=(key,))
+
+
 def show_grid():
     st.title("Teams")
-    choice = st.segmented_control("Conference", ["All", "East", "West"], default="All") or "All"
-    shown = teams if choice == "All" else teams[teams["conference"] == choice]
+    # The choice lives in the URL, so the back button and shared links keep it.
+    group = st.query_params.get("group", "")
+    group_filter(group)
+    shown = teams_in(teams, group)
     with st.container(key="team_grid"):
         for team in shown.sort_values("full_name").to_dict("records"):
             with st.container(key=f"starred_{team['team_id']}"):
