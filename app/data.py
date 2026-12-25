@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import streamlit as st
 
-from logic import player_averages, season_name
+from logic import player_averages, season_name, season_shots, zone_shooting
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 DB_PATH = DATA / "dashboard.db"
@@ -40,6 +40,25 @@ def _averages(version):
 
 def averages():
     return _averages(_version())
+
+
+@st.cache_data(show_spinner=False, max_entries=2)
+def _shots(version):
+    return season_shots(_table("shots", version), _table("games", version))
+
+
+def shots():
+    """Every shot that counts toward season averages, with its zone."""
+    return _shots(_version())
+
+
+@st.cache_data(show_spinner=False, max_entries=2)
+def _league_zones(version):
+    return zone_shooting(_shots(version))
+
+
+def league_zones():
+    return _league_zones(_version())
 
 
 def teams():

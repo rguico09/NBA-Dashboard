@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 from logic import (  # noqa: E402
     award_counts, box_score, build_bracket, game_log, leaders, match_player, player_averages, season_name,
-    team_totals, titles_by_franchise, top_places)
+    season_shots, team_totals, titles_by_franchise, top_places, zone_shooting)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
 
@@ -167,3 +167,31 @@ def test_team_totals_add_players_up_and_leave_percentage_missing_without_attempt
     out = team_totals(pd.DataFrame([line(1, fgm=1, fga=2, fg3m=0, fg3a=0), line(1, player_id=8, fgm=2, fga=8, fg3m=0, fg3a=0)]))
     assert (out["points"], out["rebounds"], out["FG%"]) == (40, 8, 30)
     assert pd.isna(out["3P%"])
+
+
+def shot(x, y, value=2, made=1, game_id=1):
+    return {"game_id": game_id, "player_id": 7, "x": x, "y": y, "value": value, "made": made}
+
+
+SHOT_GAMES = pd.DataFrame({"game_id": [1, 2, 3], "season_type": [2, 2, 1], "game_type": ["STD", "CC", "STD"]})
+
+
+@pytest.mark.parametrize("x, y, value, zone", [
+    (25, 1, 2, "At the rim"), (25, 10, 2, "Paint"), (10, 10, 2, "Mid-range"), (25, 18, 2, "Mid-range"),
+    (2, 3, 3, "Corner 3"), (48, 3, 3, "Corner 3"), (25, 25, 3, "Above-the-break 3"),
+    (3, 3, 2, "Mid-range"),  # a foot on the line: the value decides, not the position
+])
+def test_shot_zones(x, y, value, zone):
+    assert season_shots(pd.DataFrame([shot(x, y, value)]), SHOT_GAMES)["zone"].tolist() == [zone]
+
+
+def test_shots_outside_season_averages_are_left_out():
+    shots = pd.DataFrame([shot(25, 1, game_id=g) for g in (1, 2, 3)])
+    assert season_shots(shots, SHOT_GAMES)["game_id"].tolist() == [1]
+
+
+def test_zone_shooting_covers_every_zone():
+    shots = pd.DataFrame([shot(25, 1), shot(25, 1, made=0), shot(2, 3, 3, made=0), shot(48, 3, 3)])
+    out = zone_shooting(season_shots(shots, SHOT_GAMES))
+    assert out.loc["At the rim", ["made", "attempts", "pct", "share"]].tolist() == [1, 2, 50, 50]
+    assert out.loc["Paint", "attempts"] == 0 and pd.isna(out.loc["Paint", "pct"])

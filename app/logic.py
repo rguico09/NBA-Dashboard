@@ -2,6 +2,7 @@
 
 import unicodedata
 
+import numpy as np
 import pandas as pd
 
 REGULAR_SEASON = 2
@@ -23,6 +24,9 @@ HELP = {
     "BPG": "Blocks per game", "TOPG": "Turnovers per game", "FG%": "Field goal percentage",
     "3P%": "Three-point percentage", "FT%": "Free throw percentage",
 }
+
+HOOP_X = 25  # shot positions run 0-50 feet across the court, and y is the distance out from the hoop
+SHOT_ZONES = ["At the rim", "Paint", "Mid-range", "Corner 3", "Above-the-break 3"]
 
 # Award lists use the name from the time, so wins under both names must be added together.
 RENAMED = {"Lew Alcindor": "Kareem Abdul-Jabbar"}
@@ -86,6 +90,27 @@ def game_log(player_games: pd.DataFrame, games: pd.DataFrame, player_id: int) ->
     log["won"] = log["team_score"] > log["opponent_score"]
     log["counts"] = log["game_type"] != CUP_FINAL
     return log.reset_index(drop=True)
+
+
+def season_shots(shots: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
+    """Shots that count toward season averages, each labelled with its `zone`."""
+    counted = games[(games["season_type"] == REGULAR_SEASON) & (games["game_type"] != CUP_FINAL)]
+    out = shots[shots["game_id"].isin(counted["game_id"])].copy()
+    across, three = (out["x"] - HOOP_X).abs(), out["value"] == 3
+    # Positions are rounded to the foot, so the shot's value decides 2 or 3, not its distance.
+    out["zone"] = np.select(
+        [three & (out["y"] <= 9) & (across >= 21), three, np.hypot(across, out["y"]) <= 4,
+         (across <= 8) & (out["y"] <= 14)],
+        ["Corner 3", "Above-the-break 3", "At the rim", "Paint"], default="Mid-range")
+    return out
+
+
+def zone_shooting(shots: pd.DataFrame) -> pd.DataFrame:
+    """Makes, attempts, percentage and share of all shots for every zone (NaN with no attempts)."""
+    out = shots.groupby("zone")["made"].agg(made="sum", attempts="size").reindex(SHOT_ZONES, fill_value=0)
+    out["pct"] = 100 * out["made"] / out["attempts"].where(out["attempts"] > 0)
+    out["share"] = 100 * out["attempts"] / max(1, out["attempts"].sum())
+    return out
 
 
 def box_score(player_games: pd.DataFrame, game_id: int) -> pd.DataFrame:
