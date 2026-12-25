@@ -5,7 +5,7 @@ A Streamlit dashboard for the current NBA season, with data from
 
 ## Pages
 
-- **Home:** your favourite teams, today's games, latest results, conference and player leaders
+- **Home:** your favourite teams, today's or the next games, latest results, conference and player leaders
 - **Teams:** all 30 teams; select one for its next games, roster and player averages, or its star to
   make it a favourite
 - **Player pages:** averages, points by game, a shot chart and a game log; select any player's name
@@ -57,7 +57,7 @@ nba
 ### Data
 
 Apart from saving favourites, the app only reads files in `data/`. Scores, standings and rosters change only when you select
-**Refresh data** on the Home page or run the refresh script again. If one source fails, its table
+the refresh icon at the top of the Home page or run the refresh script again. If one source fails, its table
 keeps the previous data and you are told which one.
 
 Favourite teams are saved in `data/favourites.json`, which is not committed. Everyone using the same

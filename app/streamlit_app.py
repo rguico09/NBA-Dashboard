@@ -33,7 +33,7 @@ page = st.navigation(
 
 if not DB_PATH.exists():
     st.info("No data yet. Select “Refresh data” to download it.")
-    refresh.button()
+    refresh.handle(refresh.button())
     st.stop()
 
 nav.mount()

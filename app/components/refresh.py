@@ -41,8 +41,18 @@ def run_refresh():
     return "error", "The refresh failed. See the terminal running the app for details."
 
 
-def button():
-    if st.button("Refresh data", icon=":material/refresh:", help="Fetch the latest data. Takes about 30 seconds."):
+def button(compact=False):
+    """Draw the button and return whether it was selected. `compact` shows only the icon."""
+    return st.button("Refresh data", icon=":material/refresh:", key="refresh_compact" if compact else "refresh",
+                     help="Refresh data. Takes about 30 seconds.")
+
+
+def handle(clicked):
+    """Refresh if the button was selected, and show how the last refresh went.
+
+    Separate from button() so the messages can sit outside the button's row.
+    """
+    if clicked:
         with st.spinner("Fetching the latest data. This takes about 30 seconds."):
             st.session_state.refresh_result = run_refresh()
         st.rerun()  # redraw the whole page with the new data

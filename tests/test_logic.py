@@ -7,7 +7,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 from logic import (  # noqa: E402
-    award_counts, box_score, build_bracket, game_log, leaders, match_player, player_averages, season_name,
+    award_counts, box_score, build_bracket, favourites_first, game_log, last_and_next, leaders, match_player, player_averages, season_name,
     season_shots, team_totals, titles_by_franchise, top_places, zone_shooting)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
@@ -84,6 +84,28 @@ def test_game_log_finds_opponent_and_result_from_either_side():
     assert log["opponent_id"].tolist() == [77, 99, 88]  # newest first
     assert log["won"].tolist() == [False, False, True]
     assert log["counts"].tolist() == [False, True, True]
+
+
+SLATE = pd.DataFrame(
+    [(1, "2026-12-22", "post", True, 10, 20), (2, "2026-12-23", "post", True, 30, 40),
+     (3, "2026-12-23", "post", True, 50, 10), (4, "2026-12-23", "pre", False, 10, 30),
+     (5, "2026-12-25", "post", False, 10, 40), (6, "2026-12-26", "pre", False, 20, 10),
+     (7, "2026-12-27", "pre", False, 10, 50)],
+    columns=["game_id", "game_date", "state", "final", "home_id", "away_id"])
+
+
+def test_favourites_come_first_and_the_rest_keep_their_order():
+    assert favourites_first(SLATE.head(4), {50, 40})["game_id"].tolist() == [2, 3, 1, 4]
+    assert favourites_first(SLATE, set())["game_id"].tolist() == SLATE["game_id"].tolist()
+
+
+def test_last_and_next_skip_stale_and_postponed_games():
+    last, coming = last_and_next(SLATE, 10, "2026-12-24")
+    assert (last["game_id"], coming["game_id"]) == (3, 6)
+
+
+def test_last_and_next_are_none_without_games():
+    assert last_and_next(SLATE, 99, "2026-12-24") == (None, None)
 
 
 SEEDS = {seed: f"T{seed}" for seed in range(1, 16)}

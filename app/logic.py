@@ -92,6 +92,23 @@ def game_log(player_games: pd.DataFrame, games: pd.DataFrame, player_id: int) ->
     return log.reset_index(drop=True)
 
 
+def favourites_first(games: pd.DataFrame, team_ids: set) -> pd.DataFrame:
+    """The same games with any involving `team_ids` moved to the front, otherwise in their original order."""
+    mine = games["home_id"].isin(team_ids) | games["away_id"].isin(team_ids)
+    return pd.concat([games[mine], games[~mine]])
+
+
+def last_and_next(games: pd.DataFrame, team_id: int, today: str):
+    """A team's latest finished game and its current or next one; None where there is none.
+
+    `games` must be in tip-off order.
+    """
+    mine = games[(games["home_id"] == team_id) | (games["away_id"] == team_id)]
+    finished = mine[mine["final"]]
+    coming = mine[mine["state"].isin(["pre", "in"]) & (mine["game_date"] >= today)]
+    return (finished.iloc[-1] if len(finished) else None, coming.iloc[0] if len(coming) else None)
+
+
 def season_shots(shots: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
     """Shots that count toward season averages, each labelled with its `zone`."""
     counted = games[(games["season_type"] == REGULAR_SEASON) & (games["game_type"] != CUP_FINAL)]

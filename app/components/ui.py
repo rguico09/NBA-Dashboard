@@ -15,6 +15,21 @@ CSS = """
 :root { --card:#1d2227; --line:#30373e; --muted:#a3a9ae; --maple:#e0a45e; --win:#6fbf8b; --loss:#e58a7b; }
 .block-container, .stMainBlockContainer { max-width:1440px; padding-top:4.75rem; }
 .stMainBlockContainer h1 { padding-top:0; }
+/* Line the navbar up with the page below it: the same centred width and 5rem side padding. */
+@media (min-width:calc(736px + 8rem)) { /* where Streamlit adds that padding */
+  [data-testid="stToolbar"] { box-sizing:border-box; padding-left:calc(max(0px, (100vw - 1440px) / 2) + 3.5rem) !important;
+    padding-right:calc(max(0px, (100vw - 1440px) / 2) + 3.5rem) !important; }
+}
+/* Home: one gap between sections, and a smaller one between a heading and its content. */
+.stMainBlockContainer:has(.st-key-home_header) h2 { padding:2.25rem 0 .75rem; line-height:1.1; }
+.stMainBlockContainer:has(.st-key-home_header) [data-testid="stColumn"] > div > :first-child h2 { padding-top:1rem; }
+.st-key-home_header h1 { padding-bottom:0; }
+/* The refresh button shows only its icon. The label stays for screen readers. */
+.st-key-refresh_compact button { width:44px; min-height:44px; padding:0; }
+.st-key-refresh_compact button [data-testid="stMarkdownContainer"] { position:absolute; width:1px; height:1px;
+  overflow:hidden; clip-path:inset(50%); }
+.stack { display:grid; gap:.75rem; grid-template-columns:minmax(0,1fr); }
+.nba .after { margin-top:.75rem; }
 .nba a { color:inherit !important; text-decoration:none !important; }
 .nba a:hover .tname, .nba a:focus-visible .tname { text-decoration:underline; text-underline-offset:3px; }
 .nba img { object-fit:contain; flex:none; }
@@ -36,6 +51,11 @@ CSS = """
 .team { border-left:4px solid var(--team); display:flex; align-items:center; gap:.75rem; }
 .team > div { min-width:0; }
 .team .tname { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.team:has(.details) { flex-wrap:wrap; }
+.team:has(.details) > div:not(.details) { flex:1 1 0; }
+.team .details { flex:0 0 100%; display:grid; grid-template-columns:auto 1fr; gap:.15rem .75rem;
+  border-top:1px solid var(--line); padding-top:.6rem; font-size:.9rem; }
+.details .win { color:var(--win); } .details .loss { color:var(--loss); }
 .hero { border-left:6px solid var(--team); overflow:hidden;
   background:linear-gradient(100deg, color-mix(in srgb, var(--team) 38%, var(--card)), var(--card) 75%); display:flex; gap:1.25rem; align-items:center; margin-bottom:1rem; }
 .hero h1 { margin:0; padding:0; font-size:2.2rem; line-height:1.1; }
@@ -144,11 +164,39 @@ def team_link(team, inner):
     return f'<a href="/teams?team={int(team["team_id"])}" target="_self">{inner}</a>'
 
 
-def team_card(team):
+def team_card(team, details=""):
     return team_link(team, f'<div class="card team" style="--team:{accent(team)}">{logo(team, 44)}'
                            f'<div><div class="tname">{text(team["full_name"])}</div>'
                            f'<div class="muted num">{record(team)} · No. {team["seed"]} {team["conference"]}'
-                           f'</div></div></div>')
+                           f'</div></div>{details}</div>')
+
+
+def favourite_card(team, last, coming, teams, today):
+    """A team card with its streak, latest result and next game."""
+    def opponent(game):
+        home = game["home_id"] == team["team_id"]
+        other = teams.loc[game["away_id"] if home else game["home_id"]]
+        return f'{"vs" if home else "at"} {text(other["abbreviation"])}'
+
+    result = "No games yet"
+    if last is not None:
+        mine, theirs = last["home_score"], last["away_score"]
+        if last["away_id"] == team["team_id"]:
+            mine, theirs = theirs, mine
+        won = mine > theirs
+        result = (f'<b class="{"win" if won else "loss"}">{"Won" if won else "Lost"}</b> '
+                  f'{int(mine)}–{int(theirs)} {opponent(last)}')
+
+    label, upcoming = "Next", "None scheduled"
+    if coming is not None and coming["state"] == "in":
+        label, upcoming = "Live", f'{opponent(coming)} · {text(coming["detail"])}'
+    elif coming is not None:
+        day = "Today" if coming["game_date"] == today else short_day(coming["game_date"], weekday=False)
+        upcoming = f"{opponent(coming)} · {day}, {tipoff(coming)}"
+
+    rows = (("Streak", text(team["streak"], "–")), ("Last", result), (label, upcoming))
+    details = "".join(f'<span class="muted">{name}</span><span>{value}</span>' for name, value in rows)
+    return team_card(team, f'<div class="details num">{details}</div>')
 
 
 def game_link(game, inner):
@@ -188,6 +236,11 @@ def day_label(day, with_year=False):
     return f"{value:%A, %B} {value.day}" + (f", {value.year}" if with_year else "")
 
 
+def short_day(day, weekday=True):
+    value = datetime.strptime(day, "%Y-%m-%d")
+    return (f"{value:%a}, " if weekday else "") + f"{value:%b} {value.day}"
+
+
 def tipoff(game):
     value = datetime.fromisoformat(game["tipoff_et"])
     return f"{value.hour % 12 or 12}:{value:%M %p} ET"
@@ -203,8 +256,7 @@ def game_card(game, teams, show_date=False):
         status = text(game["detail"])
     meta = [f"<span>{status}</span>"]
     if show_date:
-        day = datetime.strptime(game["game_date"], "%Y-%m-%d")
-        meta.insert(0, f"<span>{day:%a, %b} {day.day}</span>")
+        meta.insert(0, f'<span>{short_day(game["game_date"])}</span>')
     if "Cup" in (game["note"] or ""):
         meta.append(f'<span class="tag">{text(game["note"])}</span>')
 
