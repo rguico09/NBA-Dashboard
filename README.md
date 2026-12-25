@@ -6,8 +6,8 @@ A Streamlit dashboard for the current NBA season, with data from
 ## Pages
 
 - **Home:** your favourite teams, today's or the next games, latest results, conference and player leaders
-- **Teams:** all 30 teams; select one for its next games, roster and player averages, or its star to
-  make it a favourite
+- **Teams:** all 30 teams, or one conference or division; select a team for its next games, roster and
+  player averages, or its star to make it a favourite
 - **Player pages:** averages, points by game, a shot chart and a game log; select any player's name
 - **Schedule:** step through day by day, or list upcoming and completed games, for any team
 - **Game details:** select any finished game for its score, team stats and box scores

@@ -7,8 +7,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 from logic import (  # noqa: E402
-    award_counts, box_score, build_bracket, favourites_first, game_log, last_and_next, leaders, match_player, player_averages, season_name,
-    season_shots, team_totals, titles_by_franchise, top_places, zone_shooting)
+    DIVISIONS, award_counts, box_score, build_bracket, favourites_first, game_log, last_and_next, leaders, match_player, player_averages, season_name,
+    season_shots, team_totals, teams_in, titles_by_franchise, top_places, zone_shooting)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
 
@@ -217,3 +217,13 @@ def test_zone_shooting_covers_every_zone():
     out = zone_shooting(season_shots(shots, SHOT_GAMES))
     assert out.loc["At the rim", ["made", "attempts", "pct", "share"]].tolist() == [1, 2, 50, 50]
     assert out.loc["Paint", "attempts"] == 0 and pd.isna(out.loc["Paint", "pct"])
+
+
+def test_teams_in_a_conference_a_division_or_neither():
+    teams = pd.DataFrame([{"abbreviation": team, "conference": conference}
+                          for conference, divisions in DIVISIONS.items()
+                          for members in divisions.values() for team in members])
+    assert teams["abbreviation"].nunique() == 30
+    assert len(teams_in(teams, "East")) == len(teams_in(teams, "West")) == 15
+    assert teams_in(teams, "Pacific")["abbreviation"].tolist() == ["GS", "LAC", "LAL", "PHX", "SAC"]
+    assert len(teams_in(teams, "")) == len(teams_in(teams, "Unknown")) == 30
