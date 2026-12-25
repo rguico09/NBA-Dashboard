@@ -8,7 +8,7 @@ A Streamlit dashboard for the current NBA season, with data from
 - **Home:** your favourite teams, today's games, latest results, conference and player leaders
 - **Teams:** all 30 teams; select one for its next games, roster and player averages, or its star to
   make it a favourite
-- **Player pages:** averages, points by game and a game log; select any player's name
+- **Player pages:** averages, points by game, a shot chart and a game log; select any player's name
 - **Schedule:** step through day by day, or list upcoming and completed games, for any team
 - **Game details:** select any finished game for its score, team stats and box scores
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
@@ -38,6 +38,24 @@ venv/bin/python pipeline/refresh_dashboard.py
 venv/bin/streamlit run app/streamlit_app.py
 ```
 
+### Optional: start the app with `nba`
+
+On macOS with zsh, run these two commands once to create a shortcut. Change
+`~/Projects/NBA-Dashboard` to wherever you placed the project folder:
+
+```bash
+echo "alias nba='cd ~/Projects/NBA-Dashboard && venv/bin/streamlit run app/streamlit_app.py'" >> ~/.zshrc
+source ~/.zshrc
+```
+
+You can then start the app from any folder:
+
+```bash
+nba
+```
+
+### Data
+
 Apart from saving favourites, the app only reads files in `data/`. Scores, standings and rosters change only when you select
 **Refresh data** on the Home page or run the refresh script again. If one source fails, its table
 keeps the previous data and you are told which one.
@@ -65,6 +83,8 @@ venv/bin/python pipeline/build_records.py
 - Averages cover regular-season games a player appeared in, combined across teams after a trade.
 - The NBA Cup final is excluded because it does not count toward season stats.
 - Shooting percentages are total makes divided by total attempts.
+- Shot charts use ESPN's play-by-play and leave out end-of-quarter heaves, which do not count as a
+  player's attempts.
 - Records cover the regular season only. Team records leave out the season in progress.
 - The bracket places current seeds 7 and 8 provisionally, since the play-in decides them.
 

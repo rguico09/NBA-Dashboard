@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 import data
-from components import ui
+from components import shot_chart, ui
 from logic import HELP, STATS, game_log
 
 RECENT = 10
@@ -75,6 +75,9 @@ mean = pd.DataFrame({"y": [stats["PPG"]]})
 rule = alt.Chart(mean).mark_rule(color="#eceae4", strokeWidth=2, strokeDash=[5, 4]).encode(y="y:Q")
 st.altair_chart((bars + rule).properties(height=260), width="stretch")
 st.caption(f"The dashed line is the season average, {stats['PPG']:.1f} points.")
+
+st.header("Shot chart")
+shot_chart.show(data.shots().query("player_id == @player_id"), data.league_zones(), name)
 
 st.header("Game log")
 show_all = len(log) > RECENT and st.toggle(f"Show all {len(log)} games")

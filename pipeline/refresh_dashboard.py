@@ -51,6 +51,8 @@ SCHEMA = {
         fg3m REAL, fg3a REAL, ftm REAL, fta REAL, PRIMARY KEY (game_id, player_id)""",
     "injuries": """team_id INTEGER, player_name TEXT, position TEXT, status TEXT, injury TEXT,
         return_date TEXT, updated TEXT""",
+    # x runs 0-50 across the court and y is the distance out from the hoop, both in feet.
+    "shots": """game_id INTEGER, player_id INTEGER, x REAL, y REAL, value INTEGER, made INTEGER""",
 }
 
 
@@ -210,6 +212,43 @@ def _shape_player_games(df):
     return out
 
 
+def fetch_shots(season, final_ids):
+    """Every field goal attempt this season. As with box scores, finished games the season
+    file does not have yet are fetched one at a time."""
+    plays = call(nba.load_nba_pbp, [season], return_as_pandas=True)
+    require(len(plays) > 0, "no play-by-play returned")
+    frames = [_shape_shots(plays)]
+    for game_id in sorted(set(final_ids) - set(plays["game_id"])):
+        try:
+            frames.append(_shape_shots(call(nba.espn_nba_pbp, game_id=game_id, return_as_pandas=True)))
+        except Exception as exc:  # one missing game should not hold back the rest
+            print(f"  no shots for game {game_id} ({type(exc).__name__}: {exc})")
+    out = pd.concat(frames, ignore_index=True)
+    require(len(out) > 0, "no shots found in the play-by-play")
+    return out
+
+
+def _shape_shots(df):
+    x, y = (pd.to_numeric(df[c], errors="coerce") for c in ("coordinate_x_raw", "coordinate_y_raw"))
+    # End-of-quarter heaves count as team attempts, not the player's. Plays with no location
+    # have huge negative coordinates.
+    keep = (
+        df["is_field_goal"].fillna(False).astype(bool)
+        & ~df["type_text"].fillna("").str.contains("Heave")
+        & df["athlete_id_1"].notna()
+        & x.between(0, 50) & y.between(-6, 90)
+    )
+    shots = df[keep].drop_duplicates(["game_id", "id"])
+    return pd.DataFrame({
+        "game_id": shots["game_id"].astype(int),
+        "player_id": shots["athlete_id_1"].astype(int),
+        "x": x[shots.index].astype(float),
+        "y": y[shots.index].astype(float),
+        "value": shots["points_attempted"].astype(int),
+        "made": shots["is_made_shot"].astype(int),
+    })
+
+
 def fetch_injuries():
     # The parsed frame stringifies the nested list, so read the raw JSON.
     raw = call(nba.espn_nba_injuries, return_parsed=False)
@@ -283,6 +322,7 @@ def main():
         "standings": lambda: fetch_standings(season),
         "games": lambda: fetch_games(season),
         "player_games": lambda: fetch_player_games(season, final_ids()),
+        "shots": lambda: fetch_shots(season, final_ids()),
         "injuries": fetch_injuries,
         "rosters": lambda: fetch_rosters(team_ids()),
     }
