@@ -42,8 +42,10 @@ CSS = """
 .trow .tname { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
 .trow .end { margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .trow .score { font:600 1.35rem/1.4 'Barlow Condensed',sans-serif; }
-.trow .chance { margin-right:.5rem; }
-.trow .chance.favoured { color:#fff; font-weight:700; }
+/* Win chance: a pill where the score will go. Maple marks the favourite, as green means an actual win. */
+.trow .chance { display:inline-block; min-width:3rem; margin-left:.6rem; border-radius:4px; text-align:center;
+  font:600 1.2rem/1.6rem 'Barlow Condensed',sans-serif; background:var(--line); }
+.trow .chance.favoured { color:var(--maple); background:color-mix(in srgb, var(--maple) 20%, transparent); }
 .lost { color:var(--muted); }
 .won .score { color:var(--win); }
 .wbadge { flex:none; width:1.35rem; border-radius:4px; text-align:center; font-size:.8rem; font-weight:700; line-height:1.35rem;
@@ -276,7 +278,7 @@ def game_card(game, teams, show_date=False, show_chance=False):
                 favoured = " favoured" if chances[side] > 50 else ""
                 chance = (f'<span class="chance{favoured}" title="Estimated chance to win">'
                           f'{chances[side]}%</span>')
-            end, result, badge = f'<span class="end muted">{chance}{record(team)}</span>', "", ""
+            end, result, badge = f'<span class="end muted">{record(team)}{chance}</span>', "", ""
         else:
             score = game[f"{side}_score"]
             end = f'<span class="end score">{"–" if pd.isna(score) else int(score)}</span>'

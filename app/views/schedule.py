@@ -98,6 +98,7 @@ def show_list():
         st.subheader(ui.day_label(day, with_year=True))
         ui.game_grid(listed[listed["game_date"] == day], teams, show_chance=True)
     if len(days) > limit:
+        st.space("xsmall")
         st.button("Show more days", on_click=show_more)
 
 
