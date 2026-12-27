@@ -1,6 +1,8 @@
-"""Pure calculations behind the dashboard: averages, the playoff bracket and past titles."""
+"""Pure calculations behind the dashboard: averages, win chances, the playoff bracket and past titles."""
 
+import re
 import unicodedata
+from math import erf, sqrt
 
 import numpy as np
 import pandas as pd
@@ -44,6 +46,11 @@ DIVISIONS = {
         "Southwest": ["DAL", "HOU", "MEM", "NO", "SA"],
     },
 }
+
+# Win chances, in points. Backtested on 385 games of 2026-27.
+HOME_ADVANTAGE = 2
+MARGIN_SPREAD = 13.5  # standard deviation of results around the expected margin
+AVERAGE_GAMES = 10  # average games mixed into each team's margin, so early results count for less
 
 # First-round pairings in bracket order: neighbours meet in the second round.
 FIRST_ROUND = [(1, 8), (4, 5), (3, 6), (2, 7)]
@@ -131,6 +138,22 @@ def last_and_next(games: pd.DataFrame, team_id: int, today: str):
     finished = mine[mine["final"]]
     coming = mine[mine["state"].isin(["pre", "in"]) & (mine["game_date"] >= today)]
     return (finished.iloc[-1] if len(finished) else None, coming.iloc[0] if len(coming) else None)
+
+
+def is_neutral(note) -> bool:
+    """Whether a game's note marks a neutral site: games abroad and the NBA Cup final."""
+    return isinstance(note, str) and bool(re.search(r"^NBA .+ Game$|Championship", note))
+
+
+def win_chance(home, away, neutral=False) -> int:
+    """The home team's estimated chance to win, as a whole percentage from 1 to 99."""
+    def rating(team):
+        played = team["wins"] + team["losses"]
+        return team["point_diff"] * played / (played + AVERAGE_GAMES)
+
+    margin = rating(home) - rating(away) + (0 if neutral else HOME_ADVANTAGE)
+    chance = (1 + erf(margin / MARGIN_SPREAD / sqrt(2))) / 2
+    return min(max(round(100 * chance), 1), 99)
 
 
 def season_shots(shots: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:

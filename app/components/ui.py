@@ -6,7 +6,7 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
-from logic import HELP
+from logic import HELP, is_neutral, win_chance
 
 WIN_BADGE = '<span class="wbadge" title="Winner">W</span>'
 
@@ -42,6 +42,8 @@ CSS = """
 .trow .tname { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
 .trow .end { margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .trow .score { font:600 1.35rem/1.4 'Barlow Condensed',sans-serif; }
+.trow .chance { margin-right:.5rem; }
+.trow .chance.favoured { color:#fff; font-weight:700; }
 .lost { color:var(--muted); }
 .won .score { color:var(--win); }
 .wbadge { flex:none; width:1.35rem; border-radius:4px; text-align:center; font-size:.8rem; font-weight:700; line-height:1.35rem;
@@ -246,7 +248,7 @@ def tipoff(game):
     return f"{value.hour % 12 or 12}:{value:%M %p} ET"
 
 
-def game_card(game, teams, show_date=False):
+def game_card(game, teams, show_date=False, show_chance=False):
     final, pre = game["final"], game["state"] == "pre"
     if final:
         status = text(game["detail"])
@@ -260,11 +262,21 @@ def game_card(game, teams, show_date=False):
     if "Cup" in (game["note"] or ""):
         meta.append(f'<span class="tag">{text(game["note"])}</span>')
 
+    chances = {}
+    if pre and show_chance:
+        home = win_chance(teams.loc[game["home_id"]], teams.loc[game["away_id"]], is_neutral(game["note"]))
+        chances = {"home": home, "away": 100 - home}
+
     rows = ""
     for side, other in (("away", "home"), ("home", "away")):
         team = teams.loc[game[f"{side}_id"]]
         if pre:
-            end, result, badge = f'<span class="end muted">{record(team)}</span>', "", ""
+            chance = ""
+            if chances:
+                favoured = " favoured" if chances[side] > 50 else ""
+                chance = (f'<span class="chance{favoured}" title="Estimated chance to win">'
+                          f'{chances[side]}%</span>')
+            end, result, badge = f'<span class="end muted">{chance}{record(team)}</span>', "", ""
         else:
             score = game[f"{side}_score"]
             end = f'<span class="end score">{"–" if pd.isna(score) else int(score)}</span>'
@@ -286,8 +298,8 @@ def game_card(game, teams, show_date=False):
     return game_link(game, card) if final else card
 
 
-def game_grid(games, teams, show_date=False):
-    cards = "".join(game_card(g, teams, show_date) for g in games.to_dict("records"))
+def game_grid(games, teams, show_date=False, show_chance=False):
+    cards = "".join(game_card(g, teams, show_date, show_chance) for g in games.to_dict("records"))
     html(f'<div class="grid">{cards}</div>')
 
 
