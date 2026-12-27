@@ -6,6 +6,24 @@ import data
 from components import ui
 
 DAYS_PER_PAGE = 7
+WIN_CHANCE_HELP = """
+The percentage beside each team in an upcoming game is our estimate of how likely they are to win.
+It is based on two things:
+
+- **How each team has played this season.** We look at how many points they usually win or lose by.
+  Results count for less early in the season, when there are only a few games to go on.
+- **Who is playing at home.** The home team gets a small boost, unless the game is at a neutral site,
+  such as one played abroad.
+
+**Good to know**
+
+- Injuries, rest days and trades are not included.
+- A team with a worse record can still be the favourite, because the size of wins and losses matters,
+  not just how many there are.
+- Games further away are less certain, since they are based on how teams are playing now. The
+  percentages change as new results come in.
+- These are estimates, not guarantees. A team with a 70% chance would still lose about 3 times in 10.
+"""
 
 st.title("Schedule")
 teams, games, today = data.teams(), data.games(), data.today()
@@ -54,7 +72,7 @@ def show_day():
         ui.html(f'<div class="empty">No {ui.text(team) + " " if team else ""}games on this day. '
                 "Use the arrows to jump to the next one.</div>")
     else:
-        ui.game_grid(shown, teams)
+        ui.game_grid(shown, teams, show_chance=True)
 
 
 def show_more():
@@ -78,11 +96,14 @@ def show_list():
         ui.html(f'<div class="empty">No {view.lower()} games.</div>')
     for day in days[:limit]:
         st.subheader(ui.day_label(day, with_year=True))
-        ui.game_grid(listed[listed["game_date"] == day], teams)
+        ui.game_grid(listed[listed["game_date"] == day], teams, show_chance=True)
     if len(days) > limit:
         st.button("Show more days", on_click=show_more)
 
 
+if view != "Completed":
+    with st.expander("How are the win percentages calculated?", icon=":material/info:"):
+        st.markdown(WIN_CHANCE_HELP)
 if view == "By day":
     show_day()
 else:

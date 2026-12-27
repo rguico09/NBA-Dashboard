@@ -9,7 +9,8 @@ A Streamlit dashboard for the current NBA season, with data from
 - **Teams:** all 30 teams, or one conference or division; select a team for its next games, roster and
   player averages, or its star to make it a favourite
 - **Player pages:** averages, points by game, a shot chart and a game log; select any player's name
-- **Schedule:** step through day by day, or list upcoming and completed games, for any team
+- **Schedule:** step through day by day, or list upcoming and completed games, for any team; upcoming
+  games show each team's estimated chance to win
 - **Game details:** select any finished game for its score, team stats and box scores
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
   titles by team
@@ -86,6 +87,9 @@ venv/bin/python pipeline/build_records.py
 - Shot charts use ESPN's play-by-play and leave out end-of-quarter heaves, which do not count as a
   player's attempts.
 - Records cover the regular season only. Team records leave out the season in progress.
+- Win chances compare the teams' average point margins, counting early-season margins for less, and
+  add 2 points for home court except at neutral sites. They ignore injuries, rest and trades, and
+  games months away use today's margins.
 - The bracket places current seeds 7 and 8 provisionally, since the play-in decides them.
 
 ## Tests

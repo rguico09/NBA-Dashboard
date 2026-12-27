@@ -7,8 +7,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 from logic import (  # noqa: E402
-    DIVISIONS, award_counts, box_score, build_bracket, favourites_first, game_log, last_and_next, leaders, match_player, player_averages, season_name,
-    season_shots, team_totals, teams_in, titles_by_franchise, top_places, zone_shooting)
+    DIVISIONS, award_counts, box_score, build_bracket, favourites_first, game_log, is_neutral, last_and_next, leaders, match_player, player_averages, season_name,
+    season_shots, team_totals, teams_in, titles_by_franchise, top_places, win_chance, zone_shooting)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
 
@@ -227,3 +227,37 @@ def test_teams_in_a_conference_a_division_or_neither():
     assert len(teams_in(teams, "East")) == len(teams_in(teams, "West")) == 15
     assert teams_in(teams, "Pacific")["abbreviation"].tolist() == ["GS", "LAC", "LAL", "PHX", "SAC"]
     assert len(teams_in(teams, "")) == len(teams_in(teams, "Unknown")) == 30
+
+
+def side(point_diff, wins=15, losses=15):
+    return {"wins": wins, "losses": losses, "point_diff": point_diff}
+
+
+def test_win_chance_favours_home_court_and_the_better_team():
+    assert win_chance(side(3), side(3)) > 50
+    assert win_chance(side(3), side(3), neutral=True) == 50
+    assert win_chance(side(8), side(0)) > win_chance(side(4), side(0))
+
+
+def test_win_chance_mirrors_when_teams_swap_at_a_neutral_site():
+    a, b = side(7), side(-2)
+    assert win_chance(a, b, neutral=True) + win_chance(b, a, neutral=True) == 100
+
+
+def test_win_chance_counts_a_small_sample_for_less():
+    assert win_chance(side(10, 2, 0), side(0)) < win_chance(side(10, 20, 10), side(0))
+    assert win_chance(side(0, 0, 0), side(0, 0, 0), neutral=True) == 50
+
+
+def test_win_chance_is_never_certain():
+    assert win_chance(side(90), side(-90)) == 99
+    assert win_chance(side(-90), side(90)) == 1
+
+
+@pytest.mark.parametrize("note, neutral", [
+    ("NBA Paris Game", True), ("NBA Manchester Game", True), ("NBA Cup Championship", True),
+    ("NBA Cup - Semifinals", False), ("NBA Cup - Group Play", False), ("", False), (None, False),
+    (float("nan"), False),
+])
+def test_neutral_sites(note, neutral):
+    assert is_neutral(note) is neutral
