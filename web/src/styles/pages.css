@@ -82,8 +82,7 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .star[aria-pressed='true'] { color: var(--maple); } .star[aria-pressed='true'] svg { fill: currentColor; }
 .team { display: flex; align-items: center; gap: .8rem; padding: .75rem 3.4rem .75rem .9rem; border-left: 4px solid var(--team); }
 .team > span { min-width: 0; } .team .name { display: block; }
-.hero { display: flex; align-items: center; gap: 1rem; padding: 1rem; overflow: hidden;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--team) 38%, var(--card)), var(--card) 75%); }
+.hero { display: flex; align-items: center; gap: 1rem; padding: 1rem; overflow: hidden; }
 .hero > div { min-width: 0; }
 .hero.starred { padding-right: 3.4rem; }
 .hero.starred .star { top: .4rem; translate: 0; }
@@ -192,7 +191,7 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .ranking .note { margin: 0; padding: .5rem 0; border-top: 1px solid var(--line); }
 
 @media (hover: hover) {
-  .team:hover, .pick-button:hover, .scoreboard .card:hover { border-color: var(--maple); }
+  .pick-button:hover, .scoreboard .card:hover { border-color: var(--maple); }
   a.name:hover, a.cell-team:hover .name, .cell-game:hover b, a.bracket-team:hover .name, .years a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .segments button:hover, .day-strip button:not([aria-current]):hover { color: var(--text); background: var(--raised); }
 }
@@ -224,3 +223,7 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .right .pair.join::after { right: auto; left: -12px; border: 1px solid #59636c; border-right: 0; }
   .right .cell.in::before { left: auto; right: -12px; }
 }
+
+/* Digits of equal width, so numbers line up and do not shift as they change. This comes last because `font` resets it. */
+.record, .streak, .last-ten, .favourite dl, .status, .chance, .countdown, .side .score, .matchup-side .score, .scoreboard .score,
+.team .muted, .hero p, .tiles dd, .tiles.main dd, .chart-reading b, .final b, .ranking b, .compare-table .value { font-variant-numeric: tabular-nums; }

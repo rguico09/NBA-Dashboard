@@ -1,3 +1,4 @@
+import { tipoffMoment } from './dates'
 import type { Game } from './query'
 
 type Sides = Pick<Game, 'home_id' | 'away_id'>
@@ -34,4 +35,19 @@ export function latestResults<T extends Dated>(games: T[]): { day: string; games
   const finals = games.filter((g) => g.final)
   const day = finals.reduce((latest, g) => (g.game_date > latest ? g.game_date : latest), '')
   return day ? { day, games: finals.filter((g) => g.game_date === day) } : null
+}
+
+/** The favourites' game to lead with: one being played now, or else the soonest. `games` must be in tip-off order. */
+export function featuredGame<T extends Dated & Pick<Game, 'tipoff_et'>>(games: T[], teamIds: ReadonlySet<number>, now = new Date()): T | undefined {
+  const mine = games.filter((g) => teamIds.has(g.home_id) || teamIds.has(g.away_id))
+  // Until new data arrives a game that has started still looks upcoming, so allow it time to finish.
+  const earliest = now.getTime() - 3 * 60 * 60 * 1000
+  return mine.find((g) => g.state === 'in') ?? mine.find((g) => g.state === 'pre' && tipoffMoment(g.tipoff_et).getTime() > earliest)
+}
+
+/** Whether a team won each of its last ten games, oldest first. */
+export function lastTen<T extends Dated & Pick<Game, 'home_score' | 'away_score' | 'note'>>(games: T[], teamId: number): boolean[] {
+  // The Cup final does not count in the standings.
+  return games.filter((g) => g.final && involves(g, teamId) && g.note !== 'NBA Cup Championship').slice(-10)
+    .map((g) => ((g.home_score ?? 0) > (g.away_score ?? 0)) === (g.home_id === teamId))
 }

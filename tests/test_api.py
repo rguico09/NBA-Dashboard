@@ -145,6 +145,12 @@ def test_unmatched_injured_player_has_no_link(api):
     assert [i["player_id"] for i in api("injuries")] == [BENCH, None]
 
 
+def test_team_codes_have_three_letters_and_keep_their_division(api):
+    teams = api("teams")
+    assert {len(t["abbreviation"]) for t in teams} == {3}
+    assert next(t for t in teams if t["abbreviation"] == "NYK")["division"] == "Atlantic"
+
+
 def test_dark_team_colors_use_the_alternate(api):
     assert api("teams")[0]["color"] == "#ffcc00"
 

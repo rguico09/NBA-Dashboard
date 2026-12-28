@@ -1,18 +1,21 @@
 import { Plus, Star } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { GameGrid } from '../components/GameCard'
+import { GameGrid, Score, Tipoff } from '../components/GameCard'
 import { Load, Section, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Sheet } from '../components/Sheet'
-import { FavouritePicker, Logo, record, teamColor } from '../components/teams'
-import { dayLabel, shortDay, tipoff, useToday } from '../lib/dates'
+import { accent, FavouritePicker, LastTen, Logo, record, Streak, teamColor } from '../components/teams'
+import { countdown, dayLabel, tipoffMoment, useToday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
-import { favouritesFirst, lastAndNext, latestResults, nextSlate } from '../lib/games'
+import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, nextSlate } from '../lib/games'
 import { useLeaders, useMeta, useSchedule, useTeams, type Game, type Team } from '../lib/query'
+import { channel } from '../lib/text'
 
 const RESULTS_SHOWN = 6
 
-function FavouriteCard({ team, games, teams, today }: { team: Team; games: Game[]; teams: TeamMap; today: string }) {
+interface GamesProps { games: Game[]; teams: TeamMap; today: string }
+
+function FavouriteCard({ team, games, teams, today }: GamesProps & { team: Team }) {
   const { last, next } = lastAndNext(games, team.team_id, today)
   const opponent = (game: Game) => {
     const home = game.home_id === team.team_id
@@ -25,40 +28,91 @@ function FavouriteCard({ team, games, teams, today }: { team: Team; games: Game[
     const won = (mine ?? 0) > (theirs ?? 0)
     result = <><b className={won ? 'win' : 'loss'}>{won ? 'Won' : 'Lost'}</b> {mine}–{theirs} {opponent(last)}</>
   }
-  let upcoming = 'None scheduled'
-  if (next?.state === 'in') upcoming = `${opponent(next)} · ${next.detail}`
-  else if (next) upcoming = `${opponent(next)} · ${next.game_date === today ? 'Today' : shortDay(next.game_date)}, ${tipoff(next.tipoff_et)}`
-
   return (
-    <Link className="card favourite" style={teamColor(team)} to={`/teams/${team.team_id}`}>
+    <Link className="card glow favourite" style={teamColor(team)} to={`/teams/${team.team_id}`}>
       <div className="favourite-head">
-        <Logo team={team} size={48} />
-        <div><h3>{team.full_name}</h3><p className="muted">{record(team)} · No. {team.seed} {team.conference}</p></div>
+        <Logo team={team} size={44} />
+        <div>
+          <h3>{team.name}</h3>
+          <p className="muted"><span className="record">{record(team)}</span> <Streak team={team} /></p>
+        </div>
+        <LastTen team={team} results={lastTen(games, team.team_id)} />
       </div>
       <dl>
-        <dt>Streak</dt><dd>{team.streak ?? '–'}</dd>
         <dt>Last</dt><dd>{result}</dd>
-        <dt>{next?.state === 'in' ? 'Live' : 'Next'}</dt><dd>{upcoming}</dd>
+        <dt>{next?.state === 'in' ? 'Live' : 'Next'}</dt>
+        <dd>{next ? <>{opponent(next)} · {next.state === 'in' ? next.detail : <Tipoff game={next} />}</> : 'None scheduled'}</dd>
       </dl>
     </Link>
   )
 }
 
-function Favourites({ list, games, teams, today }: { list: Team[]; games: Game[]; teams: TeamMap; today: string }) {
+/** Ticks on its own so the rest of the page does not redraw every second. */
+function Countdown({ to }: { to: Date }) {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const left = countdown(to, now)
+  return (
+    <>
+      <span className="muted">{left ? 'Tips off in' : 'Tip-off'}</span>
+      <b className="countdown" role="timer">{left ?? 'Any moment'}</b>
+    </>
+  )
+}
+
+/** The favourites' next game, large, with each team's color glowing behind its logo. */
+function FeaturedGame({ game, games, away, home }: { game: Game; games: Game[]; away: Team; home: Team }) {
+  const pre = game.state === 'pre'
+  const side = (team: Team, score: number | null) => (
+    <Link className="matchup-side" to={`/teams/${team.team_id}`}>
+      <Logo team={team} size={112} />
+      <h3><span>{team.full_name.slice(0, -team.name.length).trim()}</span>{team.name}</h3>
+      {!pre && <Score value={score} />}
+      <p><span className="record">{record(team)}</span> <Streak team={team} /></p>
+      <LastTen team={team} results={lastTen(games, team.team_id)} />
+    </Link>
+  )
+  const colors = { '--away': accent(away), '--home': accent(home) } as CSSProperties
+  return (
+    <article className="card matchup" style={colors} aria-label={`${away.full_name} at ${home.full_name}`}>
+      {side(away, game.away_score)}
+      <div className="matchup-when">
+        {pre ? <Countdown to={tipoffMoment(game.tipoff_et)} /> : <><span className="live-now">Live</span><b className="countdown">{game.detail}</b></>}
+        {pre && <Tipoff game={game} />}
+        <span className="muted">{[game.tv && channel(game.tv), game.venue].filter(Boolean).map((text) => <span key={text}>{text}</span>)}</span>
+      </div>
+      {side(home, game.home_score)}
+    </article>
+  )
+}
+
+function Favourites({ list, games, teams, today }: GamesProps & { list: Team[] }) {
   const favourites = useFavourites()
   const [choosing, setChoosing] = useState(false)
   const mine = list.filter((team) => favourites.has(team.team_id))
+  const featured = featuredGame(games, favourites)
+  const away = featured && teams.get(featured.away_id)
+  const home = featured && teams.get(featured.home_id)
+  const others = away && home ? mine.filter((team) => team !== away && team !== home) : mine
   return (
     <Section title="Favourite teams"
       action={mine.length > 0 && <button className="text-link" onClick={() => setChoosing(true)}>Edit</button>}>
       {mine.length ? (
-        <div className="shelf">
-          {mine.map((team) => <FavouriteCard key={team.team_id} {...{ team, games, teams, today }} />)}
+        <div className="stack">
+          {featured && away && home && <FeaturedGame key={featured.game_id} game={featured} {...{ games, away, home }} />}
+          {others.length > 0 && (
+            <div className="shelf">
+              {others.map((team) => <FavouriteCard key={team.team_id} {...{ team, games, teams, today }} />)}
+            </div>
+          )}
         </div>
       ) : (
         <button className="card add-favourites" onClick={() => setChoosing(true)}>
           <Star size={22} aria-hidden />
-          <span><b>Choose your teams</b><span className="muted">See their streak, last result and next game here.</span></span>
+          <span><b>Choose your teams</b><span className="muted">See their next game, last result and recent form here.</span></span>
           <Plus size={20} aria-hidden />
         </button>
       )}
@@ -69,12 +123,31 @@ function Favourites({ list, games, teams, today }: { list: Team[]; games: Game[]
   )
 }
 
+/** The page's shapes while it loads. Sizes follow the real cards in components.css. */
+function HomeSkeleton({ favourites }: { favourites: number }) {
+  const blocks = (count: number, className: string) => Array.from({ length: count }, (_, i) => <div key={i} className={`skeleton ${className}`} />)
+  const heading = <div className="section-head"><div className="skeleton heading" /></div>
+  return (
+    <div className="home">
+      <section className="wide">
+        {heading}
+        <div className="stack">
+          {blocks(1, favourites ? 'matchup-shape' : 'add-shape')}
+          {favourites > 1 && <div className="shelf">{blocks(favourites - 1, 'favourite-shape')}</div>}
+        </div>
+      </section>
+      <div className="stack-lg">{[4, 6].map((count) => <section key={count} className="noted">{heading}<div className="games">{blocks(count, 'game-shape')}</div></section>)}</div>
+      <div className="stack-lg"><section>{heading}<div className="list">{blocks(10, 'line')}</div></section></div>
+    </div>
+  )
+}
+
 function ConferenceLeaders({ teams }: { teams: Team[] }) {
   return (
     <Section title="Conference leaders">
       <div className="conferences">
         {['East', 'West'].map((conference) => (
-          <div className="card list" key={conference}>
+          <div className="list" key={conference}>
             <h3>{conference}</h3>
             <ol>
               {teams.filter((t) => t.conference === conference && t.seed <= 5).sort((a, b) => a.seed - b.seed).map((team) => (
@@ -96,7 +169,7 @@ function ConferenceLeaders({ teams }: { teams: Team[] }) {
 function LeaderList({ stat, label, teams }: { stat: string; label: string; teams: TeamMap }) {
   const { data } = useLeaders(stat)
   return (
-    <div className="card list">
+    <div className="list">
       <h3>{label} per game</h3>
       <ol>
         {data?.players.slice(0, 3).map((player) => {
@@ -124,26 +197,27 @@ export function Home() {
   return (
     <>
       <Title hidden>Home</Title>
-      <Load queries={[useTeams(), useSchedule()]}>
+      <Load queries={[useTeams(), useSchedule()]} skeleton={<HomeSkeleton favourites={favourites.size} />}>
         {(teamList, games) => {
           const slate = nextSlate(games, today)
           const results = latestResults(games)
+          // Favourites are always among the results shown, but every list stays in tip-off order.
+          const picked = results && new Set(favouritesFirst(results.games, favourites).slice(0, RESULTS_SHOWN))
           return (
             <div className="home">
+              <div className="wide"><Favourites list={teamList} {...{ games, teams, today }} /></div>
               <div className="stack-lg">
-                <Favourites list={teamList} {...{ games, teams, today }} />
-
                 <Section title={slate.day === today ? "Today's games" : 'Next games'}
                   note={dayLabel(slate.day)}>
                   {slate.games.length
-                    ? <GameGrid games={favouritesFirst(slate.games, favourites)} teams={teams} />
+                    ? <GameGrid games={slate.games} teams={teams} />
                     : <p className="muted">No games scheduled.</p>}
                 </Section>
 
-                {results && (
+                {results && picked && (
                   <Section title="Latest results" note={dayLabel(results.day)}
                     action={<Link className="text-link" to={`/schedule?day=${results.day}`}>{results.games.length > RESULTS_SHOWN ? `See all ${results.games.length}` : 'See schedule'}</Link>}>
-                    <GameGrid games={favouritesFirst(results.games, favourites).slice(0, RESULTS_SHOWN)} teams={teams} />
+                    <GameGrid games={results.games.filter((g) => picked.has(g))} teams={teams} />
                   </Section>
                 )}
               </div>

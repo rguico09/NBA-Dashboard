@@ -4,12 +4,13 @@ import { Table, type Column } from '../components/Table'
 import { Logo } from '../components/teams'
 import { useParamState } from '../lib/params'
 import { useTeams, type Team } from '../lib/query'
+import { dashed } from '../lib/text'
 
 const VIEWS = [{ value: 'East', label: 'East' }, { value: 'West', label: 'West' }, { value: 'League', label: 'League' }] as const
 type View = (typeof VIEWS)[number]['value']
 
 function columns(league: boolean, places: Map<number, number>): Column<Team>[] {
-  const plain = (label: string, key: keyof Team, help: string): Column<Team> => ({ key, label, help, cell: (t) => t[key] ?? '–' })
+  const plain = (label: string, key: keyof Team, help: string): Column<Team> => ({ key, label, help, cell: (t) => dashed(String(t[key] ?? '–')) })
   return [
     {
       key: 'team', label: 'Team', left: true,

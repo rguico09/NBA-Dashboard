@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ago, dayLabel, easternToday, shortDay, tipoff } from './dates'
-import { favouritesFirst, lastAndNext, latestResults, nextSlate } from './games'
+import { ago, countdown, dayLabel, easternToday, isStale, shortDay, tipoffTimes } from './dates'
+import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, nextSlate } from './games'
 
 const game = (game_id: number, game_date: string, state: string, final: boolean, home_id: number, away_id: number) =>
   ({ game_id, game_date, state, final, home_id, away_id })
@@ -37,6 +37,24 @@ describe('games', () => {
     expect(ids(latestResults(SLATE)!.games)).toEqual([2, 3])
     expect(latestResults([])).toBeNull()
   })
+
+  it("leads with a favourite's live game, or else its next one", () => {
+    const at = (id: number, time: string, state: string) => ({ ...game(id, time.slice(0, 10), state, false, 10, 20), tipoff_et: time })
+    const games = [at(1, '2026-12-27T19:00', 'pre'), at(2, '2026-12-28T19:00', 'pre'), at(3, '2026-12-28T20:00', 'pre')]
+    const now = new Date('2026-12-28T20:00:00Z')
+    expect(featuredGame(games, new Set([20]), now)?.game_id).toBe(2) // 1 should have finished long ago
+    expect(featuredGame([...games, at(4, '2026-12-28T20:30', 'in')], new Set([20]), now)?.game_id).toBe(4)
+    expect(featuredGame(games, new Set([99]), now)).toBeUndefined()
+  })
+
+  it('lists the last ten results, oldest first, without the Cup final', () => {
+    const played = (home: number, away: number, note: string | null = null) =>
+      ({ ...game(1, '2026-12-01', 'post', true, 10, 20), home_score: home, away_score: away, note })
+    const games = [played(90, 80), played(80, 90), played(90, 80), played(99, 80, 'NBA Cup Championship')]
+    expect(lastTen(games, 10)).toEqual([true, false, true])
+    expect(lastTen(games, 20)).toEqual([false, true, false])
+    expect(lastTen(Array(12).fill(played(90, 80)), 10)).toHaveLength(10)
+  })
 })
 
 describe('dates', () => {
@@ -45,15 +63,32 @@ describe('dates', () => {
     expect(easternToday(new Date('2026-12-28T05:00:00Z'))).toBe('2026-12-28')
   })
 
+  const london = (value: string, now = value) => tipoffTimes(value, { now: new Date(`${now}:00Z`), timeZone: 'Europe/London' })
+
   it('formats days and tip-off times', () => {
     expect([dayLabel('2026-12-28'), shortDay('2026-12-28')]).toEqual(['Monday, December 28', 'Dec 28'])
-    expect(['2026-12-28T19:30', '2026-12-28T12:00', '2026-12-28T00:05'].map(tipoff)).toEqual([
-      '7:30 PM ET (12:30 AM UK)', '12:00 PM ET (5:00 PM UK)', '12:05 AM ET (5:05 AM UK)'])
+    expect(london('2026-12-29T20:00')).toEqual({ local: 'Wed 1:00 AM', et: 'Tue 8:00 PM ET' })
+    expect(london('2026-12-28T12:00').local).toBe('Mon 5:00 PM')
   })
 
-  it('converts to UK time when only one of the two has changed its clocks', () => {
-    expect(['2027-03-13T19:30', '2027-03-14T19:30', '2027-03-28T19:30', '2026-10-25T19:30'].map(tipoff)).toEqual([
-      '7:30 PM ET (12:30 AM UK)', '7:30 PM ET (11:30 PM UK)', '7:30 PM ET (12:30 AM UK)', '7:30 PM ET (11:30 PM UK)'])
+  it('adds the date when the weekday could mean another week', () => {
+    expect(london('2027-01-05T20:00', '2026-12-28T12:00')).toEqual({ local: 'Wed, Jan 6, 1:00 AM', et: 'Tue, Jan 5, 8:00 PM ET' })
+  })
+
+  it('converts times when only one of the two places has changed its clocks', () => {
+    expect(['2027-03-13T19:30', '2027-03-14T19:30', '2027-03-28T19:30', '2026-10-25T19:30'].map((t) => london(t).local)).toEqual([
+      'Sun 12:30 AM', 'Sun 11:30 PM', 'Mon 12:30 AM', 'Sun 11:30 PM'])
+  })
+
+  it('counts down', () => {
+    const to = new Date('2026-12-28T12:00:00Z')
+    expect(['2026-12-27T08:00:00Z', '2026-12-28T06:58:00Z', '2026-12-28T11:47:26Z', '2026-12-28T12:00:00Z']
+      .map((t) => countdown(to, new Date(t)))).toEqual(['1d 4h', '5h 02m', '12:34', null])
+  })
+
+  it('calls data stale only after a missed update', () => {
+    const now = new Date('2026-12-28T12:00:00Z')
+    expect(['2026-12-28T06:00:00Z', '2026-12-28T03:00:00Z'].map((t) => isStale(t, now))).toEqual([false, true])
   })
 
   it('describes ages', () => {

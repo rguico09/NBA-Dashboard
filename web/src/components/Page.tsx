@@ -21,11 +21,13 @@ export function Section({ title, note, action, children }: { title: string; note
 interface LoadProps<T extends unknown[]> {
   queries: { [K in keyof T]: UseQueryResult<T[K]> }
   missing?: string
+  /** Placeholder shapes that match the finished page, so nothing moves when it loads. */
+  skeleton?: ReactNode
   children: (...data: T) => ReactNode
 }
 
 /** Shows its content once every query has data, and a loading or error message until then. */
-export function Load<T extends unknown[]>({ queries, missing = 'Not found', children }: LoadProps<T>) {
+export function Load<T extends unknown[]>({ queries, missing = 'Not found', skeleton, children }: LoadProps<T>) {
   const list = queries as UseQueryResult[]
   if (list.every((q) => q.data !== undefined)) return children(...(list.map((q) => q.data) as T))
   const failed = list.filter((q) => q.data === undefined && (q.isError || q.fetchStatus === 'paused'))
@@ -41,6 +43,7 @@ export function Load<T extends unknown[]>({ queries, missing = 'Not found', chil
       </div>
     )
   }
+  if (skeleton) return <div role="status" aria-label="Loading">{skeleton}</div>
   return (
     <div className="loading" role="status" aria-label="Loading">
       {[140, 90, 90, 90].map((height, i) => <div key={i} className="skeleton" style={{ height }} />)}

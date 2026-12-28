@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
 const EASTERN = 'America/New_York'
-const UK = 'Europe/London'
 
 /** Today's date in the league's time zone, as YYYY-MM-DD. */
 export function easternToday(now = new Date()): string {
@@ -39,25 +38,45 @@ export const weekday = (day: string) => format(day, { weekday: 'short' })
 /** "2026-12-28" -> "Dec 28" */
 export const shortDay = (day: string) => format(day, { month: 'short', day: 'numeric' })
 
-const clock = (time: Date, timeZone: string) =>
-  // Some browsers put a narrow no-break space before AM and PM.
-  new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(time).replace(/\s/g, ' ')
-
-/** "2026-12-28T19:30" (already Eastern) -> { et: "7:30 PM ET", uk: "12:30 AM UK" } */
-export function tipoffTimes(value: string): { et: string; uk: string } {
-  // Eastern is 4 hours behind UTC in summer and 5 in winter. The UK changes its clocks on other dates,
-  // so the exact moment is found first and then shown in each zone.
+/** "2026-12-28T19:30" (already Eastern) -> that exact moment. */
+export function tipoffMoment(value: string): Date {
+  // Eastern is 4 hours behind UTC in summer and 5 in winter.
   const summer = new Date(`${value}:00-04:00`)
   const hour = new Intl.DateTimeFormat('en-US', { timeZone: EASTERN, hour: '2-digit', hourCycle: 'h23' }).format(summer)
-  const time = hour === value.slice(11, 13) ? summer : new Date(`${value}:00-05:00`)
-  return { et: `${clock(time, EASTERN)} ET`, uk: `${clock(time, UK)} UK` }
+  return hour === value.slice(11, 13) ? summer : new Date(`${value}:00-05:00`)
 }
 
-/** "2026-12-28T19:30" (already Eastern) -> "7:30 PM ET (12:30 AM UK)" */
-export function tipoff(value: string): string {
-  const { et, uk } = tipoffTimes(value)
-  return `${et} (${uk})`
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** A tip-off on the visitor's own clock, "Tue 12:30 AM", and in Eastern time, "Mon 7:30 PM ET".
+ *  The date is included on request, and whenever the weekday alone could mean another week. */
+export function tipoffTimes(value: string, { withDate = false, now = new Date(), timeZone }: { withDate?: boolean; now?: Date; timeZone?: string } = {}) {
+  const moment = tipoffMoment(value)
+  const dated = withDate || Math.abs(moment.getTime() - now.getTime()) > 6 * DAY_MS
+  const show = (zone: string | undefined) => {
+    const part = (options: Intl.DateTimeFormatOptions) =>
+      // Some browsers put a narrow no-break space before AM and PM.
+      new Intl.DateTimeFormat('en-US', { timeZone: zone, ...options }).format(moment).replace(/\s/g, ' ')
+    const day = part({ weekday: 'short' }) + (dated ? `, ${part({ month: 'short', day: 'numeric' })},` : '')
+    return `${day} ${part({ hour: 'numeric', minute: '2-digit' })}`
+  }
+  return { local: show(timeZone), et: `${show(EASTERN)} ET` }
 }
+
+/** Time left until a moment: "1d 4h", "5h 02m", then "12:34" in the last hour. Null once it has passed. */
+export function countdown(to: Date, now = new Date()): string | null {
+  const seconds = Math.floor((to.getTime() - now.getTime()) / 1000)
+  if (seconds <= 0) return null
+  const two = (n: number) => String(n).padStart(2, '0')
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`
+  if (hours) return `${hours}h ${two(minutes % 60)}m`
+  return `${minutes}:${two(seconds % 60)}`
+}
+
+// The longest planned gap between data updates is about 6 hours, so anything older means one was missed.
+export const isStale = (iso: string, now = new Date()) => now.getTime() - new Date(iso).getTime() > 8 * 60 * 60 * 1000
 
 /** How long ago something happened: "just now", "25 min ago", "3 hours ago", "2 days ago". */
 export function ago(iso: string, now = new Date()): string {

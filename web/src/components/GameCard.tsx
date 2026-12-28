@@ -1,8 +1,10 @@
 import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { shortDay, tipoffTimes, weekday } from '../lib/dates'
+import { shortDay, tipoffMoment, tipoffTimes, weekday } from '../lib/dates'
 import { withParams } from '../lib/params'
 import type { Game, Team } from '../lib/query'
+import { channel } from '../lib/text'
 import type { TeamMap } from './Page'
 import { Logo, record } from './teams'
 
@@ -11,6 +13,20 @@ interface Props {
   teams: TeamMap
   showDate?: boolean
   showChance?: boolean
+}
+
+/** When a game starts on the visitor's own clock, with Eastern time as a tooltip. */
+export function Tipoff({ game, withDate }: { game: Game; withDate?: boolean }) {
+  const { local, et } = tipoffTimes(game.tipoff_et, { withDate })
+  return <time dateTime={tipoffMoment(game.tipoff_et).toISOString()} title={et}>{local.replace(/ (?=[AP]M$)/, '\u00a0')}</time>
+}
+
+/** A score that animates when it changes, but not when it first appears. */
+export function Score({ value }: { value: number | null }) {
+  const [shown, setShown] = useState({ value, changes: 0 })
+  if (shown.value !== value) setShown({ value, changes: shown.changes + 1 })
+  // A new key replaces the element, which restarts the animation.
+  return <span key={shown.changes} className={`end score${shown.changes ? ' changed' : ''}`}>{value ?? '–'}</span>
 }
 
 function Side({ game, team, side, showChance }: { game: Game; team: Team; side: 'home' | 'away'; showChance?: boolean }) {
@@ -25,7 +41,7 @@ function Side({ game, team, side, showChance }: { game: Game; team: Team; side: 
       {won && <span className="win-badge" title="Winner">W</span>}
       {game.state === 'pre'
         ? <span className={`end muted${chance !== null ? ' has-chance' : ''}`}>{record(team)}</span>
-        : <span className="end score">{score ?? '–'}</span>}
+        : <Score value={score} />}
       {chance !== null && <span className={`chance${chance > 50 ? ' favoured' : ''}`} title="Estimated chance to win">{chance}%</span>}
     </>
   )
@@ -41,7 +57,6 @@ export function GameCard({ game, teams, showDate, showChance }: Props) {
   const home = teams.get(game.home_id)
   if (!away || !home) return null
   const pre = game.state === 'pre'
-  const times = pre ? tipoffTimes(game.tipoff_et) : null
   const card = (
     <>
       {game.note?.includes('Cup') && <p className="tag">{game.note}</p>}
@@ -51,10 +66,9 @@ export function GameCard({ game, teams, showDate, showChance }: Props) {
           <Side {...{ game, showChance }} team={home} side="home" />
         </div>
         <div className={`status${game.state === 'in' ? ' live' : ''}`}>
-          {showDate && <span>{weekday(game.game_date)}, {shortDay(game.game_date)}</span>}
-          <b>{times ? times.et : game.detail}</b>
-          {times && <span className="uk">({times.uk})</span>}
-          {pre && game.tv && <span className="tv">{game.tv}</span>}
+          {showDate && !pre && <span>{weekday(game.game_date)}, {shortDay(game.game_date)}</span>}
+          <b>{pre ? <Tipoff game={game} withDate={showDate} /> : game.detail}</b>
+          {pre && game.tv && <span className="tv" title={game.tv}>{channel(game.tv)}</span>}
           {game.final && <span className="more">Box score<ChevronRight size={14} aria-hidden /></span>}
         </div>
       </div>

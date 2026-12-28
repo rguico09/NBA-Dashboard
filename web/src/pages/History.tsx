@@ -44,7 +44,7 @@ function SeasonView({ data, season, teams, onSeason }: { data: HistoryData; seas
         </select>
         {step(years[index - 1], 'Next season', <ChevronRight aria-hidden />)}
       </div>
-      <div className="card hero champion" style={teamColor(teams.get(champion.team_id ?? 0))}>
+      <div className="card glow hero champion" style={teamColor(teams.get(champion.team_id ?? 0))}>
         <Logo team={teams.get(champion.team_id ?? 0)} size={76} />
         <div>
           <p className="tag">{season.label} champions</p>

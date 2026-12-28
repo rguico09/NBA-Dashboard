@@ -33,6 +33,8 @@ main { max-width: 1280px; margin: 0 auto;
 .brand span { color: var(--maple); }
 .updated { margin-left: auto; color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .topbar .icon-button { margin-right: -.6rem; } .topbar .back { margin: 0 -.3rem 0 -.8rem; color: var(--text); }
+/* The timestamp only shows for old data. Without it, the button keeps itself on the right. */
+.topbar .brand ~ .icon-button { margin-left: auto; } .topbar .updated + .icon-button { margin-left: 0; }
 .topnav { display: none; }
 
 .tabbar { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr);

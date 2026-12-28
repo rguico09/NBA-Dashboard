@@ -5,7 +5,7 @@ from functools import wraps
 
 import pandas as pd
 
-from backend import logic, schemas
+from backend import logic, names, schemas
 from backend.logic import SHOOTING, STATS, match_player, season_name
 
 BOX_COLUMNS = [c for c in schemas.BoxNumbers.model_fields]
@@ -86,7 +86,8 @@ def health(snap, source):
 def teams(snap):
     division = {abbreviation: name for divisions in logic.DIVISIONS.values()
                 for name, members in divisions.items() for abbreviation in members}
-    return [{**t, "color": accent(t["color"], t["alt_color"]), "division": division.get(t["abbreviation"], "")}
+    return [{**t, "abbreviation": names.TEAM_CODES.get(t["abbreviation"], t["abbreviation"]),
+             "color": accent(t["color"], t["alt_color"]), "division": division.get(t["abbreviation"], "")}
             for t in rows(snap.teams.sort_values("full_name"))]
 
 
