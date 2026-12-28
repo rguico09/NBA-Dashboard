@@ -14,7 +14,8 @@ A Streamlit dashboard for the current NBA season, with data from
 - **Game details:** select any finished game for its score, team stats and box scores
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
   titles by team
-- **Records:** all-time top 5 or 10 for single games, careers, team seasons and most awards
+- **Records:** all-time top 10s for single games (optionally one per player), careers, team seasons and
+  awards, each compared with the current season
 - **Standings:** East, West and league tables, plus a playoff bracket based on current seeds, with a projected winner for every series
 - **Players:** league leaders you can rank by any stat, search and filter by games played; tick two to
   compare them side by side, per game or per 36 minutes; and who is

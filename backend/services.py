@@ -9,7 +9,7 @@ from backend import logic, names, schemas
 from backend.logic import SHOOTING, STATS, match_player, season_name
 
 BOX_COLUMNS = [c for c in schemas.BoxNumbers.model_fields]
-RECORD_SIZES = (5, 10)
+PLACES = 10  # on each ranking of records
 
 AWARDS = {
     "MVP": "Most Valuable Player", "Finals MVP": "Finals MVP", "Defensive Player": "Defensive Player of the Year",
@@ -212,13 +212,13 @@ def history(snap):
 
     def cards(titles, season):
         return [{"key": award, "title": title, "winners": [
-                    {**w, "name": names.without_accents(w["winner"]), "detail": w["detail"].split(" · ")[0],
+                    {**w, "badge": names.badge(w["team"]), "name": names.without_accents(w["winner"]), "detail": w["detail"].split(" · ")[0],
                      "player_id": None if award == "Coach" else _match(snap, w["winner"], season)}
                     for w in by_season[season, award]]}
                 for award, title in titles.items() if (season, award) in by_season]
 
     def finalist(row, side):
-        return {"name": row[side], "team_id": row[f"{side}_id"], "seed": str(row[f"{side}_seed"]),
+        return {"name": row[side], "badge": names.badge(row[side]), "team_id": row[f"{side}_id"], "seed": str(row[f"{side}_seed"]),
                 "coach": row[f"{side}_coach"]}
 
     seasons, records = [], rows(finals)
@@ -230,7 +230,7 @@ def history(snap):
         seasons.append({
             "season": season, "label": season_name(season), "champion": finalist(row, "champion"),
             "runner_up": finalist(row, "runner_up"), "wins": row["wins"], "losses": row["losses"],
-            "title_number": number_won, "note": NOTES.get(season), "games": games[season],
+            "title_number": number_won, "note": NOTES.get(season), "games": [{**g, "date": " ".join(g["date"].split()[::-1])} for g in games[season]],
             "awards": cards(AWARDS, season), "leaders": cards(LEADERS, season)})
 
     table = logic.titles_by_franchise(snap.finals)
@@ -245,75 +245,161 @@ def history(snap):
 
 def _long_date(value):
     day = datetime.strptime(value, "%Y-%m-%d")
-    return f"{day:%B} {day.day}, {day.year}"
+    return f"{day.day} {day:%B %Y}"
 
 
-def _ranking(title, ranking, describe):
-    out = []
-    for row in rows(ranking.head(max(RECORD_SIZES))):
-        value = str(row["value"])
-        out.append({"rank": row["rank"], "value": f"{int(value):,}" if value.isdigit() else value, **describe(row)})
-    return {"title": title, "rows": out,
-            "tied_after": {size: logic.top_places(ranking, size)[1] for size in RECORD_SIZES}}
+def _years(seasons):
+    """The years seasons ended in, with runs joined: "1987–93, 1996–98"."""
+    runs = []
+    for season in seasons:
+        if runs and season == runs[-1][1] + 1:
+            runs[-1][1] = season
+        else:
+            runs.append([season, season])
+    return ", ".join(str(a) if a == b else f"{a}–{b % 100:02d}" for a, b in runs)
+
+
+# Record: (column of a game's statistics, average that decides the season's title, first season it was counted).
+STATISTICS = {
+    "Points": ("points", "PPG", None), "Rebounds": ("rebounds", "RPG", None), "Assists": ("assists", "APG", None),
+    "Steals": ("steals", "SPG", 1974), "Blocks": ("blocks", "BPG", 1974), "Three-pointers": ("fg3m", None, 1980),
+}
 
 
 @once
 def records(snap):
     table = snap.records
+    lines = logic.counted_lines(snap.tables["player_games"], snap.tables["games"])
+    latest = int(snap.awards["season"].max())
+
+    def ranking(title, ranked, describe, since=None, this_season=None, per_player=False):
+        def described(ranked):
+            out = []
+            for row in rows(ranked[ranked["rank"] <= PLACES]):
+                value = str(row["value"])
+                out.append({"rank": row["rank"], "value": f"{int(value):,}" if value.isdigit() else value, **describe(row)})
+            return out
+        players = described(logic.one_per_player(ranked)) if per_player else None
+        return {"title": title, "since": since and season_name(since), "rows": described(ranked), "players": players,
+                "floor": players[-1]["value"] if players and len(players) < PLACES else None, "this_season": this_season}
 
     def active(row):
         return _match(snap, row["name"], snap.season) if row["active"] else None
 
+    def team_of(row):
+        return {"team_id": row["team_id"], "badge": names.badge(row["team"])}
+
     def describe_game(row):
-        day = datetime.strptime(row["date"], "%Y-%m-%d")
-        return {"name": names.without_accents(row["name"]), "player_id": active(row), "team_id": row["team_id"],
-                "note": f'{row["team"]} v {row["opponent"]}\n{day:%b} {day.day}, {day.year}'}
+        return {"name": names.without_accents(row["name"]), "player_id": active(row), **team_of(row),
+                "game": {"team": row["team"], "team_code": names.code(row["team"]), "opponent": row["opponent"],
+                         "opponent_code": names.code(row["opponent"]), "date": row["date"]}}
 
     def describe_career(row):
-        return {"name": names.without_accents(row["name"]), "player_id": active(row), "note": row["detail"]}
+        return {"name": names.without_accents(row["name"]), "player_id": active(row), **team_of(row), "note": row["detail"],
+                "full_note": f'{row["detail"]}. Longest with the {row["team"]}.'}
 
     def describe_team(row):
-        detail = f' · {row["detail"]}' if row["detail"] else ""
-        return {"name": row["name"], "team_id": row["team_id"], "note": season_name(int(row["season"])) + detail}
+        season = season_name(int(row["season"]))
+        short = row["detail"]
+        for long, brief in (("Won NBA Championship", "Champions"), ("Lost in NBA Finals", "Lost Finals"),
+                            ("Eastern Conference", "East"), ("Western Conference", "West"), ("Semifinals", "semis"), ("1st round", "first round"),
+                            ("East Finals", "East finals"), ("West Finals", "West finals"),
+                            ("Did not qualify", "Missed playoffs")):
+            short = short.replace(long, brief)
+        return {"name": row["name"], **team_of(row), "note": " · ".join(filter(None, [season, short])),
+                "full_note": f'{season}. {row["detail"]}' if row["detail"] else None}
 
-    def describe_winner(row):
-        return {"name": names.without_accents(row["name"]), "player_id": _match(snap, row["name"], row["seasons"][0]),
-                "note": ", ".join(map(season_name, row["seasons"]))}
+    def describe_winner(won, id_of=lambda row: None):
+        """Says when someone won, beside the team they did it with most often. `won` has a name, season and team."""
+        teams = won.groupby("name")["team"].agg(lambda t: t.mode().iloc[-1])
+        ids = dict(zip(won["team"], won["team_id"]))
 
-    def describe_coach(row):
-        return {**describe_winner(row), "player_id": None}
+        def describe(row):
+            team = teams[row["name"]]
+            return {"name": names.without_accents(row["name"]), "player_id": id_of(row), "badge": names.badge(team),
+                    "team_id": None if pd.isna(ids[team]) else int(ids[team]), "note": _years(row["seasons"]),
+                    "full_note": ", ".join(map(season_name, row["seasons"]))}
+        return describe
 
     def describe_franchise(row):
         return {"name": snap.teams.loc[row["team_id"], "full_name"], "team_id": row["team_id"],
                 "note": f'{row["appearances"]} Finals', "links_to_team": True}
 
-    def stored(kind, describe):
-        return [_ranking(record, group, describe)
+    def best(label, amounts, **details):
+        """This season's highest of `amounts`, which has a row per game or player."""
+        top = amounts[amounts["amount"] == amounts["amount"].max()]
+        if top.empty or top["amount"].iloc[0] <= 0:
+            return None
+        row = rows(top)[0]
+        return {"label": label, "value": f'{int(row["amount"]):,}', "name": row["player_name"], "others": len(top) - 1,
+                "player_id": row["player_id"], "team_id": row["team_id"], **{key: row[c] for key, c in details.items()}}
+
+    def season_high(record):
+        return best("Season high", lines.assign(amount=lines[STATISTICS[record][0]]), game_id="game_id", date="game_date")
+
+    def season_total(record):
+        if record not in STATISTICS:
+            return None  # games played: too many have played them all
+        totals = lines.groupby("player_id").agg(
+            player_name=("player_name", "last"), team_id=("team_id", "last"), amount=(STATISTICS[record][0], "sum"))
+        return best("This season", totals.reset_index())
+
+    def team_now(record):
+        order = snap.teams[snap.teams["wins"] + snap.teams["losses"] > 0].sort_values("pct", ascending=record == "Worst record")
+        if order.empty:
+            return None
+        team = order.iloc[0]
+        return {"label": "This season", "value": f'{team["wins"]}–{team["losses"]}', "name": team["full_name"],
+                "others": int((order["pct"] == team["pct"]).sum()) - 1, "team_id": int(team["team_id"])}
+
+    def stored(kind, describe, this_season, per_player=False):
+        return [ranking(record, group, describe, STATISTICS.get(record, (None, None, None))[2] if kind != "team" else None,
+                        this_season(record), per_player)
                 for record, group in table[table["kind"] == kind].groupby("record", sort=False)]
+
+    def award(key, title):
+        won = snap.awards[snap.awards["award"] == key].sort_values("season")
+        # A player who changed his name is listed under the later one.
+        won = won.assign(name=won["winner"].replace(logic.RENAMED), team=won["team"].str.split(" / ").str[-1])
+        def link(row):
+            return None if key == "Coach" else _match(snap, row["name"], row["seasons"][0])
+        average = STATISTICS[key][1] if key in STATISTICS else None
+        if average:
+            leaders = rows(logic.leaders(snap.averages, average, snap.default_min_games).head(1))
+            now = [{"label": "Leading now", "value": f'{p[average]:.1f}', "name": p["player_name"],
+                    "player_id": p["player_id"], "team_id": p["team_id"]} for p in leaders]
+        else:
+            now = [{"label": f"{season_name(latest)} winner", "value": "", "name": names.without_accents(w["name"]),
+                    "player_id": None if key == "Coach" else _match(snap, w["name"], latest), "team_id": w["team_id"]}
+                   for w in rows(won[won["season"] == latest])]
+        first = int(won["season"].min())
+        return ranking(title, logic.award_counts(snap.awards, key), describe_winner(won, link),
+                       first if first > 1947 else None, now[0] if now else None)
 
     titles = logic.titles_by_franchise(snap.finals).rename(columns={"titles": "value"})
     titles = titles[titles["value"] > 1].copy()
     titles["rank"] = titles["value"].rank(method="min", ascending=False).astype(int)
-    repeat = [_ranking(title, logic.award_counts(snap.awards, award),
-                       describe_coach if award == "Coach" else describe_winner)
-              for award, title in REPEAT_AWARDS.items()]
-    repeat.append(_ranking("Championships by a head coach",
-                           logic.count_wins(snap.finals["champion_coach"], snap.finals["season"]), describe_coach))
-    repeat.append(_ranking("Championships by a team", titles, describe_franchise))
+    champions = snap.finals.rename(columns={"champion": "team", "champion_id": "team_id"}).assign(
+        name=snap.finals["champion_coach"]).sort_values("season")
+    last = rows(champions)[-1]
+    champion = {"label": f'{season_name(last["season"])} champion', "value": "", "team_id": last["team_id"]}
+    repeat = [award(key, title) for key, title in REPEAT_AWARDS.items()]
+    repeat.append(ranking("Championships by a head coach", logic.count_wins(champions["name"], champions["season"]),
+                          describe_winner(champions), this_season={**champion, "name": last["name"]}))
+    repeat.append(ranking("Championships by a team", titles, describe_franchise, this_season={**champion, "name": last["team"]}))
 
     as_of = _long_date(table["as_of"].iloc[0])
-    since = ("Steals and blocks have been counted since 1973-74, and the three-point line arrived in 1979-80. "
-             "Source: Wikipedia.")
     return [
-        {"key": "game", "label": "Single game", "rankings": stored("game", describe_game),
-         "note": f"Regular season only, as of {as_of}. {since}"},
-        {"key": "career", "label": "Career", "rankings": stored("career", describe_career),
-         "note": f"Regular-season totals as of {as_of}. {since}"},
-        {"key": "team", "label": "Team seasons", "rankings": stored("team", describe_team),
+        {"key": "game", "label": "Single game", "rankings": stored("game", describe_game, season_high, per_player=True),
+         "note": f"Regular season only, as of {as_of}. Source: Wikipedia."},
+        {"key": "career", "label": "Career", "rankings": stored("career", describe_career, season_total),
+         "note": f"Regular-season totals as of {as_of}. Each player is shown with the team they spent most years with. "
+                 "Source: Wikipedia."},
+        {"key": "team", "label": "Team seasons", "rankings": stored("team", describe_team, team_now),
          "note": "Ranked by regular-season winning percentage, because seasons have had different lengths. "
                  "The current season is not included. Source: Wikipedia."},
         {"key": "awards", "label": "Awards and titles", "rankings": repeat,
-         "note": "Only repeat winners are listed. Before 1969-70, scoring, rebounding and assists titles were "
-                 "decided by season totals. Titles won before a team moved or changed names count toward "
-                 "today’s team. Source: Wikipedia."},
+         "note": "Only repeat winners are listed, with the years their seasons ended. Before 1969-70, scoring, rebounding "
+                 "and assists titles were decided by season totals. Titles won before a team moved or changed names count "
+                 "toward today’s team. Source: Wikipedia."},
     ]

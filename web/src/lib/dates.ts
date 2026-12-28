@@ -22,20 +22,27 @@ export function useToday(): string {
   return today
 }
 
+// Dates are written the British way, like the app's spelling: "Monday 28 December". Some browsers add a comma, so the parts are joined here.
 // Days have no time zone of their own, so they are read and written as UTC.
 const format = (day: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...options }).format(new Date(`${day}T00:00:00Z`))
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(new Date(`${day}T00:00:00Z`))
 
-/** "2026-12-28" -> "Monday, December 28" */
-export const dayLabel = (day: string) => format(day, { weekday: 'long', month: 'long', day: 'numeric' })
+/** "2026-12-28" -> "Monday 28 December" */
+export const dayLabel = (day: string) => `${format(day, { weekday: 'long' })} ${format(day, { month: 'long', day: 'numeric' })}`
 
-/** "2026-12-28" -> "Monday, December 28, 2026" */
-export const fullDay = (day: string) => format(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+/** "2026-12-28" -> "Monday 28 December 2026" */
+export const fullDay = (day: string) => `${dayLabel(day)} ${day.slice(0, 4)}`
+
+/** "1962-03-02" -> "2 March 1962" */
+export const longDate = (day: string) => format(day, { month: 'long', day: 'numeric', year: 'numeric' })
+
+/** "1962-03-02" -> "2 Mar 1962" */
+export const shortDate = (day: string) => format(day, { month: 'short', day: 'numeric', year: 'numeric' })
 
 /** "2026-12-28" -> "Mon" */
 export const weekday = (day: string) => format(day, { weekday: 'short' })
 
-/** "2026-12-28" -> "Dec 28" */
+/** "2026-12-28" -> "28 Dec" */
 export const shortDay = (day: string) => format(day, { month: 'short', day: 'numeric' })
 
 /** "2026-12-28T19:30" (already Eastern) -> that exact moment. */
@@ -54,11 +61,11 @@ export function tipoffTimes(value: string, { withDate, now = new Date(), timeZon
   const moment = tipoffMoment(value)
   const dated = withDate ?? Math.abs(moment.getTime() - now.getTime()) > 6 * DAY_MS
   const show = (zone: string | undefined) => {
-    const part = (options: Intl.DateTimeFormatOptions) =>
+    const part = (language: string, options: Intl.DateTimeFormatOptions) =>
       // Some browsers put a narrow no-break space before AM and PM.
-      new Intl.DateTimeFormat('en-US', { timeZone: zone, ...options }).format(moment).replace(/\s/g, ' ')
-    const day = part({ weekday: 'short' }) + (dated ? `, ${part({ month: 'short', day: 'numeric' })},` : '')
-    return `${day} ${part({ hour: 'numeric', minute: '2-digit' })}`
+      new Intl.DateTimeFormat(language, { timeZone: zone, ...options }).format(moment).replace(/\s/g, ' ')
+    const day = part('en-GB', { weekday: 'short' }) + (dated ? ` ${part('en-GB', { month: 'short', day: 'numeric' })},` : '')
+    return `${day} ${part('en-US', { hour: 'numeric', minute: '2-digit' })}`
   }
   return { local: show(timeZone), et: `${show(EASTERN)} ET` }
 }

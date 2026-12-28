@@ -4,7 +4,7 @@ import pytest
 from backend.logic import (
     DIVISIONS, award_counts, box_score, build_bracket, favourites_first, game_log, is_neutral, last_and_next, leaders, match_player, player_averages, playoff_odds, season_name,
     series_chance,
-    season_shots, team_totals, teams_in, titles_by_franchise, top_places, win_chance, zone_shooting)
+    season_shots, team_totals, teams_in, one_per_player, titles_by_franchise, top_places, win_chance, zone_shooting)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
 
@@ -159,6 +159,12 @@ def test_award_counts_combine_a_changed_name_and_rank_ties_together():
     assert out["name"].tolist() == ["Kareem Abdul-Jabbar", "Larry Bird", "Magic Johnson"]
     assert out["rank"].tolist() == [1, 2, 2]
     assert out["seasons"].iloc[0] == [1971, 1972, 1974]
+
+
+def test_one_per_player_ranks_best_games_again():
+    ranking = pd.DataFrame({"name": ["Wilt", "Bam", "Wilt", "Kobe", "Luka"], "rank": [1, 2, 3, 4, 4]})
+    out = one_per_player(ranking)
+    assert list(zip(out["name"], out["rank"])) == [("Wilt", 1), ("Bam", 2), ("Kobe", 3), ("Luka", 3)]
 
 
 def test_top_places_counts_ties_that_were_cut_off():

@@ -3,7 +3,7 @@ import { useCallback, useLayoutEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Load, Section, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Table, type Column } from '../components/Table'
-import { Logo, PlayerName, teamColor } from '../components/teams'
+import { Crest, Logo, PlayerName, teamColor } from '../components/teams'
 import { useParamState } from '../lib/params'
 import { seasonPages, SOURCES, wikipedia } from '../lib/wikipedia'
 import { useHistory, useTeams, type Award, type History as HistoryData, type HistorySeason, type Winner } from '../lib/query'
@@ -31,7 +31,7 @@ function TeamLink({ id, children }: { id: number | null; children: string }) {
 function Person({ winner, teams, size }: { winner: Winner; teams: TeamMap; size: number }) {
   return (
     <>
-      <Logo team={teams.get(winner.team_id ?? 0)} size={size} />
+      <Crest badge={winner.badge} team={teams.get(winner.team_id ?? 0)} size={size} />
       <div className="who"><WinnerName winner={winner} /><p className="muted"><TeamLink id={winner.team_id}>{winner.team}</TeamLink></p></div>
     </>
   )
@@ -140,7 +140,7 @@ function SeasonView({ season, teams }: { season: HistorySeason; teams: TeamMap }
     <>
       <div className="finals-result" style={teamColor(teams.get(champion.team_id ?? 0))}>
         <div className="card glow champion">
-          <Logo team={teams.get(champion.team_id ?? 0)} size={104} />
+          <Crest badge={champion.badge} team={teams.get(champion.team_id ?? 0)} size={104} />
           <div className="who">
             <p className="tag">{season.label} champions</p>
             <h2><TeamLink id={champion.team_id}>{champion.name}</TeamLink></h2>
@@ -149,7 +149,7 @@ function SeasonView({ season, teams }: { season: HistorySeason; teams: TeamMap }
           </div>
           <div className="final">
             <b>{season.wins}–{season.losses}</b>
-            <Logo team={teams.get(runnerUp.team_id ?? 0)} size={44} />
+            <Crest badge={runnerUp.badge} team={teams.get(runnerUp.team_id ?? 0)} size={44} />
             <div className="who">
               <p>over the <TeamLink id={runnerUp.team_id}>{runnerUp.name}</TeamLink></p>
               <p className="muted">No. {runnerUp.seed} seed · Coach {runnerUp.coach}</p>
@@ -183,7 +183,7 @@ function Champions({ data, teams }: { data: HistoryData; teams: TeamMap }) {
   })
   const columns: Column<HistorySeason>[] = [
     { key: 'season', label: 'Season', left: true, cell: (s) => <Link className="name" to={`?season=${s.season}`}>{s.label}</Link> },
-    { key: 'champion', label: 'Champion', left: true, cell: (s) => <span className="cell-team"><Logo team={teams.get(s.champion.team_id ?? 0)} /><TeamLink id={s.champion.team_id}>{s.champion.name}</TeamLink></span> },
+    { key: 'champion', label: 'Champion', left: true, cell: (s) => <span className="cell-team"><Crest badge={s.champion.badge} team={teams.get(s.champion.team_id ?? 0)} /><TeamLink id={s.champion.team_id}>{s.champion.name}</TeamLink></span> },
     { key: 'result', label: 'Finals', cell: (s) => `${s.wins}–${s.losses}` },
     { key: 'runner', label: 'Runner-up', left: true, cell: (s) => <TeamLink id={s.runner_up.team_id}>{s.runner_up.name}</TeamLink> },
     person('Finals MVP', 'Finals MVP'), person('MVP', 'MVP'),
@@ -241,7 +241,7 @@ export function History() {
         Source: Wikipedia’s lists of {SOURCES.map(([label, page], i) => (
           <span key={page}>{i === SOURCES.length - 1 && 'and '}<Source page={page}>{label}</Source>{i < SOURCES.length - 1 ? ', ' : '. '}</span>
         ))}
-        Logos are each franchise’s current one; team and player names are from the time.
+        Team and player names are from the time. Names teams no longer use have a badge in place of a logo.
       </p>
     </div>
   )

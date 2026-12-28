@@ -335,6 +335,8 @@ export interface components {
             seed: string;
             /** Coach */
             coach: string;
+            /** Badge */
+            badge: string | null;
         };
         /**
          * FinalsGame
@@ -590,12 +592,28 @@ export interface components {
         Ranking: {
             /** Title */
             title: string;
+            /** Since */
+            since: string | null;
             /** Rows */
             rows: components["schemas"]["RecordRow"][];
-            /** Tied After */
-            tied_after: {
-                [key: string]: number;
-            };
+            /** Players */
+            players: components["schemas"]["RecordRow"][] | null;
+            /** Floor */
+            floor: string | null;
+            this_season: components["schemas"]["ThisSeason"] | null;
+        };
+        /** RecordGame */
+        RecordGame: {
+            /** Team */
+            team: string;
+            /** Team Code */
+            team_code: string;
+            /** Opponent */
+            opponent: string;
+            /** Opponent Code */
+            opponent_code: string;
+            /** Date */
+            date: string;
         };
         /** RecordRow */
         RecordRow: {
@@ -605,12 +623,20 @@ export interface components {
             name: string;
             /** Value */
             value: string;
-            /** Note */
+            /**
+             * Note
+             * @default
+             */
             note: string;
+            /** Full Note */
+            full_note?: string | null;
+            game?: components["schemas"]["RecordGame"] | null;
             /** Player Id */
             player_id?: number | null;
             /** Team Id */
             team_id?: number | null;
+            /** Badge */
+            badge?: string | null;
             /**
              * Links To Team
              * @default false
@@ -749,6 +775,31 @@ export interface components {
             /** Finals */
             finals: number;
         };
+        /**
+         * ThisSeason
+         * @description How the season being played compares with a record.
+         */
+        ThisSeason: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+            /** Name */
+            name: string;
+            /**
+             * Others
+             * @default 0
+             */
+            others: number;
+            /** Player Id */
+            player_id?: number | null;
+            /** Team Id */
+            team_id?: number | null;
+            /** Game Id */
+            game_id?: number | null;
+            /** Date */
+            date?: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -772,6 +823,8 @@ export interface components {
             team: string;
             /** Team Id */
             team_id: number | null;
+            /** Badge */
+            badge: string | null;
             /** Detail */
             detail: string;
             /** Page */

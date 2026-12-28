@@ -6,8 +6,9 @@ should be brought up to date:
     python pipeline/build_records.py
 
 Only regular-season records are kept. Each ranking holds every row placed 10th
-or better, so ties can make it longer than 10. Seasons still in progress are left
-out of the team records. Nothing is written unless every check passes.
+or better, so ties can make it longer than 10. The single-game rankings also hold
+the best game of each player who would place 10th or better if everyone counted
+once. Seasons still in progress are left out of the team records. Nothing is written unless every check passes.
 """
 
 import io
@@ -17,7 +18,7 @@ from datetime import date
 
 import pandas as pd
 
-from build_history import DATA, clean, download, find_table, require, season_year, team_id
+from build_history import DATA, TEAM_IDS, clean, clean_dashes, download, find_table, require, season_year, team_id
 
 PLACES = 10
 PLAYOFF_COLOR = "#AFE6BA"  # the lists mark playoff games only by coloring the row or its cells
@@ -49,11 +50,19 @@ COLUMNS = ["kind", "record", "rank", "value", "name", "active", "team", "team_id
            "date", "season", "detail", "as_of"]
 
 
-def ranked(rows, record, ascending=False, by="value"):
-    """Rows placed 10th or better, with equal results sharing a place."""
+def ranked(rows, record, ascending=False, by="value", players=False):
+    """Rows placed 10th or better, with equal results sharing a place.
+
+    With `players`, also the best row of everyone placed 10th or better among players.
+    """
     out = pd.DataFrame(rows)
     out["rank"] = out[by].rank(method="min", ascending=ascending).astype(int)
-    out = out[out["rank"] <= PLACES].sort_values("rank", kind="stable")
+    out = out.sort_values("rank", kind="stable")
+    keep = out["rank"] <= PLACES
+    if players:
+        best = out[~out["name"].duplicated()]
+        keep |= out.index.isin(best.index[best["rank"].rank(method="min") <= PLACES])
+    out = out[keep]
     require(len(out) >= PLACES, f"{record}: only {len(out)} rows")
     return out.assign(record=record)
 
@@ -81,7 +90,28 @@ def build_single_game(record, page):
         rows.append({"value": int(row[column]), "name": clean(row["Player"]), "active": is_active(row["Player"]),
                      "team": team, "team_id": team_id(team, season), "opponent": clean(row["Opponent"]),
                      "date": f"{day:%Y-%m-%d}", "season": season})
-    return ranked(rows, record).assign(kind="game")
+    return ranked(rows, record, players=True).assign(kind="game")
+
+
+def longest_team(cell):
+    """The team a player spent most years with, as in "Utah Jazz (1985–2003) Los Angeles Lakers (2003–2004)".
+
+    Years under a franchise's different names are added together. The latest of those names is returned.
+    """
+    years, latest = {}, {}
+    names = sorted(TEAM_IDS, key=len, reverse=True)
+    for text, spans in re.findall(r"([^()]+)\(([^()]*\d{4}[^()]*)\)", re.sub(r"\[[^\]]*\]", "", clean_dashes(cell))):
+        # "Philadelphia/San Francisco Warriors" ends in a full name.
+        name = next((n for n in names if text.strip().endswith(n)), None)
+        if name is None:
+            continue  # an ABA team that folded
+        for first, end in re.findall(r"(\d{4})(?:–(\d{4}|present))?", spans):
+            stop = date.today().year if end == "present" else int(end or int(first) + 1)
+            years[TEAM_IDS[name]] = years.get(TEAM_IDS[name], 0) + max(stop - int(first), 1)
+            latest[TEAM_IDS[name]] = max(latest.get(TEAM_IDS[name], (0, "")), (stop, name))
+    require(years, f"unreadable teams: {cell!r}")
+    team = max(years, key=years.get)
+    return latest[team][1], team
 
 
 def build_career(record, page):
@@ -98,7 +128,9 @@ def build_career(record, page):
                 games = int(row["Games played"])
                 require(abs(value / games - row[average]) < 0.06, f"{record}: average does not match for {row[player]}")
                 detail = f"{games:,} games · {detail}"
-        rows.append({"value": value, "name": clean(row[player]), "active": is_active(row[player]), "detail": detail})
+        team, id_ = longest_team(next(str(row[c]) for c in table.columns if str(c).startswith("Team(s)")))
+        rows.append({"value": value, "name": clean(row[player]), "active": is_active(row[player]), "team": team,
+                     "team_id": id_, "detail": detail})
     return ranked(rows, record).assign(kind="career")
 
 

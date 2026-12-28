@@ -61,6 +61,16 @@ FIRST_ROUND = [(1, 8), (4, 5), (3, 6), (2, 7)]
 SERIES_HOME = [True, True, False, False, True, False, True]
 
 
+def counted_lines(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
+    """Every regular-season line that counts, in order: not the NBA Cup final, nor games a player sat out."""
+    cup_finals = games.loc[games["game_type"] == CUP_FINAL, "game_id"]
+    return player_games[
+        (player_games["season_type"] == REGULAR_SEASON)
+        & (player_games["minutes"].fillna(0) > 0)
+        & ~player_games["game_id"].isin(cup_finals)
+    ].sort_values(["game_date", "game_id"])
+
+
 def player_averages(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
     """Regular-season averages, one row per player across all of their teams.
 
@@ -68,13 +78,7 @@ def player_averages(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataF
     percentages are total makes over total attempts (NaN with no attempts).
     `team_id` is the team the player last appeared for.
     """
-    cup_finals = games.loc[games["game_type"] == CUP_FINAL, "game_id"]
-    played = player_games[
-        (player_games["season_type"] == REGULAR_SEASON)
-        & (player_games["minutes"].fillna(0) > 0)
-        & ~player_games["game_id"].isin(cup_finals)
-    ].sort_values(["game_date", "game_id"])
-
+    played = counted_lines(player_games, games)
     grouped = played.groupby("player_id")
     totals = grouped[[*PER_GAME.values(), *(c for pair in SHOOTING.values() for c in pair)]].sum()
     out = grouped.agg(
@@ -344,6 +348,13 @@ def count_wins(names: pd.Series, seasons: pd.Series) -> pd.DataFrame:
     out["last"] = out["seasons"].map(max)
     out["rank"] = out["value"].rank(method="min", ascending=False).astype(int)
     return out.sort_values(["rank", "last"], ignore_index=True)
+
+
+def one_per_player(ranking: pd.DataFrame) -> pd.DataFrame:
+    """Each player's best row, ranked again among those. `ranking` must be best first."""
+    out = ranking.drop_duplicates("name").copy()
+    out["rank"] = out["rank"].rank(method="min").astype(int)
+    return out
 
 
 def top_places(ranking: pd.DataFrame, size: int):

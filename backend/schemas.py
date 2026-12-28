@@ -222,6 +222,7 @@ class Finalist(BaseModel):
     team_id: int | None
     seed: str
     coach: str
+    badge: str | None
 
 
 class Winner(BaseModel):
@@ -229,6 +230,7 @@ class Winner(BaseModel):
     player_id: int | None
     team: str
     team_id: int | None
+    badge: str | None  # a former team's code, shown in place of today's logo
     detail: str  # one number, such as "31.1 PPG" or a coach's "56–26"
     page: str  # on Wikipedia
 
@@ -277,20 +279,46 @@ class History(BaseModel):
     waiting: list[int]
 
 
+class RecordGame(BaseModel):
+    team: str
+    team_code: str
+    opponent: str
+    opponent_code: str
+    date: str
+
+
 class RecordRow(BaseModel):
     rank: int
     name: str
     value: str
-    note: str
+    note: str = ""
+    full_note: str | None = None  # the note without its abbreviations
+    game: RecordGame | None = None  # shown in place of a note
     player_id: int | None = None
     team_id: int | None = None
+    badge: str | None = None  # a former team's code, shown in place of today's logo
     links_to_team: bool = False
+
+
+class ThisSeason(BaseModel):
+    """How the season being played compares with a record."""
+    label: str
+    value: str
+    name: str
+    others: int = 0  # how many more have the same number
+    player_id: int | None = None
+    team_id: int | None = None
+    game_id: int | None = None
+    date: str | None = None
 
 
 class Ranking(BaseModel):
     title: str
-    rows: list[RecordRow]
-    tied_after: dict[int, int]  # for a top 5 or top 10: how many more are tied with the last place
+    since: str | None  # the first season with this statistic or award, if it was not the league's first
+    rows: list[RecordRow]  # everyone placed 10th or better
+    players: list[RecordRow] | None  # the same with one row per player, where someone can have several
+    floor: str | None  # the lowest number the source lists, when that leaves fewer than 10 players
+    this_season: ThisSeason | None
 
 
 class RecordView(BaseModel):

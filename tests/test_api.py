@@ -185,6 +185,39 @@ def test_every_award_has_one_number_and_a_plain_name(api):
     assert all(w["name"].isascii() for w in winners)
 
 
+@pytest.fixture
+def rankings(api):
+    return {(view["key"], r["title"]): r for view in api("records") for r in view["rankings"]}
+
+
+def test_records_count_each_player_once_when_asked(rankings):
+    points = rankings["game", "Points"]
+    assert [r["name"] for r in points["rows"][:5]].count("Wilt Chamberlain") == 3
+    assert [(r["rank"], r["name"]) for r in points["players"][:4]] == [
+        (1, "Wilt Chamberlain"), (2, "Bam Adebayo"), (3, "Kobe Bryant"), (4, "David Thompson")]
+    assert points["floor"] is None and points["players"][-1]["rank"] <= 10 <= len(points["players"])
+    # The source stops at 38 rebounds, which only six players have reached.
+    assert (len(rankings["game", "Rebounds"]["players"]), rankings["game", "Rebounds"]["floor"]) == (6, "38")
+    assert rankings["career", "Points"]["players"] is None
+
+
+def test_records_use_short_names_and_badges_for_former_teams(rankings):
+    record = rankings["game", "Points"]["rows"][0]
+    assert (record["game"]["team_code"], record["game"]["opponent_code"], record["badge"]) == ("PHW", "NYK", "PHW")
+    assert rankings["game", "Points"]["rows"][1]["badge"] is None
+    assert rankings["awards", "MVP awards"]["rows"][0]["note"] == "1971–72, 1974, 1976–77, 1980"
+    assert rankings["game", "Blocks"]["since"] == "1973-74" and rankings["game", "Points"]["since"] is None
+
+
+def test_records_are_compared_with_this_season(rankings):
+    # 60 points in the Cup final do not count.
+    high = rankings["game", "Points"]["this_season"]
+    assert (high["value"], high["player_id"], high["game_id"], high["others"]) == ("30", STAR, 1, 0)
+    assert rankings["career", "Points"]["this_season"]["value"] == "50"
+    assert rankings["team", "Best record"]["this_season"]["label"] == "This season"
+    assert rankings["awards", "Coach of the Year awards"]["this_season"]["name"] == "Joe Mazzulla"
+
+
 def test_real_schedule_fits_in_a_vercel_response():
     assert len(TestClient(app).get("/api/schedule").content) < 1_000_000
 

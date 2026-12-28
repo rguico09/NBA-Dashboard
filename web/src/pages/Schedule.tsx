@@ -29,7 +29,7 @@ const tipoffs = (games: Game[]) => games.filter((g) => g.state === 'pre').map((g
 
 /** "Monday, December 28", or "Monday night, December 28" when some games start after midnight for the visitor. */
 function dayTitle(day: string, games: Game[]) {
-  return isNight(day, tipoffs(games)) ? dayLabel(day).replace(',', ' night,') : dayLabel(day)
+  return isNight(day, tipoffs(games)) ? dayLabel(day).replace(' ', ' night, ') : dayLabel(day)
 }
 
 function PredictionHelp() {

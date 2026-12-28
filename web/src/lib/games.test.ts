@@ -7,6 +7,7 @@ import { injuryName, isSoon, outFor, statusName, timing } from './injuries'
 import { findPlayers, leagueBest, per36 } from './players'
 import type { PlayerAverages, Team } from './query'
 import { gamesBehind, signed } from './text'
+import { rowsShown } from './records'
 import { seasonPages } from './wikipedia'
 
 const game = (game_id: number, game_date: string, state: string, final: boolean, home_id: number, away_id: number) =>
@@ -60,6 +61,15 @@ describe('games', () => {
     expect(gameToWatch([], teams)).toBeUndefined()
   })
 
+  it('counts the ties a short ranking leaves out, and can add them', () => {
+    const rows = [1, 2, 3, 4, 5, 5, 5, 8].map((rank) => ({ rank }))
+    expect(rowsShown(rows, 5)).toEqual({ shown: rows.slice(0, 5), tied: 2 })
+    expect(rowsShown(rows, 5, true)).toEqual({ shown: rows.slice(0, 7), tied: 0 })
+    expect(rowsShown(rows, 10)).toEqual({ shown: rows, tied: 0 })
+    // Nobody who shares the record is hidden.
+    expect(rowsShown([1, 1, 1, 1, 1, 1, 7].map((rank) => ({ rank })), 5).shown).toHaveLength(6)
+  })
+
   it('names the Wikipedia pages of a season', () => {
     expect(seasonPages(2000)).toEqual({ season: '1999–2000_NBA_season', playoffs: '2000_NBA_playoffs', finals: '2000_NBA_Finals' })
     expect(seasonPages(1947).season).toBe('1946–47_BAA_season')
@@ -84,13 +94,13 @@ describe('dates', () => {
   const london = (value: string, now = value) => tipoffTimes(value, { now: new Date(`${now}:00Z`), timeZone: 'Europe/London' })
 
   it('formats days and tip-off times', () => {
-    expect([dayLabel('2026-12-28'), shortDay('2026-12-28')]).toEqual(['Monday, December 28', 'Dec 28'])
+    expect([dayLabel('2026-12-28'), shortDay('2026-12-28')]).toEqual(['Monday 28 December', '28 Dec'])
     expect(london('2026-12-29T20:00')).toEqual({ local: 'Wed 1:00 AM', et: 'Tue 8:00 PM ET' })
     expect(london('2026-12-28T12:00').local).toBe('Mon 5:00 PM')
   })
 
   it('adds the date when the weekday could mean another week', () => {
-    expect(london('2027-01-05T20:00', '2026-12-28T12:00')).toEqual({ local: 'Wed, Jan 6, 1:00 AM', et: 'Tue, Jan 5, 8:00 PM ET' })
+    expect(london('2027-01-05T20:00', '2026-12-28T12:00')).toEqual({ local: 'Wed 6 Jan, 1:00 AM', et: 'Tue 5 Jan, 8:00 PM ET' })
     expect(tipoffTimes('2027-01-05T20:00', { withDate: false, now: new Date('2026-12-28T12:00:00Z'), timeZone: 'Europe/London' }).local).toBe('Wed 1:00 AM')
   })
 

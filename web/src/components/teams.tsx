@@ -26,6 +26,12 @@ export function Logo({ team, size = 24 }: { team?: Team; size?: number }) {
   return <img className={`logo${DARK_LOGOS.has(team.team_id) ? ' outlined' : ''}`} src={path} crossOrigin="anonymous" width={size} height={size} style={{ scale: LOGO_SCALE[team.team_id] }} alt="" />
 }
 
+/** A team's logo, or for a name it no longer uses, that name's code on its color. */
+export function Crest({ team, badge, size = 24 }: { team?: Team; badge?: string | null; size?: number }) {
+  if (!badge) return <Logo team={team} size={size} />
+  return <span className="crest logo" style={{ ...teamColor(team), width: size, height: size, fontSize: size * 0.42 }} aria-hidden>{badge}</span>
+}
+
 /** "W4" or "L2" as a small colored label. */
 export function Streak({ team }: { team: Team }) {
   if (!team.streak) return null

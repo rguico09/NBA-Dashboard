@@ -675,6 +675,17 @@
           "coach": {
             "type": "string",
             "title": "Coach"
+          },
+          "badge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Badge"
           }
         },
         "type": "object",
@@ -682,7 +693,8 @@
           "name",
           "team_id",
           "seed",
-          "coach"
+          "coach",
+          "badge"
         ],
         "title": "Finalist"
       },
@@ -1510,6 +1522,17 @@
             "type": "string",
             "title": "Title"
           },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/RecordRow"
@@ -1517,21 +1540,85 @@
             "type": "array",
             "title": "Rows"
           },
-          "tied_after": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Tied After"
+          "players": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RecordRow"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Players"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "this_season": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThisSeason"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "title",
+          "since",
           "rows",
-          "tied_after"
+          "players",
+          "floor",
+          "this_season"
         ],
         "title": "Ranking"
+      },
+      "RecordGame": {
+        "properties": {
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "team_code": {
+            "type": "string",
+            "title": "Team Code"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "opponent_code": {
+            "type": "string",
+            "title": "Opponent Code"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team",
+          "team_code",
+          "opponent",
+          "opponent_code",
+          "date"
+        ],
+        "title": "RecordGame"
       },
       "RecordRow": {
         "properties": {
@@ -1549,7 +1636,29 @@
           },
           "note": {
             "type": "string",
-            "title": "Note"
+            "title": "Note",
+            "default": ""
+          },
+          "full_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Note"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordGame"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "player_id": {
             "anyOf": [
@@ -1573,6 +1682,17 @@
             ],
             "title": "Team Id"
           },
+          "badge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Badge"
+          },
           "links_to_team": {
             "type": "boolean",
             "title": "Links To Team",
@@ -1583,8 +1703,7 @@
         "required": [
           "rank",
           "name",
-          "value",
-          "note"
+          "value"
         ],
         "title": "RecordRow"
       },
@@ -2005,6 +2124,79 @@
         "title": "TeamOdds",
         "description": "Chances from 0 to 1 of winning each round, counting the chance of getting that far."
       },
+      "ThisSeason": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "others": {
+            "type": "integer",
+            "title": "Others",
+            "default": 0
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
+          "game_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Id"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "name"
+        ],
+        "title": "ThisSeason",
+        "description": "How the season being played compares with a record."
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -2077,6 +2269,17 @@
             ],
             "title": "Team Id"
           },
+          "badge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Badge"
+          },
           "detail": {
             "type": "string",
             "title": "Detail"
@@ -2092,6 +2295,7 @@
           "player_id",
           "team",
           "team_id",
+          "badge",
           "detail",
           "page"
         ],
