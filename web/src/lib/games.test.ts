@@ -3,7 +3,7 @@ import { percent, podOf, project } from './bracket'
 import { barColors } from './colors'
 import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
 import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
-import { findPlayers } from './players'
+import { findPlayers, leagueBest, per36 } from './players'
 import type { PlayerAverages, Team } from './query'
 import { gamesBehind, signed } from './text'
 
@@ -190,5 +190,20 @@ describe('finding players', () => {
     expect(found('LAL')).toEqual([1, 3])
     expect(found('lakers luka')).toEqual([1])
     expect(found('  ')).toEqual([1, 2, 3])
+  })
+})
+
+describe('comparing players', () => {
+  const player = (gp: number, MPG: number, PPG: number) => ({ gp, stats: { MPG, PPG, 'FG%': 50 } }) as unknown as PlayerAverages
+
+  it('works out 36 minutes, leaving percentages alone', () => {
+    expect(per36(player(20, 24, 20), 'PPG')).toBe(30)
+    expect(per36(player(20, 24, 20), 'FG%')).toBe(50)
+    expect(per36(player(20, 0, 0), 'PPG')).toBeNull()
+  })
+  it('scales to players with enough games, and enough minutes when it is per 36', () => {
+    const players = [player(2, 40, 50), player(20, 36, 30), player(20, 9, 10)]
+    expect(leagueBest(players, 'PPG', 10, false)).toBe(30)
+    expect(leagueBest(players, 'PPG', 10, true)).toBe(30)
   })
 })

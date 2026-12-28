@@ -220,24 +220,45 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .versus .better { color: var(--win); font-weight: 700; } .versus small { font-weight: 400; }
 
 /* Choosing and comparing players */
-.pick-button { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 52px; padding: 0 .9rem; }
-.pick-button svg { color: var(--muted); }
 .search { width: 100%; margin-bottom: .5rem; background: var(--bg) !important; }
 .list-rows button { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 48px; border-bottom: 1px solid var(--line); }
-.compare { width: 100%; max-width: 820px; margin: 0 auto; }
-.pickers, .compare-links { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-.pickers > button { min-width: 0; }
-.compare-links { margin-top: .5rem; } .compare-links > :last-child { justify-self: end; }
-.compare-links .text-link { white-space: normal; }
-.compare-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: .75rem; }
-.compare-table tr { border-bottom: 1px solid var(--line); }
-.compare-table :is(td, th) { padding: .55rem 0; }
-.compare-table th { width: 3.6rem; color: var(--muted); font-size: .9rem; font-weight: 500; }
-.compare-table .value { width: 3.2rem; text-align: center; color: var(--muted); font: 600 1.35rem/1.2 var(--display); }
+.compare { width: 100%; max-width: 860px; margin: 0 auto; } .compare .page-title { margin-bottom: 1.25rem; }
+.compare-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: .5rem; padding: 1.4rem 1rem 1rem;
+  background-image: radial-gradient(circle at 17% 25%, color-mix(in oklch, var(--a) 26%, transparent), transparent 46%),
+    radial-gradient(circle at 83% 25%, color-mix(in oklch, var(--b) 26%, transparent), transparent 46%); background-origin: border-box; }
+/* Both sides share their rows, so they stay level when one name takes two lines. */
+.compare-side { display: grid; grid-row: 1 / span 5; grid-template-rows: subgrid; justify-items: center; align-items: center; text-align: center; }
+.compare-side > h2 { margin: .6rem 0 .5rem; font-size: clamp(1.9rem, 5vw, 2.4rem); line-height: 1; }
+.compare-side > p { min-height: 1.45em; font-variant-numeric: tabular-nums; }
+.compare-side > p > span + span::before { content: '·'; margin: 0 .4rem; color: var(--muted); }
+.compare-side .sheet { text-align: left; }
+.change-player { display: flex; align-items: center; gap: .25rem; min-height: 44px; margin-top: .5rem; padding: 0 .8rem 0 1.1rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: rgb(255 255 255 / .04); font-weight: 600; } .change-player svg { color: var(--muted); }
+.swap { grid-row: 1 / span 5; align-self: center; border: 1px solid var(--line); background: var(--card); }
+.compare .segments { margin: 1.25rem auto .25rem; }
+/* Takes no room of its own, so nothing moves when it appears. */
+.compare-stuck { position: sticky; top: calc(var(--bar) + env(safe-area-inset-top)); z-index: 5; height: 0; opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
+.compare-stuck.shown { opacity: 1; visibility: visible; }
+.compare-stuck > div { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: .6rem; height: 52px; padding: 0 .9rem; border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 8px 20px rgb(0 0 0 / .4);
+  background: linear-gradient(90deg, color-mix(in oklch, var(--a) 26%, var(--card)), var(--card) 42% 58%, color-mix(in oklch, var(--b) 26%, var(--card))); }
+.compare-stuck .name { font: 600 1.35rem/1.1 var(--display); } .compare-stuck .name + .name { text-align: right; }
+.compare-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.compare-table :is(td, th) { padding: .3rem 0; }
+.compare-table col.value { width: 4rem; } .compare-table col.label { width: 7.6rem; }
+.compare-table th { font-size: .95rem; font-weight: 500; }
+.compare-table .stat-group th { padding: 1rem 0 .3rem; color: var(--muted); font-size: .85rem; }
+.compare-table .value { color: var(--muted); font: 600 1.45rem/1.2 var(--display); }
+.compare-table .value.a { text-align: right; padding-right: .7rem; } .compare-table .value.b { padding-left: .7rem; }
 .compare-table .value.best { color: var(--text); }
-.compare-table .bar i { display: block; height: 8px; background: #59636c; border-radius: 0 4px 4px 0; }
-.compare-table .bar.a i { margin-left: auto; border-radius: 4px 0 0 4px; }
-.compare-table .bar.best i { background: var(--text); }
+/* The track is the league's best, and the bar grows out from the label. */
+.compare-table .bar span { display: flex; height: 12px; overflow: hidden; border-radius: 4px; background: rgb(255 255 255 / .05); }
+.compare-table .bar.a span { justify-content: flex-end; }
+.compare-table .bar i { background: #59636c; border-radius: 4px; transform-origin: left; animation: grow .4s ease-out; transition: width .4s ease-out, background-color .2s; }
+.compare-table .bar.a i { transform-origin: right; }
+.compare-table .bar.a.best i { background: var(--a); } .compare-table .bar.b.best i { background: var(--b); }
+@keyframes grow { from { scale: 0 1; } }
+.compare .note { max-width: 40rem; margin: 1.25rem auto 0; text-align: center; text-wrap: balance; }
+.compare-shape { height: 46rem; }
 
 .install { display: flex; align-items: center; gap: .9rem; width: 100%; margin-top: 1rem; padding: .9rem; background: var(--bg); }
 .install svg { flex: none; color: var(--muted); }
@@ -311,7 +332,7 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .ranking .note { margin: 0; padding: .5rem 0; border-top: 1px solid var(--line); }
 
 @media (hover: hover) {
-  .pick-button:hover, .scoreboard .card:hover { border-color: #59636c; }
+  .change-player:hover, .scoreboard .card:hover { border-color: #59636c; } .compare-side > h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   a.name:hover, a.cell-team:hover .name, .cell-game:hover b, a.bracket-team:hover .name, .years a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .team:hover { --glow: 24%; }
   /* Outlined stars wait until they can be used. Touch screens always show them. */
@@ -327,7 +348,12 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .segments { width: 100%; } .segments button { flex: 1 0 auto; }
   .play-in .long { display: none; } .play-in .abbr { display: inline; } .play-in .candidate-logos { display: none; }
   .years { min-width: 8.2rem; gap: 0 .6rem; }
-  .pickers .name { white-space: normal; line-height: 1.2; }
+  .compare-head { column-gap: .25rem; padding: 1rem .5rem .8rem; } .swap { align-self: start; margin-top: .6rem; }
+  .compare-side .logo { width: 64px; height: 64px; } .compare-side > h2 { font-size: 1.6rem; }
+  .compare-side > p { font-size: .9rem; } .compare-side > p > span:first-child { display: block; } .compare-side > p > span:nth-child(2)::before { content: none; }
+  .compare-side > p + p { margin-top: .3rem; }
+  .compare-table col.value { width: 2.9rem; } .compare-table col.label { width: 6.5rem; } .compare-table th { font-size: .9rem; } .compare-table .value { font-size: 1.3rem; } .compare-table .value.a { padding-right: .45rem; } .compare-table .value.b { padding-left: .45rem; }
+  .compare-stuck > div { gap: .4rem; padding: 0 .6rem; } .compare-stuck .name { font-size: 1.1rem; }
   .field { flex: 1 1 100%; }
   .player-tools { flex-wrap: wrap; } .player-tools .player-search { flex: 1 1 0; } .player-tools .field { flex: 1 1 0; order: 1; min-width: 0; }
   .player-tools::after { content: ''; flex: 0 0 100%; margin-top: -.75rem; } .player-tools .field:has(.stepper) { flex: 0 0 auto; }
@@ -366,6 +392,7 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   }
 }
 @media (max-width: 799px) {
+  .compare-side .full { display: none; } .compare-side .short { display: inline; }
   .top-player { column-gap: .7rem; padding: .8rem .7rem; } .top-player .logo { width: 36px; height: 36px; }
 }
 /* One conference at a time, ending in the Finals. */

@@ -17,7 +17,7 @@ A Streamlit dashboard for the current NBA season, with data from
 - **Records:** all-time top 5 or 10 for single games, careers, team seasons and most awards
 - **Standings:** East, West and league tables, plus a playoff bracket based on current seeds, with a projected winner for every series
 - **Players:** league leaders you can rank by any stat, search and filter by games played; tick two to
-  compare them side by side; and the injury report
+  compare them side by side, per game or per 36 minutes; and the injury report
 
 ## Setup
 
