@@ -32,7 +32,7 @@ main { max-width: 1280px; margin: 0 auto;
 .brand { display: flex; align-items: center; gap: .35rem; min-height: 44px; font: 600 1.6rem/1 var(--display); white-space: nowrap; }
 .brand span { color: var(--maple); }
 .updated { margin-left: auto; color: var(--muted); font-size: .85rem; white-space: nowrap; }
-.topbar .icon-button { margin-right: -.6rem; }
+.topbar .icon-button { margin-right: -.6rem; } .topbar .back { margin: 0 -.3rem 0 -.8rem; color: var(--text); }
 .topnav { display: none; }
 
 .tabbar { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr);

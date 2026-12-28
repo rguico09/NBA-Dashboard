@@ -1,7 +1,8 @@
 import { Plus, Star } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { GameCard, type TeamMap } from '../components/GameCard'
+import { GameGrid } from '../components/GameCard'
+import { Load, Section, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Sheet } from '../components/Sheet'
 import { FavouritePicker, Logo, record, teamColor } from '../components/teams'
 import { dayLabel, shortDay, tipoff, useToday } from '../lib/dates'
@@ -10,18 +11,6 @@ import { favouritesFirst, lastAndNext, latestResults, nextSlate } from '../lib/g
 import { useLeaders, useMeta, useSchedule, useTeams, type Game, type Team } from '../lib/query'
 
 const RESULTS_SHOWN = 6
-
-function Section({ title, note, action, children }: { title: string; note?: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <section>
-      <div className="section-head">
-        <div><h2>{title}</h2>{note && <p className="muted">{note}</p>}</div>
-        {action}
-      </div>
-      {children}
-    </section>
-  )
-}
 
 function FavouriteCard({ team, games, teams, today }: { team: Team; games: Game[]; teams: TeamMap; today: string }) {
   const { last, next } = lastAndNext(games, team.team_id, today)
@@ -129,67 +118,50 @@ function LeaderList({ stat, label, teams }: { stat: string; label: string; teams
 
 export function Home() {
   const { data: meta } = useMeta()
-  const teamList = useTeams()
-  const schedule = useSchedule()
   const favourites = useFavourites()
   const today = useToday()
-  const teams = useMemo(() => new Map(teamList.data?.map((t) => [t.team_id, t])), [teamList.data])
-
-  if (!teamList.data || !schedule.data) {
-    if (teamList.isError || schedule.isError || teamList.fetchStatus === 'paused') {
-      return (
-        <section className="empty-page">
-          <h1>Could not load the data</h1>
-          <p className="muted">Check your connection, then try again.</p>
-          <button className="button" onClick={() => { teamList.refetch(); schedule.refetch() }}>Try again</button>
-        </section>
-      )
-    }
-    return (
-      <div className="loading" role="status" aria-label="Loading">
-        {[160, 96, 96, 96].map((height, i) => <div key={i} className="skeleton" style={{ height }} />)}
-      </div>
-    )
-  }
-
-  const slate = nextSlate(schedule.data, today)
-  const results = latestResults(schedule.data)
-  const isToday = slate.day === today
-
+  const teams = useTeamMap()
   return (
     <>
-      <h1 className="visually-hidden">NBA {meta?.season_label}</h1>
-      <div className="home">
-        <div className="home-main">
-          <Favourites list={teamList.data} games={schedule.data} teams={teams} today={today} />
+      <Title hidden>Home</Title>
+      <Load queries={[useTeams(), useSchedule()]}>
+        {(teamList, games) => {
+          const slate = nextSlate(games, today)
+          const results = latestResults(games)
+          return (
+            <div className="home">
+              <div className="stack-lg">
+                <Favourites list={teamList} {...{ games, teams, today }} />
 
-          <Section title={isToday ? "Today's games" : 'Next games'} note={`${dayLabel(slate.day)}${slate.games.length ? ' · Times are ET' : ''}`}>
-            {slate.games.length
-              ? <div className="games">{favouritesFirst(slate.games, favourites).map((g) => <GameCard key={g.game_id} game={g} teams={teams} />)}</div>
-              : <p className="muted">No games scheduled.</p>}
-          </Section>
+                <Section title={slate.day === today ? "Today's games" : 'Next games'}
+                  note={`${dayLabel(slate.day)}${slate.games.length ? ' · Times are ET' : ''}`}>
+                  {slate.games.length
+                    ? <GameGrid games={favouritesFirst(slate.games, favourites)} teams={teams} />
+                    : <p className="muted">No games scheduled.</p>}
+                </Section>
 
-          {results && (
-            <Section title="Latest results" note={dayLabel(results.day)}
-              action={<Link className="text-link" to={`/schedule?day=${results.day}`}>{results.games.length > RESULTS_SHOWN ? `See all ${results.games.length}` : 'See schedule'}</Link>}>
-              <div className="games">
-                {favouritesFirst(results.games, favourites).slice(0, RESULTS_SHOWN).map((g) => <GameCard key={g.game_id} game={g} teams={teams} />)}
+                {results && (
+                  <Section title="Latest results" note={dayLabel(results.day)}
+                    action={<Link className="text-link" to={`/schedule?day=${results.day}`}>{results.games.length > RESULTS_SHOWN ? `See all ${results.games.length}` : 'See schedule'}</Link>}>
+                    <GameGrid games={favouritesFirst(results.games, favourites).slice(0, RESULTS_SHOWN)} teams={teams} />
+                  </Section>
+                )}
               </div>
-            </Section>
-          )}
-        </div>
 
-        <div className="home-side">
-          <ConferenceLeaders teams={teamList.data} />
-          <Section title="Player leaders" note={meta && `At least ${meta.default_min_games} games played`}>
-            <div className="stack">
-              <LeaderList stat="PPG" label="Points" teams={teams} />
-              <LeaderList stat="RPG" label="Rebounds" teams={teams} />
-              <LeaderList stat="APG" label="Assists" teams={teams} />
+              <div className="stack-lg">
+                <ConferenceLeaders teams={teamList} />
+                <Section title="Player leaders" note={meta && `At least ${meta.default_min_games} games played`}>
+                  <div className="stack">
+                    <LeaderList stat="PPG" label="Points" teams={teams} />
+                    <LeaderList stat="RPG" label="Rebounds" teams={teams} />
+                    <LeaderList stat="APG" label="Assists" teams={teams} />
+                  </div>
+                </Section>
+              </div>
             </div>
-          </Section>
-        </div>
-      </div>
+          )
+        }}
+      </Load>
     </>
   )
 }
