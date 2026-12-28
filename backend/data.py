@@ -59,6 +59,10 @@ class Snapshot:
         return _csv("history_finals.csv")
 
     @cached_property
+    def finals_games(self):
+        return _csv("history_games.csv")
+
+    @cached_property
     def awards(self):
         return _csv("history_awards.csv")
 

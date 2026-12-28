@@ -1,5 +1,5 @@
 import { useParams } from 'react-router'
-import { GameGrid } from '../components/GameCard'
+import { GameRows } from '../components/GameRow'
 import { Load, Section, useTeamMap } from '../components/Page'
 import { Table, type Column } from '../components/Table'
 import { Logo, PlayerName, record, StarButton, teamColor } from '../components/teams'
@@ -57,7 +57,7 @@ export function Team() {
               <StarButton team={team} />
             </header>
             <Section title="Next games" note={next.length ? 'Shown in your local time' : undefined}>
-              {next.length ? <GameGrid games={next} teams={teams} showDate /> : <p className="muted">No games scheduled.</p>}
+              {next.length ? <GameRows games={next} teams={teams} withDate /> : <p className="muted">No games scheduled.</p>}
             </Section>
             <Section title="Roster and averages" note="Select a column heading to sort.">
               <Table key={id} label="Roster and averages" columns={COLUMNS} rows={roster} rowKey={(p) => p.player_id} />

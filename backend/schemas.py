@@ -1,5 +1,7 @@
 """The shape of every API response. The front-end's TypeScript types are generated from these."""
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 Stats = dict[str, float | None]  # keyed by the names in logic.STATS; None means no attempts
@@ -227,13 +229,24 @@ class Winner(BaseModel):
     player_id: int | None
     team: str
     team_id: int | None
-    detail: str
+    detail: str  # one number, such as "31.1 PPG" or a coach's "56–26"
+    page: str  # on Wikipedia
 
 
 class Award(BaseModel):
     key: str
     title: str
     winners: list[Winner]
+
+
+class FinalsGame(BaseModel):
+    """A game from the champion's side."""
+    game: int
+    date: str
+    champion_score: int
+    runner_up_score: int
+    place: Literal["home", "away", ""]  # blank in the 2020 bubble
+    overtimes: int
 
 
 class HistorySeason(BaseModel):
@@ -245,6 +258,7 @@ class HistorySeason(BaseModel):
     losses: int
     title_number: int
     note: str | None
+    games: list[FinalsGame]
     awards: list[Award]
     leaders: list[Award]
 

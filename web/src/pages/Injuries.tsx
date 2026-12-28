@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Tipoff } from '../components/GameCard'
+import { Tipoff } from '../components/GameParts'
 import { Ago, Load, Segments, TeamSelect, Title } from '../components/Page'
 import { Logo, PlayerName } from '../components/teams'
 import { fullDay, tipoffMoment, useToday } from '../lib/dates'

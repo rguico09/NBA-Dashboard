@@ -336,6 +336,27 @@ export interface components {
             /** Coach */
             coach: string;
         };
+        /**
+         * FinalsGame
+         * @description A game from the champion's side.
+         */
+        FinalsGame: {
+            /** Game */
+            game: number;
+            /** Date */
+            date: string;
+            /** Champion Score */
+            champion_score: number;
+            /** Runner Up Score */
+            runner_up_score: number;
+            /**
+             * Place
+             * @enum {string}
+             */
+            place: "home" | "away" | "";
+            /** Overtimes */
+            overtimes: number;
+        };
         /** FranchiseTitles */
         FranchiseTitles: {
             /** Team Id */
@@ -429,6 +450,8 @@ export interface components {
             title_number: number;
             /** Note */
             note: string | null;
+            /** Games */
+            games: components["schemas"]["FinalsGame"][];
             /** Awards */
             awards: components["schemas"]["Award"][];
             /** Leaders */
@@ -751,6 +774,8 @@ export interface components {
             team_id: number | null;
             /** Detail */
             detail: string;
+            /** Page */
+            page: string;
         };
         /** Zone */
         Zone: {

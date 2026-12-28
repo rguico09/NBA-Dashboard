@@ -1,4 +1,4 @@
-/* Gold (--maple) has two jobs: what is selected, and favourites. The name at the top is the only other place it appears. */
+/* Gold (--maple) has two jobs: what is selected, and favourites. */
 :root {
   --bg: #14171b; --card: #1d2227; --raised: #262c32; --line: #30373e;
   --text: #eceae4; --muted: #a3a9ae; --maple: #e0a45e; --playin: #7ea6e0; --win: #6fbf8b; --loss: #e58a7b;
@@ -31,7 +31,7 @@ main { max-width: 1280px; margin: 0 auto;
   padding: env(safe-area-inset-top) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
 .topbar-inner { max-width: calc(1280px - 2 * var(--gutter)); min-height: var(--bar); margin: 0 auto; display: flex; align-items: center; gap: .5rem; }
 .brand { display: flex; align-items: center; gap: .35rem; min-height: 44px; font: 600 1.6rem/1 var(--display); white-space: nowrap; }
-.brand span { color: var(--maple); }
+.brand span { color: var(--muted); }
 .updated { margin-left: auto; color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .topbar .icon-button { margin-right: -.6rem; } .topbar .back { margin: 0 -.3rem 0 -.8rem; color: var(--text); }
 /* The timestamp only shows for old data. Without it, the button keeps itself on the right. */

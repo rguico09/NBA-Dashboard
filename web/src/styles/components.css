@@ -1,7 +1,8 @@
 /* A raised surface: lighter than the page, with light catching its top edge instead of an outline. */
 .card { background: var(--card); border: 1px solid transparent; border-top-color: rgb(255 255 255 / .05); border-radius: var(--radius); }
-/* The team's color, faint, behind its logo. */
-.glow { background-image: radial-gradient(circle at 12% 20%, color-mix(in oklch, var(--team) 22%, transparent), transparent 55%); background-origin: border-box; }
+/* The team's color behind its logo: strong at the center so that it stays a clean hue, and gone before it can turn muddy. */
+.glow { --at: 2.6rem 45%; --reach: 11rem; background-origin: border-box;
+  background-image: radial-gradient(circle var(--reach) at var(--at), color-mix(in oklab, var(--glow-color) 58%, transparent), color-mix(in oklab, var(--glow-color) 20%, transparent) 45%, transparent); }
 .stack, .conferences, .loading { display: grid; gap: .75rem; }
 .logo { flex: none; object-fit: contain; }
 .logo.outlined { filter: drop-shadow(0 0 .6px rgb(255 255 255 / .9)) drop-shadow(0 0 .6px rgb(255 255 255 / .6)); }
@@ -21,7 +22,7 @@
 .skeleton { background: var(--card); border-radius: var(--radius); animation: pulse 1.4s ease-in-out infinite; }
 .skeleton.line { height: 1.5rem; margin: .5rem 0; background: var(--raised); }
 .skeleton.heading { width: 11rem; height: 1.75rem; } .noted .section-head { min-height: 3.2rem; }
-.matchup-shape { height: 19.5rem; } .favourite-shape { height: 9rem; } .add-shape { height: 5rem; } .game-shape { height: 6.6rem; }
+.matchup-shape { height: 19.5rem; } .favourite-shape { height: 9rem; } .add-shape { height: 5rem; }
 @keyframes pulse { 50% { opacity: .5; } }
 
 /* Home */
@@ -49,8 +50,9 @@
 
 /* The favourites' next game */
 .matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1.5rem 1rem;
-  background-image: radial-gradient(circle at 17% 30%, color-mix(in oklch, var(--away) 22%, transparent), transparent 42%),
-    radial-gradient(circle at 83% 30%, color-mix(in oklch, var(--home) 22%, transparent), transparent 42%); background-origin: border-box; }
+  --reach: clamp(11rem, 30vw, 24rem); background-origin: border-box;
+  background-image: radial-gradient(circle var(--reach) at 19% 32%, color-mix(in oklab, var(--away) 58%, transparent), color-mix(in oklab, var(--away) 20%, transparent) 45%, transparent),
+    radial-gradient(circle var(--reach) at 81% 32%, color-mix(in oklab, var(--home) 58%, transparent), color-mix(in oklab, var(--home) 20%, transparent) 45%, transparent); }
 .matchup-side { display: grid; justify-items: center; gap: .5rem; text-align: center; }
 .matchup-side h3 { font: 600 2.3rem/1 var(--display); }
 .matchup-side h3 span { display: block; margin-bottom: .2rem; color: var(--muted); font: 500 .95rem/1.2 Barlow, sans-serif; }
@@ -62,31 +64,19 @@
 .matchup-when time { font-size: 1.1rem; font-weight: 600; }
 .matchup-when > :last-child > span { display: block; }
 .live-now { font-weight: 700; }
-:is(.live-now, .status.live b, .team-next .live)::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: .4rem; border-radius: 50%; background: var(--loss); }
+:is(.live-now, .team-next .live)::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: .4rem; border-radius: 50%; background: var(--loss); }
 
 .add-favourites { display: flex; align-items: center; gap: .9rem; width: 100%; padding: 1rem; border: 1px dashed var(--line); }
 .add-favourites > span { flex: 1; } .add-favourites span span { display: block; font-size: .9rem; }
 .add-favourites svg { flex: none; color: var(--muted); } .add-favourites svg:first-child { color: var(--maple); }
 
 /* Games */
-.games { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-.game { display: block; padding: .5rem .9rem; }
-.game, .favourite, .add-favourites { transition: background-color .15s; }
+.favourite, .add-favourites { transition: background-color .15s; }
 .tag { color: var(--muted); font-size: .85rem; font-weight: 600; padding-top: .2rem; }
-.game-body { display: grid; grid-template-columns: minmax(0, 1fr) 7.1rem; gap: .8rem; }
-.side { display: flex; align-items: center; gap: .6rem; min-height: 2.4rem; }
-a.side { min-height: 44px; }
-.side .score { font: 600 1.6rem/1 var(--display); }
-.side.lost { color: var(--muted); }
-.side.won .score { color: var(--win); }
 .score.changed { animation: score-change .6s ease-out; }
 @keyframes score-change { from { color: #fff; translate: 0 -.35em; opacity: 0; } 50% { color: #fff; translate: 0; opacity: 1; } }
 .win-badge { flex: none; width: 1.3rem; border-radius: 4px; text-align: center; font-size: .75rem; font-weight: 700; line-height: 1.3rem;
   color: var(--win); background: color-mix(in srgb, var(--win) 20%, transparent); }
-.status { display: flex; flex-direction: column; justify-content: center; gap: .15rem; border-left: 1px solid var(--line); padding-left: .8rem; font-size: .85rem; }
-.status b { font-size: 1rem; font-weight: 600; line-height: 1.2; }
-.status .tv { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.status .more { display: flex; align-items: center; color: var(--muted); white-space: nowrap; margin-right: -.3rem; }
 
 /* Short ranked lists */
 .list h3 { padding-bottom: .4rem; color: var(--muted); font-size: .9rem; font-weight: 500; }
@@ -113,9 +103,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .picker [aria-pressed='true'] svg { color: var(--maple); fill: currentColor; }
 
 @media (hover: hover) {
-  .game:hover, .favourite:hover, .add-favourites:hover { background-color: var(--raised); }
+  .favourite:hover, .add-favourites:hover { background-color: var(--raised); }
   .picker button:not([aria-pressed='true']):hover { border-color: #59636c; }
-  a.side:hover .name, .matchup-side:hover h3, .list a:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+  .matchup-side:hover h3, .list a:hover .name { text-decoration: underline; text-underline-offset: 3px; }
   .text-link:hover { text-decoration-color: currentColor; }
   .icon-button:hover { background: var(--raised); color: var(--text); }
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Tipoff } from '../components/GameCard'
+import { Tipoff } from '../components/GameParts'
 import { Load, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Logo, record, StarButton, teamColor } from '../components/teams'
 import { useToday } from '../lib/dates'

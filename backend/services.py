@@ -208,10 +208,11 @@ def _match(snap, name, season):
 def history(snap):
     finals, awards = snap.finals.sort_values("season", ascending=False), snap.awards
     by_season = {key: rows(group) for key, group in awards.groupby(["season", "award"])}
+    games = {season: rows(group) for season, group in snap.finals_games.groupby("season")}
 
     def cards(titles, season):
         return [{"key": award, "title": title, "winners": [
-                    {**w, "name": w["winner"],
+                    {**w, "name": names.without_accents(w["winner"]), "detail": w["detail"].split(" · ")[0],
                      "player_id": None if award == "Coach" else _match(snap, w["winner"], season)}
                     for w in by_season[season, award]]}
                 for award, title in titles.items() if (season, award) in by_season]
@@ -229,7 +230,7 @@ def history(snap):
         seasons.append({
             "season": season, "label": season_name(season), "champion": finalist(row, "champion"),
             "runner_up": finalist(row, "runner_up"), "wins": row["wins"], "losses": row["losses"],
-            "title_number": number_won, "note": NOTES.get(season),
+            "title_number": number_won, "note": NOTES.get(season), "games": games[season],
             "awards": cards(AWARDS, season), "leaders": cards(LEADERS, season)})
 
     table = logic.titles_by_franchise(snap.finals)
@@ -265,18 +266,18 @@ def records(snap):
 
     def describe_game(row):
         day = datetime.strptime(row["date"], "%Y-%m-%d")
-        return {"name": row["name"], "player_id": active(row), "team_id": row["team_id"],
+        return {"name": names.without_accents(row["name"]), "player_id": active(row), "team_id": row["team_id"],
                 "note": f'{row["team"]} v {row["opponent"]}\n{day:%b} {day.day}, {day.year}'}
 
     def describe_career(row):
-        return {"name": row["name"], "player_id": active(row), "note": row["detail"]}
+        return {"name": names.without_accents(row["name"]), "player_id": active(row), "note": row["detail"]}
 
     def describe_team(row):
         detail = f' · {row["detail"]}' if row["detail"] else ""
         return {"name": row["name"], "team_id": row["team_id"], "note": season_name(int(row["season"])) + detail}
 
     def describe_winner(row):
-        return {"name": row["name"], "player_id": _match(snap, row["name"], row["seasons"][0]),
+        return {"name": names.without_accents(row["name"]), "player_id": _match(snap, row["name"], row["seasons"][0]),
                 "note": ", ".join(map(season_name, row["seasons"]))}
 
     def describe_coach(row):

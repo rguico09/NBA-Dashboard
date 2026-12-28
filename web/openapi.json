@@ -686,6 +686,50 @@
         ],
         "title": "Finalist"
       },
+      "FinalsGame": {
+        "properties": {
+          "game": {
+            "type": "integer",
+            "title": "Game"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "champion_score": {
+            "type": "integer",
+            "title": "Champion Score"
+          },
+          "runner_up_score": {
+            "type": "integer",
+            "title": "Runner Up Score"
+          },
+          "place": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away",
+              ""
+            ],
+            "title": "Place"
+          },
+          "overtimes": {
+            "type": "integer",
+            "title": "Overtimes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game",
+          "date",
+          "champion_score",
+          "runner_up_score",
+          "place",
+          "overtimes"
+        ],
+        "title": "FinalsGame",
+        "description": "A game from the champion's side."
+      },
       "FranchiseTitles": {
         "properties": {
           "team_id": {
@@ -1007,6 +1051,13 @@
             ],
             "title": "Note"
           },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/FinalsGame"
+            },
+            "type": "array",
+            "title": "Games"
+          },
           "awards": {
             "items": {
               "$ref": "#/components/schemas/Award"
@@ -1032,6 +1083,7 @@
           "losses",
           "title_number",
           "note",
+          "games",
           "awards",
           "leaders"
         ],
@@ -2028,6 +2080,10 @@
           "detail": {
             "type": "string",
             "title": "Detail"
+          },
+          "page": {
+            "type": "string",
+            "title": "Page"
           }
         },
         "type": "object",
@@ -2036,7 +2092,8 @@
           "player_id",
           "team",
           "team_id",
-          "detail"
+          "detail",
+          "page"
         ],
         "title": "Winner"
       },

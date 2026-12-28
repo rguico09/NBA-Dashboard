@@ -169,6 +169,22 @@ def test_history_counts_titles_by_franchise(api):
     assert max(s["title_number"] for s in lakers) == len(lakers)
 
 
+def test_every_finals_game_adds_up_to_the_series(api):
+    seasons = api("history")["seasons"]
+    for s in seasons:
+        won = [g["champion_score"] > g["runner_up_score"] for g in s["games"]]
+        assert [g["game"] for g in s["games"]] == list(range(1, len(won) + 1))
+        assert (sum(won), len(won) - sum(won)) == (s["wins"], s["losses"]) and won[-1], s["label"]
+    # Wikipedia lists this score two ways. The quarters add up to this one.
+    assert [(g["champion_score"], g["runner_up_score"]) for s in seasons if s["season"] == 1968 for g in s["games"]][3] == (105, 118)
+
+
+def test_every_award_has_one_number_and_a_plain_name(api):
+    winners = [w for s in api("history")["seasons"] for a in s["awards"] + s["leaders"] for w in a["winners"]]
+    assert all(w["detail"] and " · " not in w["detail"] and w["page"] for w in winners)
+    assert all(w["name"].isascii() for w in winners)
+
+
 def test_real_schedule_fits_in_a_vercel_response():
     assert len(TestClient(app).get("/api/schedule").content) < 1_000_000
 

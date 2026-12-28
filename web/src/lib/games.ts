@@ -45,6 +45,16 @@ export function featuredGame<T extends Dated & Pick<Game, 'tipoff_et'>>(games: T
   return mine.find((g) => g.state === 'in') ?? mine.find((g) => g.state === 'pre' && tipoffMoment(g.tipoff_et).getTime() > earliest)
 }
 
+/** The game between the two best teams, by share of games won, that is still to finish. The earlier one wins a tie. */
+export function gameToWatch<T extends Dated>(games: T[], teams: ReadonlyMap<number, Pick<Team, 'wins' | 'losses'>>): T | undefined {
+  const share = (id: number) => {
+    const team = teams.get(id)
+    return team ? team.wins / Math.max(1, team.wins + team.losses) : 0
+  }
+  const quality = (g: T) => share(g.home_id) + share(g.away_id)
+  return games.filter((g) => g.state === 'pre' || g.state === 'in').reduce<T | undefined>((best, g) => (best && quality(best) >= quality(g) ? best : g), undefined)
+}
+
 /** Whether a team won each of its last ten games, oldest first. */
 export function lastTen<T extends Dated & Pick<Game, 'home_score' | 'away_score' | 'note'>>(games: T[], teamId: number): boolean[] {
   // The Cup final does not count in the standings.

@@ -22,6 +22,7 @@ export type Injury = Schemas['Injury']
 export type History = Schemas['History']
 export type HistorySeason = Schemas['HistorySeason']
 export type Award = Schemas['Award']
+export type Winner = Schemas['Winner']
 export type RecordView = Schemas['RecordView']
 export type Ranking = Schemas['Ranking']
 
@@ -38,7 +39,7 @@ export const persistOptions = {
     key: 'saved-data',
   }),
   maxAge: WEEK,
-  buster: '3', // change when the API's shape changes, so old saved data is dropped
+  buster: '4', // change when the API's shape changes, so old saved data is dropped
 }
 
 class ApiError extends Error {

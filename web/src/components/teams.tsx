@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router'
-import { TEAM_COLORS } from '../lib/colors'
+import { glowColor, TEAM_COLORS } from '../lib/colors'
 import { toggleFavourite, useFavourites } from '../lib/favourites'
 import type { Team } from '../lib/query'
 import { dashed } from '../lib/text'
@@ -10,8 +10,8 @@ export const record = (team: Team) => `${team.wins}–${team.losses}`
 
 export const accent = (team?: Team) => (team && TEAM_COLORS[team.team_id]) ?? team?.color ?? '#a3a9ae'
 
-/** Makes the team's color available to CSS as --team. */
-export const teamColor = (team?: Team) => ({ '--team': accent(team) }) as CSSProperties
+/** Makes the team's color available to CSS as --team, and as --glow-color for behind its logo. */
+export const teamColor = (team?: Team) => ({ '--team': accent(team), '--glow-color': glowColor(accent(team)) }) as CSSProperties
 
 // These marks are mostly black or navy and have no light version, so they get a thin light outline.
 const DARK_LOGOS = new Set([3, 24]) // Pelicans, Spurs

@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { percent, podOf, project } from './bracket'
 import { barColors } from './colors'
 import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
-import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
+import { favouritesFirst, featuredGame, gameToWatch, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
 import { injuryName, isSoon, outFor, statusName, timing } from './injuries'
 import { findPlayers, leagueBest, per36 } from './players'
 import type { PlayerAverages, Team } from './query'
 import { gamesBehind, signed } from './text'
+import { seasonPages } from './wikipedia'
 
 const game = (game_id: number, game_date: string, state: string, final: boolean, home_id: number, away_id: number) =>
   ({ game_id, game_date, state, final, home_id, away_id })
@@ -51,6 +52,17 @@ describe('games', () => {
     expect(featuredGame(games, new Set([20]), now)?.game_id).toBe(2) // 1 should have finished long ago
     expect(featuredGame([...games, at(4, '2026-12-28T20:30', 'in')], new Set([20]), now)?.game_id).toBe(4)
     expect(featuredGame(games, new Set([99]), now)).toBeUndefined()
+  })
+
+  it('picks the unfinished game between the two best teams', () => {
+    const teams = new Map([[10, { wins: 20, losses: 10 }], [20, { wins: 5, losses: 25 }], [30, { wins: 25, losses: 5 }], [40, { wins: 28, losses: 2 }], [50, { wins: 25, losses: 5 }]])
+    expect(gameToWatch(SLATE, teams)?.game_id).toBe(4) // 2 is better but over, and 7 is as good but later
+    expect(gameToWatch([], teams)).toBeUndefined()
+  })
+
+  it('names the Wikipedia pages of a season', () => {
+    expect(seasonPages(2000)).toEqual({ season: '1999–2000_NBA_season', playoffs: '2000_NBA_playoffs', finals: '2000_NBA_Finals' })
+    expect(seasonPages(1947).season).toBe('1946–47_BAA_season')
   })
 
   it('lists the last ten results, oldest first, without the Cup final', () => {

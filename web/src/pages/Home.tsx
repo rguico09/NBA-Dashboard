@@ -1,13 +1,15 @@
 import { Plus, Star } from 'lucide-react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { GameGrid, Score, Tipoff } from '../components/GameCard'
+import { Score, Tipoff } from '../components/GameParts'
+import { GameRows } from '../components/GameRow'
 import { Load, Section, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Sheet } from '../components/Sheet'
 import { accent, FavouritePicker, LastTen, Logo, record, Streak, teamColor } from '../components/teams'
+import { glowColor } from '../lib/colors'
 import { countdown, dayLabel, tipoffMoment, useToday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
-import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, nextSlate } from '../lib/games'
+import { favouritesFirst, featuredGame, gameToWatch, lastAndNext, lastTen, latestResults, nextSlate } from '../lib/games'
 import { useLeaders, useMeta, useSchedule, useTeams, type Game, type Team } from '../lib/query'
 import { channel } from '../lib/text'
 
@@ -63,7 +65,7 @@ function Countdown({ to }: { to: Date }) {
   )
 }
 
-/** The favourites' next game, large, with each team's color glowing behind its logo. */
+/** One game, large, with each team's color glowing behind its logo. */
 function FeaturedGame({ game, games, away, home }: { game: Game; games: Game[]; away: Team; home: Team }) {
   const pre = game.state === 'pre'
   const side = (team: Team, score: number | null) => (
@@ -75,7 +77,7 @@ function FeaturedGame({ game, games, away, home }: { game: Game; games: Game[]; 
       <LastTen team={team} results={lastTen(games, team.team_id)} />
     </Link>
   )
-  const colors = { '--away': accent(away), '--home': accent(home) } as CSSProperties
+  const colors = { '--away': glowColor(accent(away)), '--home': glowColor(accent(home)) } as CSSProperties
   return (
     <article className="card matchup" style={colors} aria-label={`${away.full_name} at ${home.full_name}`}>
       {side(away, game.away_score)}
@@ -93,29 +95,30 @@ function Favourites({ list, games, teams, today }: GamesProps & { list: Team[] }
   const favourites = useFavourites()
   const [choosing, setChoosing] = useState(false)
   const mine = list.filter((team) => favourites.has(team.team_id))
-  const featured = featuredGame(games, favourites)
+  // Without favourites, the page still opens on a game.
+  const featured = mine.length ? featuredGame(games, favourites) : gameToWatch(nextSlate(games, today).games, teams)
   const away = featured && teams.get(featured.away_id)
   const home = featured && teams.get(featured.home_id)
   const others = away && home ? mine.filter((team) => team !== away && team !== home) : mine
   return (
-    <Section title="Favourite teams"
+    <Section title={!mine.length && featured ? 'Game to watch' : 'Favourite teams'}
       action={mine.length > 0 && <button className="text-link" onClick={() => setChoosing(true)}>Edit</button>}>
-      {mine.length ? (
-        <div className="stack">
-          {featured && away && home && <FeaturedGame key={featured.game_id} game={featured} {...{ games, away, home }} />}
-          {others.length > 0 && (
+      <div className="stack">
+        {featured && away && home && <FeaturedGame key={featured.game_id} game={featured} {...{ games, away, home }} />}
+        {mine.length ? (
+          others.length > 0 && (
             <div className="shelf">
               {others.map((team) => <FavouriteCard key={team.team_id} {...{ team, games, teams, today }} />)}
             </div>
-          )}
-        </div>
-      ) : (
-        <button className="card add-favourites" onClick={() => setChoosing(true)}>
-          <Star size={22} aria-hidden />
-          <span><b>Choose your teams</b><span className="muted">See their next game, last result and recent form here.</span></span>
-          <Plus size={20} aria-hidden />
-        </button>
-      )}
+          )
+        ) : (
+          <button className="card add-favourites" onClick={() => setChoosing(true)}>
+            <Star size={22} aria-hidden />
+            <span><b>Choose your teams</b><span className="muted">See their next game, last result and recent form here.</span></span>
+            <Plus size={20} aria-hidden />
+          </button>
+        )}
+      </div>
       <Sheet title="Favourite teams" open={choosing} onClose={() => setChoosing(false)}>
         <FavouritePicker teams={list} />
       </Sheet>
@@ -132,11 +135,12 @@ function HomeSkeleton({ favourites }: { favourites: number }) {
       <section className="wide">
         {heading}
         <div className="stack">
-          {blocks(1, favourites ? 'matchup-shape' : 'add-shape')}
+          {blocks(1, 'matchup-shape')}
+          {!favourites && blocks(1, 'add-shape')}
           {favourites > 1 && <div className="shelf">{blocks(favourites - 1, 'favourite-shape')}</div>}
         </div>
       </section>
-      <div className="stack-lg">{[4, 6].map((count) => <section key={count} className="noted">{heading}<div className="games">{blocks(count, 'game-shape')}</div></section>)}</div>
+      <div className="stack-lg">{[4, 6].map((count) => <section key={count} className="noted">{heading}<div className="rows">{blocks(count, 'row-shape')}</div></section>)}</div>
       <div className="stack-lg"><section>{heading}<div className="list">{blocks(10, 'line')}</div></section></div>
     </div>
   )
@@ -210,14 +214,14 @@ export function Home() {
                 <Section title={slate.day === today ? "Today's games" : 'Next games'}
                   note={dayLabel(slate.day)}>
                   {slate.games.length
-                    ? <GameGrid games={slate.games} teams={teams} />
+                    ? <GameRows games={slate.games} teams={teams} />
                     : <p className="muted">No games scheduled.</p>}
                 </Section>
 
                 {results && picked && (
                   <Section title="Latest results" note={dayLabel(results.day)}
                     action={<Link className="text-link" to={`/schedule?day=${results.day}`}>{results.games.length > RESULTS_SHOWN ? `See all ${results.games.length}` : 'See schedule'}</Link>}>
-                    <GameGrid games={results.games.filter((g) => picked.has(g))} teams={teams} />
+                    <GameRows games={results.games.filter((g) => picked.has(g))} teams={teams} />
                   </Section>
                 )}
               </div>

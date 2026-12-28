@@ -66,8 +66,9 @@ keeps the previous data and you are told which one.
 Favourite teams are saved in `data/favourites.json`, which is not committed. Everyone using the same
 running app shares them.
 
-Past seasons are stored in `data/history_finals.csv` and `data/history_awards.csv`, built from
-Wikipedia. Rebuild them once a year, after the Finals:
+Past seasons are stored in `data/history_finals.csv`, `data/history_games.csv` (every Finals score)
+and `data/history_awards.csv`, built from Wikipedia. Rebuild them once a year, after the Finals. Only
+the pages for the new season are downloaded:
 
 ```bash
 venv/bin/python pipeline/build_history.py

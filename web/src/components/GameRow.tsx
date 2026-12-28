@@ -7,7 +7,7 @@ import { withParams } from '../lib/params'
 import { isSoon, outFor } from '../lib/injuries'
 import { useInjuries, type Game, type Injury, type Team } from '../lib/query'
 import { channel } from '../lib/text'
-import { Score, Tipoff } from './GameCard'
+import { Score, Tipoff } from './GameParts'
 import type { TeamMap } from './Page'
 import { accent, Logo, record } from './teams'
 
@@ -50,7 +50,7 @@ function Prediction({ chance, away, home }: { chance: number; away: Team; home: 
 }
 
 /** One game across the full width: when and where to watch, who is playing, then the prediction or the box score. */
-function GameRow({ game, teams, injuries }: { game: Game; teams: TeamMap; injuries: Injury[] }) {
+function GameRow({ game, teams, injuries, withDate = false }: { game: Game; teams: TeamMap; injuries: Injury[]; withDate?: boolean }) {
   const [params] = useSearchParams()
   const away = teams.get(game.away_id)
   const home = teams.get(game.home_id)
@@ -60,7 +60,7 @@ function GameRow({ game, teams, injuries }: { game: Game; teams: TeamMap; injuri
   const row = (
     <>
       <div className="row-when">
-        <b className={game.state === 'in' ? 'row-live' : undefined}>{pre ? <Tipoff game={game} withDate={false} /> : game.detail}</b>
+        <b className={game.state === 'in' ? 'row-live' : undefined}>{pre ? <Tipoff game={game} withDate={withDate} /> : game.detail}</b>
         {!game.final && game.tv && <span className="muted tv" title={game.tv}>{channel(game.tv)}</span>}
         {game.note?.includes('Cup') && <span className="muted tv" title={game.note}>{game.note}</span>}
       </div>
@@ -78,15 +78,15 @@ function GameRow({ game, teams, injuries }: { game: Game; teams: TeamMap; injuri
   // The details open over the current page, which keeps its own filters.
   return game.final
     ? <Link className="card row" to={withParams(params, { game: game.game_id })} state={{ opened: true }} preventScrollReset>{row}</Link>
-    : <article className="card row">{row}</article>
+    : <article className={`card row${withDate ? ' dated' : ''}`}>{row}</article>
 }
 
-export function GameRows({ games, teams }: { games: Game[]; teams: TeamMap }) {
+export function GameRows({ games, teams, withDate }: { games: Game[]; teams: TeamMap; withDate?: boolean }) {
   const today = useToday()
   const { data: injuries = [] } = useInjuries() // an extra, so the games do not wait for it
   return (
     <div className="rows">
-      {games.map((game) => <GameRow key={game.game_id} game={game} teams={teams} injuries={isSoon(game.game_date, today) ? injuries : []} />)}
+      {games.map((game) => <GameRow key={game.game_id} game={game} teams={teams} withDate={withDate} injuries={isSoon(game.game_date, today) ? injuries : []} />)}
     </div>
   )
 }

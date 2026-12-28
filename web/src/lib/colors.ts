@@ -35,6 +35,9 @@ export const TEAM_COLORS: Record<number, string> = {
 
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
+/** A team's color for the glow behind its logo. Silver would turn to fog at the strength that suits other colors. */
+export const glowColor = (hex: string) => (Math.min(...channels(hex)) > 150 ? `color-mix(in oklab, ${hex} 45%, var(--card))` : hex)
+
 /** The two colors for a bar shared by two teams. When they are too alike to tell apart, the home side turns pale. */
 export function barColors(away: string, home: string): [string, string] {
   const [a, b] = [channels(away), channels(home)]
