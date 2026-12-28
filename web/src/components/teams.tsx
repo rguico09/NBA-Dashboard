@@ -16,11 +16,14 @@ export const teamColor = (team?: Team) => ({ '--team': accent(team) }) as CSSPro
 // These marks are mostly black or navy and have no light version, so they get a thin light outline.
 const DARK_LOGOS = new Set([3, 24]) // Pelicans, Spurs
 
+// Wide marks fill less of their square than round ones, so they are drawn a little larger.
+const LOGO_SCALE: Record<number, number> = { 3: 1.3, 13: 1.18, 19: 1.1, 25: 1.2, 26: 1.15 } // Pelicans, Lakers, Magic, Thunder, Jazz
+
 export function Logo({ team, size = 24 }: { team?: Team; size?: number }) {
   if (!team) return null
   // One small file per team, big enough for every size used here. crossOrigin lets it be saved for offline use.
   const path = team.logo.replace(/^https:\/\/a\.espncdn\.com(\/i\/.+)$/, 'https://a.espncdn.com/combiner/i?img=$1&w=160&h=160')
-  return <img className={`logo${DARK_LOGOS.has(team.team_id) ? ' outlined' : ''}`} src={path} crossOrigin="anonymous" width={size} height={size} alt="" />
+  return <img className={`logo${DARK_LOGOS.has(team.team_id) ? ' outlined' : ''}`} src={path} crossOrigin="anonymous" width={size} height={size} style={{ scale: LOGO_SCALE[team.team_id] }} alt="" />
 }
 
 /** "W4" or "L2" as a small colored label. */
@@ -52,9 +55,15 @@ export function PlayerName({ id, children }: { id?: number | null; children: Rea
 
 export function StarButton({ team }: { team: Team }) {
   const saved = useFavourites().has(team.team_id)
+  const id = `star-${team.team_id}`
+  const toggle = () => {
+    toggleFavourite(team.team_id)
+    // The team may move to another part of the page, which makes a new button. Keep the keyboard on it.
+    requestAnimationFrame(() => document.activeElement === document.body && document.getElementById(id)?.focus({ preventScroll: true }))
+  }
   return (
-    <button className="icon-button star" aria-pressed={saved} aria-label={`${team.full_name} favourite`}
-      title={saved ? 'Remove from favourites' : 'Add to favourites'} onClick={() => toggleFavourite(team.team_id)}>
+    <button id={id} className="icon-button star" aria-pressed={saved} aria-label={`${team.full_name} favourite`}
+      title={saved ? 'Remove from favourites' : 'Add to favourites'} onClick={toggle}>
       <Star size={22} aria-hidden />
     </button>
   )

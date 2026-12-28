@@ -13,7 +13,7 @@ function TeamLine({ slot, teams, full }: { slot: Slot; teams: TeamMap; full?: bo
   if (!team) return null
   return (
     <Link className="bracket-team" to={`/teams/${team.team_id}`} aria-label={`${slot.seed}, ${team.full_name}, ${record(team)}`}>
-      <span className={slot.provisional && !full ? 'rank maple' : 'rank'}>{slot.seed}</span><Logo team={team} size={22} />
+      <span className={slot.provisional && !full ? 'rank play-in-seed' : 'rank'}>{slot.seed}</span><Logo team={team} size={22} />
       <span className="name">{full ? team.name : team.abbreviation}</span><span className="end muted">{record(team)}</span>
     </Link>
   )
@@ -57,7 +57,7 @@ export function Bracket() {
                 <div className="finals"><h2>NBA Finals</h2><div className="match tbd">TBD</div></div>
                 <div className={`conf right${hide('East')}`}><h2>East</h2><Tree bracket={east} teams={teams} /></div>
               </div>
-              <p className="note">Each side runs from the first round to the conference finals. Seeds 7 and 8 (gold numbers) are provisional. The play-in decides them.</p>
+              <p className="note">Each side runs from the first round to the conference finals. Seeds 7 and 8 (blue numbers) are provisional. The play-in decides them.</p>
               {[west, east].map((bracket) => (
                 <div key={bracket.conference} className={hide(bracket.conference)}>
                   <Section title={`${bracket.conference} play-in`}>

@@ -15,7 +15,7 @@ function AwardCards({ awards, teams }: { awards: Award[]; teams: TeamMap }) {
     <div className="games">
       {awards.map((award) => (
         <div className="card award" key={award.key}>
-          <h3 className="maple">{award.title}{award.winners.length > 1 && ' (shared)'}</h3>
+          <h3 className="muted">{award.title}{award.winners.length > 1 && ' (shared)'}</h3>
           {award.winners.map((w) => (
             <div key={w.name} className="award-winner">
               <Logo team={teams.get(w.team_id ?? 0)} size={32} />

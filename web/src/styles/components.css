@@ -9,8 +9,9 @@
 .end { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .win { color: var(--win); } .loss { color: var(--loss); }
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; color: var(--muted); }
-.button { min-height: 44px; padding: 0 1.25rem; border-radius: var(--radius); background: var(--maple); color: var(--bg); font-weight: 600; }
-.text-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--maple); font-weight: 600; white-space: nowrap; }
+.button { min-height: 44px; padding: 0 1.25rem; border-radius: var(--radius); background: var(--text); color: var(--bg); font-weight: 600; }
+.text-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 600; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: #59636c; text-underline-offset: 4px; }
 .section-head > .text-link { justify-content: flex-end; }
 /* Centers a 44px button on the 28px heading beside it. */
 .section-head > :not(div) { margin-top: -8px; }
@@ -60,17 +61,18 @@
 .countdown { font: 600 3.6rem/1 var(--display); white-space: nowrap; }
 .matchup-when time { font-size: 1.1rem; font-weight: 600; }
 .matchup-when > :last-child > span { display: block; }
-.live-now { color: var(--maple); font-weight: 700; }
+.live-now { font-weight: 700; }
+:is(.live-now, .status.live b, .team-next .live)::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: .4rem; border-radius: 50%; background: var(--loss); }
 
 .add-favourites { display: flex; align-items: center; gap: .9rem; width: 100%; padding: 1rem; border: 1px dashed var(--line); }
 .add-favourites > span { flex: 1; } .add-favourites span span { display: block; font-size: .9rem; }
-.add-favourites svg { color: var(--maple); flex: none; }
+.add-favourites svg { flex: none; color: var(--muted); } .add-favourites svg:first-child { color: var(--maple); }
 
 /* Games */
 .games { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .game { display: block; padding: .5rem .9rem; }
-.game, .favourite, .add-favourites, .team { transition: background-color .15s; }
-.tag { color: var(--maple); font-size: .85rem; font-weight: 600; padding-top: .2rem; }
+.game, .favourite, .add-favourites { transition: background-color .15s; }
+.tag { color: var(--muted); font-size: .85rem; font-weight: 600; padding-top: .2rem; }
 .game-body { display: grid; grid-template-columns: minmax(0, 1fr) 7.1rem; gap: .8rem; }
 .side { display: flex; align-items: center; gap: .6rem; min-height: 2.4rem; }
 a.side { min-height: 44px; }
@@ -78,14 +80,13 @@ a.side { min-height: 44px; }
 .side.lost { color: var(--muted); }
 .side.won .score { color: var(--win); }
 .score.changed { animation: score-change .6s ease-out; }
-@keyframes score-change { from { color: var(--maple); translate: 0 -.35em; opacity: 0; } 50% { color: var(--maple); translate: 0; opacity: 1; } }
+@keyframes score-change { from { color: #fff; translate: 0 -.35em; opacity: 0; } 50% { color: #fff; translate: 0; opacity: 1; } }
 .win-badge { flex: none; width: 1.3rem; border-radius: 4px; text-align: center; font-size: .75rem; font-weight: 700; line-height: 1.3rem;
   color: var(--win); background: color-mix(in srgb, var(--win) 20%, transparent); }
 .status { display: flex; flex-direction: column; justify-content: center; gap: .15rem; border-left: 1px solid var(--line); padding-left: .8rem; font-size: .85rem; }
 .status b { font-size: 1rem; font-weight: 600; line-height: 1.2; }
 .status .tv { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status .more { display: flex; align-items: center; color: var(--muted); white-space: nowrap; margin-right: -.3rem; }
-.status.live b { color: var(--maple); }
 
 /* Short ranked lists */
 .list h3 { padding-bottom: .4rem; color: var(--muted); font-size: .9rem; font-weight: 500; }
@@ -112,9 +113,10 @@ html:has(dialog[open]) { overflow: hidden; }
 .picker [aria-pressed='true'] svg { color: var(--maple); fill: currentColor; }
 
 @media (hover: hover) {
-  .game:hover, .favourite:hover, .add-favourites:hover, .team:hover { background-color: var(--raised); }
-  .picker button:hover { border-color: var(--maple); }
-  a.side:hover .name, .matchup-side:hover h3, .list a:hover .name, .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .game:hover, .favourite:hover, .add-favourites:hover { background-color: var(--raised); }
+  .picker button:not([aria-pressed='true']):hover { border-color: #59636c; }
+  a.side:hover .name, .matchup-side:hover h3, .list a:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+  .text-link:hover { text-decoration-color: currentColor; }
   .icon-button:hover { background: var(--raised); color: var(--text); }
 }
 @media (min-width: 640px) {

@@ -46,7 +46,7 @@ export function Compare() {
                 <thead className="visually-hidden"><tr><th>{a.player_name}</th><td /><th>Stat</th><td /><th>{b.player_name}</th></tr></thead>
                 <tbody>{['GP', ...STATS].map((stat) => <Row key={stat} stat={stat} a={value(a, stat)} b={value(b, stat)} />)}</tbody>
               </table>
-              <p className="note">Gold marks the better value. Fewer turnovers is better.</p>
+              <p className="note">The brighter value is the better one. Fewer turnovers is better.</p>
               <div className="compare-links">
                 <Link className="text-link" to={`/players/${a.player_id}`}>{a.player_name}</Link>
                 <Link className="text-link" to={`/players/${b.player_id}`}>{b.player_name}</Link>

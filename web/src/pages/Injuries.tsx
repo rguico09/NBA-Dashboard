@@ -29,7 +29,7 @@ export function Injuries() {
                         const back = /^\d{4}-\d{2}-\d{2}$/.test(p.return_date ?? '') ? `Expected back ${shortDay(p.return_date!)}` : ''
                         return (
                           <li key={p.player_name}>
-                            <p><PlayerName id={p.player_id}>{p.player_name}</PlayerName><span className={`end ${p.status === 'Out' ? 'loss' : 'maple'}`}>{p.status}</span></p>
+                            <p><PlayerName id={p.player_id}>{p.player_name}</PlayerName><span className={`end${p.status === 'Out' ? ' loss' : ''}`}>{p.status}</span></p>
                             <p className="muted">{[p.injury, back].filter(Boolean).join(' · ')}</p>
                           </li>
                         )
