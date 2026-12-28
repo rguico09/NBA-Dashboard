@@ -31,9 +31,10 @@ export function Compare() {
       <Title>Compare players</Title>
       <Load queries={[usePlayers(), useLeaders('PPG')]}>
         {(players, leaders) => {
-          const chosen = (key: string, fallback: number) =>
-            players.find((p) => String(p.player_id) === params.get(key)) ?? leaders.players[fallback] ?? players[fallback]
-          const a = chosen('a', 0), b = chosen('b', 1)
+          const asked = (key: string) => players.find((p) => String(p.player_id) === params.get(key))
+          // The top scorers fill any empty place, without repeating a player.
+          const other = (taken?: PlayerAverages) => [...leaders.players, ...players].find((p) => p.player_id !== taken?.player_id)
+          const a = asked('a') ?? other(asked('b')), b = asked('b') ?? other(a)
           if (!a || !b) return <p className="muted">No players have appeared this season yet.</p>
           const value = (p: PlayerAverages, stat: string) => (stat === 'GP' ? p.gp : p.stats[stat] ?? null)
           return (

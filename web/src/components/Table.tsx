@@ -1,4 +1,4 @@
-import { Fragment, useState, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 
 export interface Column<T> {
@@ -8,13 +8,15 @@ export interface Column<T> {
   left?: boolean
   className?: string
   cell: (row: T) => ReactNode
+  /** CSS variables for a body cell. */
+  style?: (row: T) => Record<`--${string}`, string>
   /** What to sort by. Columns without it cannot be sorted. */
   sort?: (row: T) => number | string | null
   /** Lower numbers are better, so the first click puts them on top. */
   lowFirst?: boolean
 }
 
-interface Sorting {
+export interface Sorting {
   key: string
   descending: boolean
 }
@@ -28,6 +30,11 @@ interface Props<T> {
   className?: string
   /** The column that `rows` already arrive sorted by, best first. */
   sortedBy?: string
+  /** Set both when the page does the sorting: `rows` then arrive in order, and a click on a label only reports it. */
+  sorting?: Sorting
+  onSort?: (sorting: Sorting) => void
+  /** Explain the labels in our own tooltips. Only for tables whose labels are not cut off by a scrolling box. */
+  tips?: boolean
   /** Splits the rows into labelled groups while they are in their original order. */
   group?: (row: T) => { name: string; label?: string }
   /** The page a click anywhere on the row opens. The row still needs a real link inside it for keyboards. */
@@ -44,26 +51,28 @@ function compare(a: number | string | null, b: number | string | null, descendin
 }
 
 /** A table whose first column stays in view while the rest scrolls sideways. */
-export function Table<T>({ label, columns, rows, rowKey, rowClass, className = '', sortedBy, group, rowLink, footer, limit = Infinity }: Props<T>) {
+export function Table<T>({ label, columns, rows, rowKey, rowClass, className = '', sortedBy, sorting, onSort, tips, group, rowLink, footer, limit = Infinity }: Props<T>) {
   const [chosen, setChosen] = useState<Sorting | null>(null)
   const [all, setAll] = useState(false)
   const navigate = useNavigate()
   const original: Sorting | null = sortedBy ? { key: sortedBy, descending: false } : null
   // The chosen column can go away when the table shows something else.
-  const sorted = chosen && columns.some((c) => c.key === chosen.key) ? chosen : original
+  const sorted = sorting ?? (chosen && columns.some((c) => c.key === chosen.key) ? chosen : original)
   const grouped = group && sorted?.key === original?.key && !sorted?.descending
-  const by = sorted && columns.find((c) => c.key === sorted.key)?.sort
+  const by = !sorting && sorted && columns.find((c) => c.key === sorted.key)?.sort
   const ordered = by ? [...rows].sort((a, b) => compare(by(a), by(b), sorted.descending)) : rows
   const shown = all ? ordered : ordered.slice(0, limit)
 
   function sortBy(column: Column<T>) {
     const first = rows.map((row) => column.sort!(row)).find((value) => value !== null)
     const startDescending = typeof first === 'number' && !column.lowFirst // best numbers first, names from A
-    setChosen({ key: column.key, descending: sorted?.key === column.key ? !sorted.descending : startDescending })
+    const next = { key: column.key, descending: sorted?.key === column.key ? !sorted.descending : startDescending }
+    if (onSort) onSort(next)
+    else setChosen(next)
   }
 
   function open(event: MouseEvent, path: string) {
-    if ((event.target as Element).closest('a, button') || window.getSelection()?.toString()) return
+    if ((event.target as Element).closest('a, button, label') || window.getSelection()?.toString()) return
     if (event.metaKey || event.ctrlKey) window.open(path, '_blank', 'noopener')
     else navigate(path)
   }
@@ -78,7 +87,7 @@ export function Table<T>({ label, columns, rows, rowKey, rowClass, className = '
           <tr>
             {columns.map((column) => {
               const active = sorted?.key === column.key
-              const name = column.help ? <abbr title={column.help}>{column.label}</abbr> : column.label
+              const name = column.help && tips ? <>{column.label} <span className="tip">{column.help}</span></> : column.help ? <abbr title={column.help}>{column.label}</abbr> : column.label
               return (
                 <th key={column.key} scope="col" className={cellClass(column)}
                   aria-sort={active ? (sorted.descending ? 'descending' : 'ascending') : undefined}>
@@ -102,7 +111,7 @@ export function Table<T>({ label, columns, rows, rowKey, rowClass, className = '
                   : <tr className="group" aria-hidden><td colSpan={columns.length} /></tr>)}
                 <tr className={[rowClass?.(row), now?.name, path && 'linked'].filter(Boolean).join(' ') || undefined}
                   onClick={path ? (event) => open(event, path) : undefined}>
-                  {columns.map((column) => <td key={column.key} className={cellClass(column)}>{column.cell(row)}</td>)}
+                  {columns.map((column) => <td key={column.key} className={cellClass(column)} style={column.style?.(row) as CSSProperties}>{column.cell(row)}</td>)}
                 </tr>
               </Fragment>
             )

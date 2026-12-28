@@ -3,6 +3,8 @@ import { percent, podOf, project } from './bracket'
 import { barColors } from './colors'
 import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
 import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
+import { findPlayers } from './players'
+import type { PlayerAverages, Team } from './query'
 import { gamesBehind, signed } from './text'
 
 const game = (game_id: number, game_date: string, state: string, final: boolean, home_id: number, away_id: number) =>
@@ -171,5 +173,22 @@ describe('bracket', () => {
 
   it('never shows a chance as impossible or certain', () => {
     expect([0, 0.004, 0.324, 0.996].map(percent)).toEqual(['<1%', '<1%', '32%', '>99%'])
+  })
+})
+
+describe('finding players', () => {
+  const player = (player_id: number, player_name: string, team_id: number) => ({ player_id, player_name, team_id, gp: 1, stats: {} }) as PlayerAverages
+  const players = [player(1, 'Luka Doncic', 13), player(2, 'Nikola Jokić', 7), player(3, 'Austin Reaves', 13)]
+  const teams = new Map([[13, { full_name: 'Los Angeles Lakers', abbreviation: 'LAL' }], [7, { full_name: 'Denver Nuggets', abbreviation: 'DEN' }]]) as Map<number, Team>
+  const found = (text: string) => findPlayers(players, teams, text).map((p) => p.player_id)
+
+  it('ignores accents on either side', () => {
+    expect(found('Dončić')).toEqual([1])
+    expect(found('jokic')).toEqual([2])
+  })
+  it('matches teams, and every word in any order', () => {
+    expect(found('LAL')).toEqual([1, 3])
+    expect(found('lakers luka')).toEqual([1])
+    expect(found('  ')).toEqual([1, 2, 3])
   })
 })

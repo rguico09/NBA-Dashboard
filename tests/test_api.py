@@ -97,6 +97,11 @@ def test_unfinished_game_has_no_details(api):
     api("games/4", status=404)
 
 
+def test_players_can_be_ranked_by_games(api):
+    games = [p["gp"] for p in api("leaders?stat=GP&min_games=1")["players"]]
+    assert games and games == sorted(games, reverse=True)
+
+
 def test_unknown_stat_is_rejected(api):
     api("leaders?stat=nope", status=422)
 

@@ -970,7 +970,7 @@ export interface operations {
     leaders_api_leaders_get: {
         parameters: {
             query?: {
-                stat?: "MPG" | "PPG" | "RPG" | "APG" | "SPG" | "BPG" | "TOPG" | "FG%" | "3P%" | "FT%";
+                stat?: "GP" | "MPG" | "PPG" | "RPG" | "APG" | "SPG" | "BPG" | "TOPG" | "FG%" | "3P%" | "FT%";
                 min_games?: number | null;
             };
             header?: never;

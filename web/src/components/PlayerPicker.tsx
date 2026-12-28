@@ -1,7 +1,8 @@
 import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { findPlayers } from '../lib/players'
 import type { PlayerAverages } from '../lib/query'
-import { one, plain } from '../lib/text'
+import { one } from '../lib/text'
 import type { TeamMap } from './Page'
 import { Sheet } from './Sheet'
 import { Logo } from './teams'
@@ -20,13 +21,7 @@ interface Props {
 export function PlayerPicker({ label, players, teams, current, onPick }: Props) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
-  const matches = useMemo(() => {
-    const words = plain(text).split(' ').filter(Boolean)
-    return players.filter((p) => {
-      const target = plain(`${p.player_name} ${teams.get(p.team_id)?.full_name ?? ''}`)
-      return words.every((word) => target.includes(word))
-    }).slice(0, SHOWN)
-  }, [players, teams, text])
+  const matches = useMemo(() => findPlayers(players, teams, text).slice(0, SHOWN), [players, teams, text])
   const close = () => {
     setOpen(false)
     setText('')

@@ -235,6 +235,7 @@
             "required": false,
             "schema": {
               "enum": [
+                "GP",
                 "MPG",
                 "PPG",
                 "RPG",

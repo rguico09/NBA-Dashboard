@@ -104,7 +104,7 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .standings .name { padding: 0; } .standings .cell-team svg { flex: none; color: var(--maple); fill: currentColor; }
 .standings td.main { font-weight: 600; } .standings td.dim { color: var(--muted); }
 /* The arrow sits in the space beside the label, so sorting does not move the columns. */
-.standings th button { position: relative; min-width: 0; width: 100%; } .standings th button > span { position: absolute; right: -.1rem; }
+:is(.standings, .leaders) th button { position: relative; min-width: 0; width: 100%; } :is(.standings, .leaders) th button > [aria-hidden] { position: absolute; right: -.1rem; }
 .standings th.left button { width: auto; } .standings th.left button > span { right: -.2rem; }
 .standings .form { display: inline-flex; align-items: center; gap: .6rem; vertical-align: middle; }
 .standings .form > :last-child { min-width: 2.4rem; }
@@ -118,6 +118,41 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .footnote { color: var(--muted); font-size: .9rem; }
 .stack-md > .text-link { justify-self: start; }
 .standings-shape { height: 50.5rem; }
+
+/* Players. The page's own block, not a grid, so the compare bar can stick to the bottom of the screen. */
+.player-tools { display: flex; align-items: flex-end; gap: .75rem; }
+.player-search { flex: 0 1 320px; } .player-tools :is(.player-search, .button) { min-height: 46px; }
+.player-tools .button { display: grid; place-items: center; margin-left: auto; }
+.field > label { color: var(--muted); font-size: .85rem; } .range { white-space: nowrap; }
+.stepper { display: flex; width: fit-content; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.stepper button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); border-radius: calc(var(--radius) - 1px); }
+.stepper button:disabled { opacity: .3; cursor: default; }
+.stepper input { width: 2.6rem; padding: 0; border: 0; background: none; color: inherit; font: 600 1rem/1 Barlow, sans-serif; text-align: center; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.qualify { margin-top: -.5rem; color: var(--muted); font-size: .9rem; } .qualify b { color: var(--text); font-weight: 600; }
+.top-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.top-player { display: grid; height: 100%; align-content: center; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1rem; padding: .8rem 1rem; }
+.top-player .logo { grid-row: span 2; } .top-player .name { white-space: normal; line-height: 1.2; }
+.top-value { white-space: nowrap; } .top-value b { font: 600 2.9rem/1 var(--display); }
+.leaders :is(th, td) { border-bottom-color: rgb(255 255 255 / .06); }
+.leaders td.dim { color: var(--muted); }
+.leaders td.ranked { font-weight: 600; background-image: linear-gradient(to left, rgb(255 255 255 / .08) var(--pct), transparent 0); }
+.leaders th button > [aria-hidden] { right: 0; font-size: .75rem; }
+.leaders .starts-group { padding-left: 1.6rem; }
+.leaders .player-cell { padding-right: .75rem; }
+.leaders th.player-cell { padding-left: calc(var(--gutter) + 5.35rem); }
+.leader { display: flex; align-items: center; gap: .55rem; } .leader .rank { min-width: 1.6em; } .leader .cell-team { min-width: 0; } .leader .cell-team { min-height: 50px; }
+.leader .name { padding: 0; } .leader .who { flex: none; } .leader small { font-size: .78rem; font-weight: 400; }
+/* A 44px target around a small box. */
+.tick-box { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -13px; cursor: pointer; }
+.tick-box input { width: 18px; height: 18px; margin: 0; accent-color: var(--maple); cursor: inherit; } .tick-box:not(:hover, :has(:checked, :focus-visible)) { opacity: .55; } .tick-box:has(:disabled) { opacity: .25; cursor: default; }
+.leaders .picked :is(td, td:first-child) { background-color: color-mix(in srgb, var(--maple) 9%, var(--bg)); }
+.tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.compare-bar { position: sticky; bottom: calc(4rem + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; gap: .75rem; width: fit-content; max-width: 100%; min-height: 60px;
+  margin: 1rem auto 0; padding: .4rem .4rem .4rem 1rem; background: var(--raised); border: 1px solid #59636c; border-radius: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+.compare-names { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; min-width: 0; } .compare-names > span { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.compare-bar .button { display: grid; place-items: center; }
+.leaders-shape { height: 50rem; }
 
 /* Teams */
 .team-search { width: 13rem; margin-left: auto; min-height: 46px; }
@@ -294,6 +329,14 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .years { min-width: 8.2rem; gap: 0 .6rem; }
   .pickers .name { white-space: normal; line-height: 1.2; }
   .field { flex: 1 1 100%; }
+  .player-tools { flex-wrap: wrap; } .player-tools .player-search { flex: 1 1 0; } .player-tools .field { flex: 1 1 0; order: 1; min-width: 0; }
+  .player-tools::after { content: ''; flex: 0 0 100%; margin-top: -.75rem; } .player-tools .field:has(.stepper) { flex: 0 0 auto; }
+  .top-three { gap: .5rem; } .top-player { grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: .3rem; padding: .7rem .5rem; }
+  .top-player .logo { grid-row: auto; } .top-value b { font-size: 2rem; } .top-value .muted { font-size: .85rem; }
+  .top-player .name { font-size: clamp(.75rem, 3.5vw, .95rem); }
+  .leaders .cell-team .logo { display: none; } .leaders .player-cell { width: 12rem; min-width: 12rem; max-width: 12rem; padding-right: .4rem; }
+  .leaders .name { white-space: normal; line-height: 1.15; font-size: .93rem; } .leader .who { flex: 1; } .leader { gap: .45rem; } .leaders th.player-cell { padding-left: calc(var(--gutter) + 3.7rem); }
+  .compare-names { flex-direction: column; } .compare-names .name { font-size: .92rem; }
   .controls-shape { height: 104px; max-width: none; } .rows-loading .day-head { min-height: 75px; }
   .day-strip { --fade: 20px; } .day-strip button { width: 2.9rem; }
   .day-head > .muted, .help-link { order: 1; }
@@ -321,6 +364,9 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   @supports (position-area: bottom) {
     .popover { position-anchor: --help; position-area: bottom span-right; position-try-fallbacks: flip-inline; margin: .25rem 0 0; inset: auto; }
   }
+}
+@media (max-width: 799px) {
+  .top-player { column-gap: .7rem; padding: .8rem .7rem; } .top-player .logo { width: 36px; height: 36px; }
 }
 /* One conference at a time, ending in the Finals. */
 @media (max-width: 1199px) {
@@ -358,9 +404,10 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .bracket .conf .round + .round .fav { position: absolute; top: 5px; left: -4px; } .bracket .right .round + .round .fav { left: auto; right: -4px; }
 }
 @media (hover: hover) {
-  .linked:hover :is(td, td:first-child, .team-cell) { background: var(--card); }
+  .linked:hover :is(td, td:first-child, .team-cell) { background-color: var(--card); }
   .linked:hover .name { text-decoration: underline; text-underline-offset: 3px; }
-  .standings th button:hover { color: var(--text); } .standings [aria-sort] button:hover { color: inherit; }
+  :is(.standings, .leaders) th button:hover { color: var(--text); } :is(.standings, .leaders) [aria-sort] button:hover { color: inherit; }
+  .stepper button:not(:disabled):hover { color: var(--text); background: var(--raised); } .top-player:hover .name { text-decoration: underline; text-underline-offset: 3px; }
 }
 @media (min-width: 1200px) {
   .divisions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -383,6 +430,21 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .shots { grid-template-columns: 3fr 2fr; align-items: start; }
 }
 
+/* The table scrolls sideways here, so it is also its own window: its labels stay on top and the names stay on the left. */
+@media (max-width: 999px) {
+  .leaders { overflow: auto; overscroll-behavior-x: contain; max-height: max(18rem, calc(100dvh - var(--bar) - 4.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+  .picking .leaders { max-height: max(18rem, calc(100dvh - var(--bar) - 9.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+  .leaders thead th { position: sticky; top: 0; z-index: 2; background: var(--bg); } .leaders thead th:first-child { z-index: 3; }
+}
+@media (min-width: 1000px) {
+  .leaders { overflow: visible; } .leaders thead th.player-cell { padding-left: 6.85rem; }
+  .leaders thead th:is(:first-child, *) { position: sticky; top: var(--bar); z-index: 2; background: var(--bg); }
+  .compare-bar { bottom: 1.25rem; }
+  .leaders .tip { top: calc(100% - 2px); right: 0; width: auto; height: auto; padding: .35rem .65rem; clip-path: none; overflow: visible; opacity: 0; pointer-events: none; z-index: 4;
+    background: var(--raised); border: 1px solid #59636c; border-radius: 6px; color: var(--text); font-size: .85rem; line-height: 1.3; box-shadow: 0 6px 18px rgb(0 0 0 / .45); transition: opacity .12s; }
+  .leaders th button:is(:hover, :focus-visible) .tip { opacity: 1; }
+}
+
 /* Digits of equal width, so numbers line up and do not shift as they change. This comes last because `font` resets it. */
 .record, .streak, .last-ten, .favourite dl, .status, .countdown, .prediction, .row-when, .row-team .score, .day-strip b, .day-strip small, .side .score, .matchup-side .score, .scoreboard .score,
-.bracket-team, .team .muted, .hero p, .tiles dd, .tiles.main dd, .chart-reading b, .final b, .ranking b, .compare-table .value { font-variant-numeric: tabular-nums; }
+.bracket-team, .team .muted, .hero p, .tiles dd, .tiles.main dd, .chart-reading b, .final b, .ranking b, .top-value b, .stepper input, .qualify, .compare-table .value { font-variant-numeric: tabular-nums; }
