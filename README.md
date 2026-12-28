@@ -13,7 +13,7 @@ A Streamlit dashboard for the current NBA season, with data from
   games show each team's estimated chance to win
 - **Game details:** select any finished game for its score, team stats and box scores
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
-  titles by team
+  a timeline of each team's titles and lost Finals
 - **Records:** all-time top 10s for single games (optionally one per player), careers, team seasons and
   awards, each compared with the current season
 - **Standings:** East, West and league tables, plus a playoff bracket based on current seeds, with a projected winner for every series

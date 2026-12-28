@@ -265,18 +265,8 @@ class HistorySeason(BaseModel):
     leaders: list[Award]
 
 
-class FranchiseTitles(BaseModel):
-    team_id: int | None
-    name: str
-    titles: int
-    appearances: int
-    years_won: list[int]
-
-
 class History(BaseModel):
     seasons: list[HistorySeason]
-    titles: list[FranchiseTitles]
-    waiting: list[int]
 
 
 class RecordGame(BaseModel):

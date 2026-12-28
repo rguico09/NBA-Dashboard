@@ -232,15 +232,7 @@ def history(snap):
             "runner_up": finalist(row, "runner_up"), "wins": row["wins"], "losses": row["losses"],
             "title_number": number_won, "note": NOTES.get(season), "games": [{**g, "date": " ".join(g["date"].split()[::-1])} for g in games[season]],
             "awards": cards(AWARDS, season), "leaders": cards(LEADERS, season)})
-
-    table = logic.titles_by_franchise(snap.finals)
-    titles = []
-    for row in rows(table[table["titles"] > 0]):
-        name = row["name"] if row["team_id"] is None else snap.teams.loc[row["team_id"], "full_name"]
-        titles.append({**row, "name": name, "years_won": row["years_won"][::-1]})
-    won = {t["team_id"] for t in titles}
-    return {"seasons": seasons, "titles": titles,
-            "waiting": [t["team_id"] for t in teams(snap) if t["team_id"] not in won]}
+    return {"seasons": seasons}
 
 
 def _long_date(value):

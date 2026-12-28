@@ -50,11 +50,21 @@ function compare(a: number | string | null, b: number | string | null, descendin
   return descending ? -order : order
 }
 
+/** Opens a row's page on a click anywhere in it that is not on something else to press. */
+export function useRowLink() {
+  const navigate = useNavigate()
+  return (event: MouseEvent, path: string) => {
+    if ((event.target as Element).closest('a, button, label') || window.getSelection()?.toString()) return
+    if (event.metaKey || event.ctrlKey) window.open(path, '_blank', 'noopener')
+    else navigate(path)
+  }
+}
+
 /** A table whose first column stays in view while the rest scrolls sideways. */
 export function Table<T>({ label, columns, rows, rowKey, rowClass, className = '', sortedBy, sorting, onSort, tips, group, rowLink, footer, limit = Infinity }: Props<T>) {
   const [chosen, setChosen] = useState<Sorting | null>(null)
   const [all, setAll] = useState(false)
-  const navigate = useNavigate()
+  const open = useRowLink()
   const original: Sorting | null = sortedBy ? { key: sortedBy, descending: false } : null
   // The chosen column can go away when the table shows something else.
   const sorted = sorting ?? (chosen && columns.some((c) => c.key === chosen.key) ? chosen : original)
@@ -69,12 +79,6 @@ export function Table<T>({ label, columns, rows, rowKey, rowClass, className = '
     const next = { key: column.key, descending: sorted?.key === column.key ? !sorted.descending : startDescending }
     if (onSort) onSort(next)
     else setChosen(next)
-  }
-
-  function open(event: MouseEvent, path: string) {
-    if ((event.target as Element).closest('a, button, label') || window.getSelection()?.toString()) return
-    if (event.metaKey || event.ctrlKey) window.open(path, '_blank', 'noopener')
-    else navigate(path)
   }
 
   const cellClass = (column: Column<T>) => [column.left && 'left', column.className].filter(Boolean).join(' ') || undefined

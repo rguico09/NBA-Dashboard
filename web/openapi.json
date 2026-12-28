@@ -742,49 +742,6 @@
         "title": "FinalsGame",
         "description": "A game from the champion's side."
       },
-      "FranchiseTitles": {
-        "properties": {
-          "team_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Team Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "titles": {
-            "type": "integer",
-            "title": "Titles"
-          },
-          "appearances": {
-            "type": "integer",
-            "title": "Appearances"
-          },
-          "years_won": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "Years Won"
-          }
-        },
-        "type": "object",
-        "required": [
-          "team_id",
-          "name",
-          "titles",
-          "appearances",
-          "years_won"
-        ],
-        "title": "FranchiseTitles"
-      },
       "Game": {
         "properties": {
           "game_id": {
@@ -1000,27 +957,11 @@
             },
             "type": "array",
             "title": "Seasons"
-          },
-          "titles": {
-            "items": {
-              "$ref": "#/components/schemas/FranchiseTitles"
-            },
-            "type": "array",
-            "title": "Titles"
-          },
-          "waiting": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "Waiting"
           }
         },
         "type": "object",
         "required": [
-          "seasons",
-          "titles",
-          "waiting"
+          "seasons"
         ],
         "title": "History"
       },

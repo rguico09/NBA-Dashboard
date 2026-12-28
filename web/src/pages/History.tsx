@@ -2,13 +2,16 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useLayoutEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Load, Section, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
-import { Table, type Column } from '../components/Table'
-import { Crest, Logo, PlayerName, teamColor } from '../components/teams'
+import { Crest, PlayerName, teamColor } from '../components/teams'
+import { ChampionsByYear, FindTeam } from '../components/ChampionsByYear'
+import { TitlesByTeam } from '../components/TitlesByTeam'
+import { SORTS } from '../lib/champions'
 import { useParamState } from '../lib/params'
 import { seasonPages, SOURCES, wikipedia } from '../lib/wikipedia'
 import { useHistory, useTeams, type Award, type History as HistoryData, type HistorySeason, type Winner } from '../lib/query'
 
-const VIEWS = [{ value: 'season', label: 'By season' }, { value: 'champions', label: 'Champions' }, { value: 'titles', label: 'Titles by team' }] as const
+const VIEWS = [{ value: 'season', label: 'By season' }, { value: 'champions', label: 'Champions' }] as const
+const ORDERS = [{ value: 'year', label: 'By year' }, { value: 'team', label: 'By team' }] as const
 type View = (typeof VIEWS)[number]['value']
 const MAJOR = new Set(['MVP', 'Finals MVP'])
 
@@ -176,50 +179,14 @@ function SeasonView({ season, teams }: { season: HistorySeason; teams: TeamMap }
   )
 }
 
-function Champions({ data, teams }: { data: HistoryData; teams: TeamMap }) {
-  const person = (key: string, label: string): Column<HistorySeason> => ({
-    key, label, left: true,
-    cell: (s) => s.awards.find((a) => a.key === key)?.winners.map((w) => <WinnerName key={w.name} winner={w} />) ?? '–',
-  })
-  const columns: Column<HistorySeason>[] = [
-    { key: 'season', label: 'Season', left: true, cell: (s) => <Link className="name" to={`?season=${s.season}`}>{s.label}</Link> },
-    { key: 'champion', label: 'Champion', left: true, cell: (s) => <span className="cell-team"><Crest badge={s.champion.badge} team={teams.get(s.champion.team_id ?? 0)} /><TeamLink id={s.champion.team_id}>{s.champion.name}</TeamLink></span> },
-    { key: 'result', label: 'Finals', cell: (s) => `${s.wins}–${s.losses}` },
-    { key: 'runner', label: 'Runner-up', left: true, cell: (s) => <TeamLink id={s.runner_up.team_id}>{s.runner_up.name}</TeamLink> },
-    person('Finals MVP', 'Finals MVP'), person('MVP', 'MVP'),
-  ]
-  return <Section title="All champions" note="Select a season to see its awards and leaders."><Table label="All champions" columns={columns} rows={data.seasons} rowKey={(s) => s.season} /></Section>
-}
-
-function Titles({ data, teams }: { data: HistoryData; teams: TeamMap }) {
-  const columns: Column<HistoryData['titles'][number]>[] = [
-    {
-      key: 'team', label: 'Team', left: true,
-      cell: (t) => {
-        const team = teams.get(t.team_id ?? 0)
-        return team
-          ? <Link className="cell-team" to={`/teams/${team.team_id}`}><Logo team={team} /><span className="name"><span className="full">{t.name}</span><span className="short">{team.name}</span></span></Link>
-          : <span className="name">{t.name}</span>
-      },
-    },
-    { key: 'titles', label: 'Titles', cell: (t) => t.titles },
-    { key: 'finals', label: 'Finals', help: 'Finals appearances', cell: (t) => t.appearances },
-    { key: 'years', label: 'Years won', left: true, cell: (t) => <span className="years">{t.years_won.map((y) => <Link key={y} to={`?season=${y}`}>{y}</Link>)}</span> },
-  ]
-  return (
-    <Section title="Titles by team">
-      <Table label="Titles by team" columns={columns} rows={data.titles} rowKey={(t) => t.name} />
-      <p className="note">
-        Titles won before a team moved or changed names count toward today’s team. Still waiting for a first title: {data.waiting.map((id) => teams.get(id)?.full_name).join(', ')}.
-      </p>
-    </Section>
-  )
-}
-
 export function History() {
   const [params, change] = useParamState()
   const teams = useTeamMap()
-  const view = VIEWS.find((v) => v.value === params.get('view'))?.value ?? 'season'
+  const oldLink = params.get('view') === 'titles' // from when this was a tab of its own
+  const view = oldLink ? 'champions' : VIEWS.find((v) => v.value === params.get('view'))?.value ?? 'season'
+  const byTeam = oldLink || params.get('by') === 'team'
+  const sort = SORTS.find((o) => o.value === params.get('sort'))?.value ?? 'titles'
+  const find = params.get('find') ?? ''
   const history = useHistory()
   const season = history.data?.seasons.find((s) => String(s.season) === params.get('season')) ?? history.data?.seasons[0]
   const onSeason = useCallback((to: number) => change({ season: to }, true), [change])
@@ -227,13 +194,25 @@ export function History() {
     <div className="stack-md">
       <Title>History</Title>
       <div className="history-controls">
-        <Segments<View> label="View" options={VIEWS} value={view} onChange={(v) => change({ view: v === 'season' ? null : v })} />
+        <Segments<View> label="View" options={VIEWS} value={view} onChange={(v) => change({ view: v === 'season' ? null : v, by: null, sort: null, find: null })} />
         {view === 'season' && history.data && season && <SeasonPicker data={history.data} {...{ season, onSeason }} />}
+        {view === 'champions' && (
+          <div className="champion-controls">
+            {!byTeam && <FindTeam value={find} onChange={(v) => change({ find: v }, true)} />}
+            {byTeam && (
+              <label className="sort-by"><span className="muted">Sort by</span>
+                <select value={sort} onChange={(event) => change({ sort: event.target.value === 'titles' ? null : event.target.value }, true)}>
+                  {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </label>
+            )}
+            <Segments label="Order" options={ORDERS} value={byTeam ? 'team' : 'year'} onChange={(v) => change({ view: 'champions', by: v === 'team' ? v : null, sort: null, find: null })} />
+          </div>
+        )}
       </div>
       <Load queries={[history, useTeams()]}>
         {(data, _teams) => {
-          if (view === 'champions') return <Champions {...{ data, teams }} />
-          if (view === 'titles') return <Titles {...{ data, teams }} />
+          if (view === 'champions') return byTeam ? <TitlesByTeam {...{ data, teams, sort }} /> : <ChampionsByYear {...{ data, teams, find }} />
           return season && <SeasonView {...{ season, teams }} />
         }}
       </Load>

@@ -359,19 +359,6 @@ export interface components {
             /** Overtimes */
             overtimes: number;
         };
-        /** FranchiseTitles */
-        FranchiseTitles: {
-            /** Team Id */
-            team_id: number | null;
-            /** Name */
-            name: string;
-            /** Titles */
-            titles: number;
-            /** Appearances */
-            appearances: number;
-            /** Years Won */
-            years_won: number[];
-        };
         /** Game */
         Game: {
             /** Game Id */
@@ -431,10 +418,6 @@ export interface components {
         History: {
             /** Seasons */
             seasons: components["schemas"]["HistorySeason"][];
-            /** Titles */
-            titles: components["schemas"]["FranchiseTitles"][];
-            /** Waiting */
-            waiting: number[];
         };
         /** HistorySeason */
         HistorySeason: {
