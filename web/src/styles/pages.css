@@ -33,7 +33,10 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .day-actions input { width: 2.9rem; padding: 0 .75rem; color: transparent; overflow: hidden; }
 .day-actions input::-webkit-datetime-edit { display: none; }
 .day-actions input::-webkit-date-and-time-value { display: none; }
-.day-actions input::-webkit-calendar-picker-indicator { margin: 0; width: 20px; height: 20px; cursor: pointer; }
+/* iOS has no built-in calendar icon, so small screens show our own and stretch the browser's, unseen, over the box. */
+.date-pick { position: relative; display: flex; }
+.date-pick svg { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; pointer-events: none; }
+.day-actions input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; margin: 0; padding: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 /* A narrow card has no room for the team's name, record and chance, so the record goes. */
 .game { container-type: inline-size; }
 @container (max-width: 380px) { .has-chance { display: none; } .has-chance + .chance { margin-left: auto; } }
@@ -201,7 +204,9 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .field { max-width: none; }
 }
 @media (min-width: 640px) {
-  .day-actions input { width: auto; color: var(--text); } .day-actions input::-webkit-datetime-edit { display: block; }
+  .day-actions input { width: auto; color: var(--text); } .day-actions input::-webkit-datetime-edit { display: block; } .day-actions input::-webkit-date-and-time-value { display: block; }
+  .date-pick svg { display: none; }
+  .day-actions input::-webkit-calendar-picker-indicator { position: static; width: 20px; height: 20px; opacity: 1; }
   .tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .sheet.wide { width: min(900px, 94vw); }
   .play-in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
