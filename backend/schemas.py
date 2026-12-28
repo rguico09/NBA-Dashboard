@@ -1,0 +1,272 @@
+"""The shape of every API response. The front-end's TypeScript types are generated from these."""
+
+from pydantic import BaseModel
+
+Stats = dict[str, float | None]  # keyed by the names in logic.STATS; None means no attempts
+
+
+class StatInfo(BaseModel):
+    key: str
+    meaning: str
+
+
+class Meta(BaseModel):
+    season: int
+    season_label: str
+    updated: str
+    default_min_games: int
+    stats: list[StatInfo]
+
+
+class Health(BaseModel):
+    status: str
+    updated: str
+    age_minutes: int
+    source: str
+
+
+class Team(BaseModel):
+    team_id: int
+    abbreviation: str
+    name: str
+    full_name: str
+    color: str
+    logo: str
+    conference: str
+    division: str
+    seed: int
+    wins: int
+    losses: int
+    pct: float
+    games_behind: str
+    home: str
+    road: str
+    conf_record: str
+    last_ten: str
+    streak: str | None
+    point_diff: float
+
+
+class RosterPlayer(BaseModel):
+    player_id: int
+    name: str
+    jersey: str | None
+    position: str | None
+    age: int | None
+    height: str | None
+    weight: str | None
+    experience: int | None
+    headshot: str | None
+    gp: int | None
+    stats: Stats | None
+
+
+class TeamDetail(BaseModel):
+    team: Team
+    roster: list[RosterPlayer]
+
+
+class Game(BaseModel):
+    game_id: int
+    game_date: str
+    tipoff_et: str
+    home_id: int
+    away_id: int
+    home_score: int | None
+    away_score: int | None
+    state: str
+    detail: str | None
+    final: bool
+    tv: str | None
+    venue: str | None
+    city: str | None
+    note: str | None
+    home_chance: int | None
+
+
+class BoxNumbers(BaseModel):
+    minutes: float
+    points: int
+    rebounds: int
+    assists: int
+    steals: int
+    blocks: int
+    turnovers: int
+    fgm: int
+    fga: int
+    fg3m: int
+    fg3a: int
+    ftm: int
+    fta: int
+
+
+class BoxLine(BoxNumbers):
+    player_id: int
+    player_name: str
+
+
+class BoxTotals(BoxNumbers):
+    percentages: Stats
+
+
+class BoxTeam(BaseModel):
+    team_id: int
+    totals: BoxTotals
+    players: list[BoxLine]
+    did_not_play: list[str]
+
+
+class GameDetail(BaseModel):
+    game: Game
+    box: list[BoxTeam] | None  # away team, then home; None until the box score is downloaded
+
+
+class PlayerAverages(BaseModel):
+    player_id: int
+    player_name: str
+    team_id: int
+    gp: int
+    stats: Stats
+
+
+class Leaders(BaseModel):
+    stat: str
+    min_games: int
+    max_games: int
+    min_makes: float | None
+    players: list[PlayerAverages]
+
+
+class LogGame(BoxNumbers):
+    game_id: int
+    tipoff_et: str
+    home: bool
+    opponent_id: int
+    team_score: int
+    opponent_score: int
+    won: bool
+    counts: bool
+
+
+class Shot(BaseModel):
+    x: float
+    y: float
+    made: bool
+
+
+class Zone(BaseModel):
+    zone: str
+    made: int
+    attempts: int
+    pct: float | None
+    share: float
+    league_pct: float | None
+
+
+class PlayerDetail(BaseModel):
+    player_id: int
+    name: str
+    team_id: int
+    bio: RosterPlayer | None
+    averages: PlayerAverages | None
+    log: list[LogGame]
+    shots: list[Shot]
+    zones: list[Zone]
+
+
+class Slot(BaseModel):
+    seed: int
+    team_id: int
+    provisional: bool
+
+
+class PlayInGame(BaseModel):
+    label: str
+    teams: list[Slot | str]
+
+
+class ConferenceBracket(BaseModel):
+    conference: str
+    play_in: list[PlayInGame]
+    first_round: list[list[Slot]]
+
+
+class Injury(BaseModel):
+    team_id: int
+    player_id: int | None
+    player_name: str
+    position: str | None
+    status: str | None
+    injury: str | None
+    return_date: str | None
+
+
+class Finalist(BaseModel):
+    name: str
+    team_id: int | None
+    seed: str
+    coach: str
+
+
+class Winner(BaseModel):
+    name: str
+    player_id: int | None
+    team: str
+    team_id: int | None
+    detail: str
+
+
+class Award(BaseModel):
+    key: str
+    title: str
+    winners: list[Winner]
+
+
+class HistorySeason(BaseModel):
+    season: int
+    label: str
+    champion: Finalist
+    runner_up: Finalist
+    wins: int
+    losses: int
+    title_number: int
+    note: str | None
+    awards: list[Award]
+    leaders: list[Award]
+
+
+class FranchiseTitles(BaseModel):
+    team_id: int | None
+    name: str
+    titles: int
+    appearances: int
+    years_won: list[int]
+
+
+class History(BaseModel):
+    seasons: list[HistorySeason]
+    titles: list[FranchiseTitles]
+    waiting: list[int]
+
+
+class RecordRow(BaseModel):
+    rank: int
+    name: str
+    value: str
+    note: str
+    player_id: int | None = None
+    team_id: int | None = None
+    links_to_team: bool = False
+
+
+class Ranking(BaseModel):
+    title: str
+    rows: list[RecordRow]
+    tied_after: dict[int, int]  # for a top 5 or top 10: how many more are tied with the last place
+
+
+class RecordView(BaseModel):
+    key: str
+    label: str
+    note: str
+    rankings: list[Ranking]
