@@ -80,7 +80,7 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
 export function TeamSelect({ teams, value, onChange }: { teams: Team[]; value: string; onChange: (id: string) => void }) {
   return (
     <label className="field">
-      <span>Team</span>
+      <span className="visually-hidden">Team</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">All teams</option>
         {teams.map((team) => <option key={team.team_id} value={team.team_id}>{team.full_name}</option>)}

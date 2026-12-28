@@ -17,7 +17,8 @@ export function withParams(params: URLSearchParams, changes: Changes): string {
 export function useParamState() {
   const [params, setParams] = useSearchParams()
   const change = useCallback((changes: Changes, replace = false) => {
-    setParams((current) => withParams(current, changes), { replace, preventScrollReset: true })
+    // The live address, because React's copy is out of date until the page redraws after the last change.
+    setParams(withParams(new URLSearchParams(window.location.search), changes), { replace, preventScrollReset: true })
   }, [setParams])
   return [params, change] as const
 }

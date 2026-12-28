@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ago, countdown, dayLabel, easternToday, isStale, shortDay, tipoffTimes } from './dates'
+import { barColors } from './colors'
+import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
 import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, nextSlate } from './games'
 
 const game = (game_id: number, game_date: string, state: string, final: boolean, home_id: number, away_id: number) =>
@@ -73,11 +74,27 @@ describe('dates', () => {
 
   it('adds the date when the weekday could mean another week', () => {
     expect(london('2027-01-05T20:00', '2026-12-28T12:00')).toEqual({ local: 'Wed, Jan 6, 1:00 AM', et: 'Tue, Jan 5, 8:00 PM ET' })
+    expect(tipoffTimes('2027-01-05T20:00', { withDate: false, now: new Date('2026-12-28T12:00:00Z'), timeZone: 'Europe/London' }).local).toBe('Wed 1:00 AM')
   })
 
   it('converts times when only one of the two places has changed its clocks', () => {
     expect(['2027-03-13T19:30', '2027-03-14T19:30', '2027-03-28T19:30', '2026-10-25T19:30'].map((t) => london(t).local)).toEqual([
       'Sun 12:30 AM', 'Sun 11:30 PM', 'Mon 12:30 AM', 'Sun 11:30 PM'])
+  })
+
+  it('lists every day, across a month and a clock change', () => {
+    expect(allDays('2026-12-30', '2027-01-02')).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'])
+    expect(allDays('2027-03-13', '2027-03-15')).toHaveLength(3)
+  })
+
+  it('explains games that fall on the next day', () => {
+    const day = '2026-12-28'
+    const [early, late] = ['2026-12-28T12:00', '2026-12-28T21:00']
+    expect([isNight(day, [early], 'Europe/London'), isNight(day, [early, late], 'Europe/London')]).toEqual([false, true])
+    expect([isNight(day, [late], 'America/New_York'), isNight(day, [late], 'Asia/Tokyo')]).toEqual([false, false])
+    expect(timesNote([late], 'Europe/London')).toBe('Times shown in UK time')
+    expect(timesNote([late], 'America/New_York')).toBe('Times shown in Eastern time')
+    expect(timesNote([late], 'Asia/Tokyo')).toBe('Times shown in Japan time, a day ahead of the US')
   })
 
   it('counts down', () => {
@@ -95,5 +112,12 @@ describe('dates', () => {
     const now = new Date('2026-12-28T12:00:00Z')
     expect(['2026-12-28T11:59:30Z', '2026-12-28T11:35:00Z', '2026-12-28T11:00:00Z', '2026-12-26T11:00:00Z']
       .map((t) => ago(t, now))).toEqual(['just now', '25 min ago', '1 hour ago', '2 days ago'])
+  })
+})
+
+describe('colors', () => {
+  it('only changes a color when two teams look alike', () => {
+    expect(barColors('#2b6be4', '#ff4a3a')).toEqual(['#2b6be4', '#ff4a3a'])
+    expect(barColors('#d9203c', '#e8364a')[1]).toContain('white')
   })
 })

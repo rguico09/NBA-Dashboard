@@ -1,103 +1,169 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { GameGrid } from '../components/GameCard'
-import { Load, Section, Segments, TeamSelect, Title, useTeamMap, type TeamMap } from '../components/Page'
-import { fullDay, shortDay, useToday, weekday } from '../lib/dates'
+import { CalendarDays, ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { GameRows } from '../components/GameRow'
+import { Load, Segments, TeamSelect, Title, useTeamMap, type TeamMap } from '../components/Page'
+import { allDays, dayLabel, fullDay, monthOf, timesNote, isNight, useToday, weekday } from '../lib/dates'
+import { useFavourites } from '../lib/favourites'
 import { useParamState } from '../lib/params'
 import { useSchedule, useTeams, type Game } from '../lib/query'
 
 const DAYS_PER_PAGE = 7
-const VIEWS = [{ value: 'day', label: 'By day' }, { value: 'upcoming', label: 'Upcoming' }, { value: 'completed', label: 'Completed' }] as const
+const VIEWS = [{ value: 'calendar', label: 'Calendar' }, { value: 'list', label: 'List' }] as const
+const STATUSES = [{ value: 'upcoming', label: 'Upcoming' }, { value: 'completed', label: 'Completed' }] as const
 type View = (typeof VIEWS)[number]['value']
+type Status = (typeof STATUSES)[number]['value']
 
 interface ViewProps { games: Game[]; teams: TeamMap; today: string }
 
-function byDay(games: Game[]): Map<string, Game[]> {
-  const days = new Map<string, Game[]>()
+function groupBy(games: Game[], key: (game: Game) => string): Map<string, Game[]> {
+  const groups = new Map<string, Game[]>()
   for (const game of games) {
-    const day = days.get(game.game_date)
-    if (day) day.push(game)
-    else days.set(game.game_date, [game])
+    const group = groups.get(key(game))
+    if (group) group.push(game)
+    else groups.set(key(game), [game])
   }
-  return days
+  return groups
+}
+const byDay = (games: Game[]) => groupBy(games, (game) => game.game_date)
+const tipoffs = (games: Game[]) => games.filter((g) => g.state === 'pre').map((g) => g.tipoff_et)
+
+/** "Monday, December 28", or "Monday night, December 28" when some games start after midnight for the visitor. */
+function dayTitle(day: string, games: Game[]) {
+  return isNight(day, tipoffs(games)) ? dayLabel(day).replace(',', ' night,') : dayLabel(day)
 }
 
-function DayView({ games, teams, today, day, first, last, onDay }: ViewProps & { day: string; first: string; last: string; onDay: (day: string) => void }) {
-  const days = useMemo(() => byDay(games), [games])
-  // Days without games are left out, except the one being shown.
-  const list = useMemo(() => [...new Set([...days.keys(), day])].sort(), [days, day])
-  const index = list.indexOf(day)
+function PredictionHelp() {
+  return (
+    <>
+      <button className="quiet-link help-link" popoverTarget="prediction-help">How predictions work</button>
+      <div id="prediction-help" popover="auto" className="popover" role="dialog" aria-label="How predictions work">
+        <p>The bar shows our estimate of how likely each team is to win. It is based on two things:</p>
+        <ul>
+          <li><b>How each team has played this season.</b> We look at how many points they usually win or lose by. Results count for less early in the season, when there are only a few games to go on.</li>
+          <li><b>Who is playing at home.</b> The home team gets a small boost, unless the game is at a neutral site, such as one played abroad.</li>
+        </ul>
+        <p><b>Good to know</b></p>
+        <ul>
+          <li>Injuries, rest days and trades are not included.</li>
+          <li>A team with a worse record can still be the favourite, because the size of wins and losses matters, not just how many there are.</li>
+          <li>Games further away are less certain, and the numbers change as new results come in.</li>
+          <li>A team with a 70% chance would still lose about 3 times in 10.</li>
+        </ul>
+      </div>
+    </>
+  )
+}
+
+/** The time zone and the prediction help, for when upcoming games are on show. */
+function UpcomingNotes({ games }: { games: Game[] }) {
+  const times = tipoffs(games)
+  if (!times.length) return null
+  return <><span className="muted">{timesNote(times)}</span><PredictionHelp /></>
+}
+
+interface StripProps { days: Map<string, Game[]>; day: string; first: string; last: string; today: string; onDay: (day: string) => void }
+
+/** Every day of the season, with how many games it has. Days without any are dimmed. */
+function DateStrip({ days, day, first, last, today, onDay }: StripProps) {
+  const favourites = useFavourites()
+  const months = useMemo(() => {
+    const groups = new Map<string, string[]>()
+    for (const d of allDays(first, last)) groups.set(d.slice(0, 7), [...(groups.get(d.slice(0, 7)) ?? []), d])
+    return [...groups.values()]
+  }, [first, last])
   const strip = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const box = strip.current
     const chosen = box?.querySelector<HTMLElement>('[aria-current]')
     if (box && chosen) box.scrollTo({ left: chosen.offsetLeft - (box.clientWidth - chosen.offsetWidth) / 2 })
-  }, [day, list])
-  const shown = days.get(day)
-  const step = (to: string | undefined, label: string, icon: React.ReactNode) => (
+  }, [day, months])
+  const withGames = [...days.keys()]
+  const step = (to: string | undefined, label: string, icon: ReactNode) => (
     <button className="icon-button" aria-label={label} disabled={!to} onClick={() => to && onDay(to)}>{icon}</button>
   )
   return (
-    <>
-      <div className="day-nav">
-        {step(list[index - 1], 'Previous day with games', <ChevronLeft aria-hidden />)}
-        <div className="day-strip" ref={strip}>
-          {list.map((d) => (
-            <button key={d} aria-current={d === day ? 'date' : undefined} onClick={() => onDay(d)} aria-label={fullDay(d)}>
-              <small>{d === today ? 'Today' : weekday(d)}</small><b>{Number(d.slice(8))}</b><small>{shortDay(d).split(' ')[0]}</small>
-            </button>
-          ))}
-        </div>
-        {step(list[index + 1], 'Next day with games', <ChevronRight aria-hidden />)}
+    <div className="day-nav">
+      {step(withGames.findLast((d) => d < day), 'Previous day with games', <ChevronLeft aria-hidden />)}
+      <div className="day-strip" ref={strip}>
+        {months.map((list) => (
+          <div key={list[0]} className="month">
+            <span className="month-name" aria-hidden>{monthOf(list[0]!)}</span>
+            <div>
+              {list.map((d) => {
+                const games = days.get(d) ?? []
+                const favourite = games.some((g) => favourites.has(g.home_id) || favourites.has(g.away_id))
+                const count = games.length === 1 ? '1 game' : games.length ? `${games.length} games` : 'no games'
+                return (
+                  <button key={d} className={games.length ? undefined : 'no-games'} aria-current={d === day ? 'date' : undefined}
+                    aria-label={`${fullDay(d)}, ${count}${favourite ? ', a favourite plays' : ''}`} title={count + (favourite ? ', a favourite plays' : '')} onClick={() => onDay(d)}>
+                    <small>{d === today ? 'Today' : weekday(d)}</small>
+                    <b>{Number(d.slice(8))}</b>
+                    <small className="count">{games.length || '–'}{favourite && <Star size={9} aria-hidden />}</small>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </div>
-      <Section title={fullDay(day)} action={
-        <span className="day-actions">
-          {day !== today && today >= first && today <= last && <button className="text-link" onClick={() => onDay(today)}>Today</button>}
-          <span className="date-pick">
-            <input type="date" aria-label="Go to a date" value={day} min={first} max={last}
-              onChange={(event) => event.target.value && onDay(event.target.value)} />
-            <CalendarDays aria-hidden />
-          </span>
-        </span>
-      }>
-        {shown ? <GameGrid games={shown} teams={teams} showChance /> : <p className="muted">No games on this day. Use the arrows to jump to the next one.</p>}
-      </Section>
+      {step(withGames.find((d) => d > day), 'Next day with games', <ChevronRight aria-hidden />)}
+      <span className="date-pick" title="Go to a date">
+        <input type="date" aria-label="Go to a date" value={day} min={first} max={last}
+          onChange={(event) => event.target.value && onDay(event.target.value)} />
+        <CalendarDays aria-hidden />
+      </span>
+    </div>
+  )
+}
+
+function CalendarView({ games, teams, today, ...strip }: ViewProps & Omit<StripProps, 'days'>) {
+  const { day, first, last, onDay } = strip
+  const days = useMemo(() => byDay(games), [games])
+  const shown = days.get(day) ?? []
+  return (
+    <>
+      <DateStrip {...strip} days={days} today={today} />
+      <section>
+        <div className="day-head">
+          <h2>{dayTitle(day, shown)}</h2>
+          <UpcomingNotes games={shown} />
+          {day !== today && today >= first && today <= last && <button className="quiet-link to-today" onClick={() => onDay(today)}><span className="full">Back to today</span><span className="short">Today</span></button>}
+        </div>
+        {shown.length ? <GameRows games={shown} teams={teams} /> : <p className="muted">No games on this day. Use the arrows to jump to the next one.</p>}
+      </section>
     </>
   )
 }
 
-function ListView({ games, teams, today, completed }: ViewProps & { completed: boolean }) {
+function ListView({ games, teams, today, status, onStatus }: ViewProps & { status: Status; onStatus: (status: Status) => void }) {
   const [limit, setLimit] = useState(DAYS_PER_PAGE)
+  const completed = status === 'completed'
   const days = [...byDay(games.filter((g) => (completed ? g.final : !g.final && g.game_date >= today)))]
   if (completed) days.reverse()
-  if (!days.length) return <p className="muted">No {completed ? 'completed' : 'upcoming'} games.</p>
+  const visible = days.slice(0, limit)
   return (
     <>
-      {days.slice(0, limit).map(([day, list]) => (
-        <Section key={day} title={fullDay(day)}><GameGrid games={list} teams={teams} showChance /></Section>
+      <div className="day-head list-head">
+        <Segments<Status> label="Status" options={STATUSES} value={status} onChange={onStatus} />
+        <UpcomingNotes games={visible.flatMap(([, list]) => list)} />
+      </div>
+      {!days.length && <p className="muted">No {status} games.</p>}
+      {visible.map(([day, list]) => (
+        <section key={day}><div className="day-head"><h2>{dayTitle(day, list)}</h2></div><GameRows games={list} teams={teams} /></section>
       ))}
       {days.length > limit && <button className="button quiet" onClick={() => setLimit(limit + DAYS_PER_PAGE)}>Show more days</button>}
     </>
   )
 }
 
-function ChanceHelp() {
+function ScheduleSkeleton() {
   return (
-    <details className="card help">
-      <summary>How are the win percentages calculated?</summary>
-      <p>The percentage beside each team in an upcoming game is our estimate of how likely they are to win. It is based on two things:</p>
-      <ul>
-        <li><b>How each team has played this season.</b> We look at how many points they usually win or lose by. Results count for less early in the season, when there are only a few games to go on.</li>
-        <li><b>Who is playing at home.</b> The home team gets a small boost, unless the game is at a neutral site, such as one played abroad.</li>
-      </ul>
-      <p><b>Good to know</b></p>
-      <ul>
-        <li>Injuries, rest days and trades are not included.</li>
-        <li>A team with a worse record can still be the favourite, because the size of wins and losses matters, not just how many there are.</li>
-        <li>Games further away are less certain, since they are based on how teams are playing now. The percentages change as new results come in.</li>
-        <li>These are estimates, not guarantees. A team with a 70% chance would still lose about 3 times in 10.</li>
-      </ul>
-    </details>
+    <div className="stack-md">
+      <div className="skeleton controls-shape" />
+      <div className="skeleton strip-shape" />
+      <section className="rows-loading"><div className="day-head"><div className="skeleton heading" /></div>
+        <div className="rows">{[1, 2, 3, 4, 5].map((n) => <div key={n} className="skeleton row-shape" />)}</div></section>
+    </div>
   )
 }
 
@@ -105,29 +171,32 @@ export function Schedule() {
   const [params, change] = useParamState()
   const today = useToday()
   const teams = useTeamMap()
-  const view = VIEWS.find((v) => v.value === params.get('view'))?.value ?? 'day'
+  const asked = params.get('view')
+  // Older links used the status itself as the view.
+  const view: View = asked === 'list' || asked === 'upcoming' || asked === 'completed' ? 'list' : 'calendar'
+  const status: Status = asked === 'completed' || params.get('status') === 'completed' ? 'completed' : 'upcoming'
   const team = params.get('team') ?? ''
   return (
     <div className="stack-md">
       <Title>Schedule</Title>
-      <Load queries={[useTeams(), useSchedule()]}>
+      <Load queries={[useTeams(), useSchedule()]} skeleton={<ScheduleSkeleton />}>
         {(teamList, all) => {
           const first = all[0]?.game_date ?? today
           const last = all.at(-1)?.game_date ?? today
           const wanted = params.get('day') ?? ''
-          const asked = /^\d{4}-\d{2}-\d{2}$/.test(wanted) && !Number.isNaN(Date.parse(wanted)) ? wanted : today
-          const day = asked < first ? first : asked > last ? last : asked
+          const valid = /^\d{4}-\d{2}-\d{2}$/.test(wanted) && !Number.isNaN(Date.parse(wanted)) ? wanted : today
+          const day = valid < first ? first : valid > last ? last : valid
           const games = team ? all.filter((g) => String(g.home_id) === team || String(g.away_id) === team) : all
           return (
             <>
               <div className="filters">
-                <Segments<View> label="View" options={VIEWS} value={view} onChange={(v) => change({ view: v === 'day' ? null : v })} />
+                <Segments<View> label="View" options={VIEWS} value={view} onChange={(v) => change({ view: v === 'list' ? v : null, status: null })} />
                 <TeamSelect teams={teamList} value={team} onChange={(id) => change({ team: id }, true)} />
               </div>
-              {view === 'day'
-                ? <DayView {...{ games, teams, today, day, first, last }} onDay={(d) => change({ day: d }, true)} />
-                : <ListView key={view + team} {...{ games, teams, today }} completed={view === 'completed'} />}
-              {view !== 'completed' && <ChanceHelp />}
+              {view === 'calendar'
+                ? <CalendarView {...{ games, teams, today, day, first, last }} onDay={(d) => change({ day: d }, true)} />
+                : <ListView key={status + team} {...{ games, teams, today, status }}
+                    onStatus={(s) => change({ view: 'list', status: s === 'completed' ? s : null }, true)} />}
             </>
           )
         }}

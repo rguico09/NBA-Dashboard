@@ -12,7 +12,6 @@ interface Props {
   game: Game
   teams: TeamMap
   showDate?: boolean
-  showChance?: boolean
 }
 
 /** When a game starts on the visitor's own clock, with Eastern time as a tooltip. */
@@ -29,20 +28,18 @@ export function Score({ value }: { value: number | null }) {
   return <span key={shown.changes} className={`end score${shown.changes ? ' changed' : ''}`}>{value ?? '–'}</span>
 }
 
-function Side({ game, team, side, showChance }: { game: Game; team: Team; side: 'home' | 'away'; showChance?: boolean }) {
+function Side({ game, team, side }: { game: Game; team: Team; side: 'home' | 'away' }) {
   const score = game[`${side}_score`]
   const other = game[side === 'home' ? 'away_score' : 'home_score']
   const won = game.final && score !== null && other !== null && score > other
-  const chance = showChance && game.home_chance !== null ? (side === 'home' ? game.home_chance : 100 - game.home_chance) : null
   const row = (
     <>
       <Logo team={team} size={28} />
       <span className="name">{team.name}</span>
       {won && <span className="win-badge" title="Winner">W</span>}
       {game.state === 'pre'
-        ? <span className={`end muted${chance !== null ? ' has-chance' : ''}`}>{record(team)}</span>
+        ? <span className="end muted record">{record(team)}</span>
         : <Score value={score} />}
-      {chance !== null && <span className={`chance${chance > 50 ? ' favoured' : ''}`} title="Estimated chance to win">{chance}%</span>}
     </>
   )
   const className = `side${game.final ? (won ? ' won' : ' lost') : ''}`
@@ -51,7 +48,7 @@ function Side({ game, team, side, showChance }: { game: Game; team: Team; side: 
 }
 
 /** One game: both teams on the left, and when it is or how it ended on the right. */
-export function GameCard({ game, teams, showDate, showChance }: Props) {
+export function GameCard({ game, teams, showDate }: Props) {
   const [params] = useSearchParams()
   const away = teams.get(game.away_id)
   const home = teams.get(game.home_id)
@@ -62,8 +59,8 @@ export function GameCard({ game, teams, showDate, showChance }: Props) {
       {game.note?.includes('Cup') && <p className="tag">{game.note}</p>}
       <div className="game-body">
         <div className="sides">
-          <Side {...{ game, showChance }} team={away} side="away" />
-          <Side {...{ game, showChance }} team={home} side="home" />
+          <Side game={game} team={away} side="away" />
+          <Side game={game} team={home} side="home" />
         </div>
         <div className={`status${game.state === 'in' ? ' live' : ''}`}>
           {showDate && !pre && <span>{weekday(game.game_date)}, {shortDay(game.game_date)}</span>}

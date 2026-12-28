@@ -49,10 +49,10 @@ export function tipoffMoment(value: string): Date {
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** A tip-off on the visitor's own clock, "Tue 12:30 AM", and in Eastern time, "Mon 7:30 PM ET".
- *  The date is included on request, and whenever the weekday alone could mean another week. */
-export function tipoffTimes(value: string, { withDate = false, now = new Date(), timeZone }: { withDate?: boolean; now?: Date; timeZone?: string } = {}) {
+ *  Unless `withDate` says, the date is included when the weekday alone could mean another week. */
+export function tipoffTimes(value: string, { withDate, now = new Date(), timeZone }: { withDate?: boolean; now?: Date; timeZone?: string } = {}) {
   const moment = tipoffMoment(value)
-  const dated = withDate || Math.abs(moment.getTime() - now.getTime()) > 6 * DAY_MS
+  const dated = withDate ?? Math.abs(moment.getTime() - now.getTime()) > 6 * DAY_MS
   const show = (zone: string | undefined) => {
     const part = (options: Intl.DateTimeFormatOptions) =>
       // Some browsers put a narrow no-break space before AM and PM.
@@ -61,6 +61,42 @@ export function tipoffTimes(value: string, { withDate = false, now = new Date(),
     return `${day} ${part({ hour: 'numeric', minute: '2-digit' })}`
   }
   return { local: show(timeZone), et: `${show(EASTERN)} ET` }
+}
+
+/** Every day from the first to the last, both included. */
+export function allDays(first: string, last: string): string[] {
+  const days = []
+  for (let time = Date.parse(first); time <= Date.parse(last); time += DAY_MS) days.push(new Date(time).toISOString().slice(0, 10))
+  return days
+}
+
+/** "2026-12-28" -> "Dec" */
+export const monthOf = (day: string) => format(day, { month: 'short' })
+
+/** The visitor's date and hour at a tip-off. */
+function localStart(value: string, timeZone?: string) {
+  const moment = tipoffMoment(value)
+  return {
+    day: new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(moment),
+    hour: Number(new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', hourCycle: 'h23' }).format(moment)),
+  }
+}
+
+/** Whether any of a US day's games start in the small hours of the visitor's next day, as they do in Europe. */
+export const isNight = (day: string, tipoffs: string[], timeZone?: string) =>
+  tipoffs.map((t) => localStart(t, timeZone)).some((start) => start.day > day && start.hour < 7)
+
+/** "Times shown in UK time", saying so when the games fall on the visitor's next morning or later, as in Asia. */
+export function timesNote(tipoffs: string[], timeZone?: string): string {
+  const first = tipoffMoment(tipoffs[0]!)
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longGeneric' })
+  const zone = parts.resolvedOptions().timeZone === 'Europe/London' ? 'UK time'
+    : (parts.formatToParts(first).find((p) => p.type === 'timeZoneName')?.value ?? 'local').replace(/( Standard)? Time$/, '') + ' time'
+  const nextDay = tipoffs.some((t) => {
+    const start = localStart(t, timeZone)
+    return start.day > t.slice(0, 10) && start.hour >= 7
+  })
+  return `Times shown in ${zone}${nextDay ? ', a day ahead of the US' : ''}`
 }
 
 /** Time left until a moment: "1d 4h", "5h 02m", then "12:34" in the last hour. Null once it has passed. */

@@ -14,40 +14,64 @@ abbr[title] { text-decoration: none; }
 .segments button { flex: none; min-height: 44px; padding: 0 1rem; color: var(--muted); font-weight: 500; white-space: nowrap; text-align: center; border-radius: calc(var(--radius) - 1px); }
 .segments [aria-pressed='true'] { background: var(--raised); color: var(--maple); }
 .segments :focus-visible, .day-strip :focus-visible { outline-offset: -3px; }
-.field { display: grid; gap: .3rem; flex: 1 1 220px; max-width: 340px; }
+.field { display: grid; gap: .3rem; }
 .field > span { color: var(--muted); font-size: .85rem; }
 select, input[type='date'], input[type='search'] { font: inherit; font-size: 1rem; min-height: 44px; min-width: 0; padding: 0 .75rem; color: var(--text); background: var(--card);
   border: 1px solid var(--line); border-radius: var(--radius); }
-.field select { width: 100%; }
+/* Our own arrow: the browser's sits hard against the edge. */
+select { appearance: none; padding-right: 2.4rem; cursor: pointer; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a9ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .75rem center / 18px; }
+.field select { width: 100%; min-height: 46px; }
 input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--maple); }
 
-/* Schedule */
-.day-nav { display: flex; align-items: center; gap: .15rem; margin: 0 -.6rem; min-width: 0; }
-.day-strip { position: relative; flex: 1; display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; }
-.day-strip button { flex: none; width: 3.6rem; padding: .45rem 0; display: grid; justify-items: center; line-height: 1.2; border-radius: var(--radius); }
+/* Schedule. Gold on this page only ever means "selected". */
+.quiet-link { min-height: 44px; color: var(--muted); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; white-space: nowrap; }
+.day-nav { display: flex; align-items: center; margin: 0 -.6rem; min-width: 0; }
+.day-strip { --fade: 28px; position: relative; flex: 1; display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 var(--fade);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade) calc(100% - var(--fade)), transparent); }
+.month { flex: none; } .month > div { display: flex; gap: .25rem; padding-right: .25rem; }
+/* Stays in view until the next month pushes it out. */
+.month-name { position: sticky; left: 0; display: inline-block; padding: 0 .75rem .15rem; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.day-strip button { flex: none; width: 3.4rem; padding: .4rem 0; display: grid; justify-items: center; line-height: 1.2; border-radius: var(--radius); transition: background-color .15s; }
 .day-strip b { font: 600 1.4rem/1.15 var(--display); }
 .day-strip small { color: var(--muted); font-size: .75rem; }
+.day-strip .count { display: flex; align-items: center; gap: .15rem; } .day-strip .count svg { color: var(--text); fill: currentColor; }
+.day-strip .no-games > * { opacity: .4; }
 .day-strip [aria-current] { background: var(--maple); color: var(--bg); }
-.day-strip [aria-current] small { color: inherit; font-weight: 600; }
-.day-actions { display: flex; align-items: center; gap: .75rem; }
-.day-actions input { width: 2.9rem; padding: 0 .75rem; color: transparent; overflow: hidden; }
-.day-actions input::-webkit-datetime-edit { display: none; }
-.day-actions input::-webkit-date-and-time-value { display: none; }
-/* iOS has no built-in calendar icon, so small screens show our own and stretch the browser's, unseen, over the box. */
-.date-pick { position: relative; display: flex; }
+.day-strip [aria-current] :is(small, svg) { color: inherit; font-weight: 600; opacity: 1; } .day-strip [aria-current] b { opacity: 1; }
+/* The browser's own date field, unseen, over our icon, so a tap anywhere opens its calendar. iOS has no icon of its own. */
+.date-pick { position: relative; flex: none; display: flex; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
 .date-pick svg { position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; pointer-events: none; }
-.day-actions input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; margin: 0; padding: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-/* A narrow card has no room for the team's name, record and chance, so the record goes. */
-.game { container-type: inline-size; }
-@container (max-width: 380px) { .has-chance { display: none; } .has-chance + .chance { margin-left: auto; } }
-.chance { flex: none; min-width: 2.9rem; border-radius: 5px; text-align: center; font: 600 1.15rem/1.6rem var(--display); background: var(--line); }
-.chance.favoured { color: var(--maple); background: color-mix(in srgb, var(--maple) 20%, transparent); }
-.help { padding: 0 .9rem; }
-.help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; }
-.help summary::after { content: '+'; margin-left: auto; font-size: 1.3rem; color: var(--muted); }
-.help[open] summary::after { content: '–'; }
-.help p, .help ul { padding-bottom: .8rem; max-width: 70ch; }
-.help li { list-style: disc; margin: 0 0 .4rem 1.2rem; }
+.date-pick input { width: 100%; padding: 0; background: none; border: 0; border-radius: 50%; color: transparent; overflow: hidden; cursor: pointer; }
+.date-pick input::-webkit-datetime-edit, .date-pick input::-webkit-date-and-time-value { display: none; }
+.date-pick input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; margin: 0; padding: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1rem; min-height: 44px; margin-bottom: .5rem; font-size: .9rem; }
+.day-head h2 { font-size: 1.6rem; } .to-today { margin-left: auto; } .list-head { margin: 0; }
+
+.rows { display: grid; gap: .5rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: .7rem .9rem; transition: background-color .15s; }
+.row-when { display: flex; align-items: baseline; gap: .6rem; min-width: 0; font-size: .85rem; }
+.row-when b { flex: none; font-size: 1rem; font-weight: 600; }
+.row-when .tv { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-live::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: .45rem; border-radius: 50%; background: var(--loss); }
+.row-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .6rem; }
+.row-team { display: flex; align-items: center; gap: .6rem; min-width: 0; min-height: 44px; }
+.row-team.home { flex-direction: row-reverse; text-align: right; }
+.who { display: grid; min-width: 0; line-height: 1.25; } .who .record { font-size: .85rem; }
+.row-team .score { margin: 0 0 0 auto; font: 600 1.7rem/1 var(--display); } .row-team.home .score { margin: 0 auto 0 0; }
+.row-team.lost { color: var(--muted); } .row-team.won .score { color: var(--win); }
+.row-end { font-size: .9rem; } .row-end:empty { display: none; }
+.row-end .more { display: flex; align-items: center; }
+.prediction { display: grid; grid-template-columns: 2.4rem 1fr 2.4rem; align-items: center; gap: .5rem; color: var(--muted); }
+.prediction > :last-child { text-align: right; } .prediction .ahead { color: var(--text); font-weight: 600; }
+.prob { height: 6px; border-radius: 99px;
+  background: linear-gradient(90deg, var(--away) 0 calc(var(--p) - 1px), transparent 0 calc(var(--p) + 1px), var(--home) 0); }
+
+.popover { width: min(27rem, calc(100vw - 2rem)); max-height: 75dvh; overflow-y: auto; padding: 1rem 1.1rem .4rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--raised); color: var(--text); font-size: .92rem; box-shadow: 0 12px 32px rgb(0 0 0 / .5); }
+.popover p, .popover ul { padding-bottom: .7rem; } .popover li { list-style: disc; margin: 0 0 .35rem 1.1rem; }
+.help-link { anchor-name: --help; }
+
+.controls-shape { height: 46px; max-width: 26rem; } .strip-shape { height: 5.8rem; } .row-shape { height: 8.25rem; }
 
 /* Tables: the first column stays in view while the rest scrolls. */
 .table-scroll { overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 0 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
@@ -193,6 +217,8 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 @media (hover: hover) {
   .pick-button:hover, .scoreboard .card:hover { border-color: var(--maple); }
   a.name:hover, a.cell-team:hover .name, .cell-game:hover b, a.bracket-team:hover .name, .years a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .row:hover { background-color: var(--raised); } .quiet-link:hover { color: var(--text); } .date-pick:hover { color: var(--text); background: var(--raised); }
+  .row-team:is(a):hover .name { text-decoration: underline; text-underline-offset: 3px; }
   .segments button:hover, .day-strip button:not([aria-current]):hover { color: var(--text); background: var(--raised); }
 }
 @media (max-width: 639px) {
@@ -200,17 +226,35 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .segments { width: 100%; } .segments button { flex: 1 0 auto; }
   .tree .end { display: none; } .years { min-width: 8.2rem; gap: 0 .6rem; }
   .pickers .name { white-space: normal; line-height: 1.2; }
-  .field { max-width: none; }
+  .field { flex: 1 1 100%; }
+  .controls-shape { height: 104px; max-width: none; } .rows-loading .day-head { min-height: 75px; }
+  .day-strip { --fade: 20px; } .day-strip button { width: 2.9rem; }
+  .day-head > .muted, .help-link { order: 1; }
+  .who .name { white-space: normal; line-height: 1.15; }
+  /* A finished game's link shares the first line, so the row needs only two. */
+  .row { position: relative; } .row-end:has(.more) { display: contents; } .row-end .more { position: absolute; top: .75rem; right: .9rem; }
 }
 @media (min-width: 640px) {
-  .day-actions input { width: auto; color: var(--text); } .day-actions input::-webkit-datetime-edit { display: block; } .day-actions input::-webkit-date-and-time-value { display: block; }
-  .date-pick svg { display: none; }
-  .day-actions input::-webkit-calendar-picker-indicator { position: static; width: 20px; height: 20px; opacity: 1; }
   .tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .sheet.wide { width: min(900px, 94vw); }
   .play-in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .champion .final { flex: 0 0 auto; text-align: right; margin-left: auto; }
   .hero { gap: 1.25rem; padding: 1.25rem; } .hero :is(h1, h2) { font-size: 2.3rem; } .hero .photo { width: 150px; margin: -.5rem 0 -1.25rem; }
+}
+@media (min-width: 800px) {
+  .day-strip { --fade: 48px; }
+  .row { grid-template-columns: 8.5rem minmax(0, 1fr) 16rem; align-items: center; gap: 1.5rem; padding: .6rem 1.1rem; }
+  .row-when { flex-direction: column; gap: .1rem; } .row-when .tv { max-width: 100%; }
+  .row-teams { gap: 1.1rem; }
+  /* The two teams mirror each other around the middle. */
+  .row-team { flex-direction: row-reverse; text-align: right; gap: .8rem; } .row-team.home { flex-direction: row; text-align: left; }
+  .row-team .logo { order: 1; } .row-team .who { order: 2; }
+  .row-team .score { order: 0; } .row-team :is(.score, .score:last-child) { min-width: 3.2rem; margin: 0; text-align: center; }
+  .row-end:empty { display: block; } .row-end .more { justify-content: flex-end; }
+  .row-shape { height: 4.1rem; }
+  @supports (position-area: bottom) {
+    .popover { position-anchor: --help; position-area: bottom span-right; position-try-fallbacks: flip-inline; margin: .25rem 0 0; inset: auto; }
+  }
 }
 @media (max-width: 999px) {
   .bracket { grid-template-columns: minmax(0, 1fr); } .wide-only { display: none; }
@@ -225,5 +269,5 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 }
 
 /* Digits of equal width, so numbers line up and do not shift as they change. This comes last because `font` resets it. */
-.record, .streak, .last-ten, .favourite dl, .status, .chance, .countdown, .side .score, .matchup-side .score, .scoreboard .score,
+.record, .streak, .last-ten, .favourite dl, .status, .countdown, .prediction, .row-when, .row-team .score, .day-strip b, .day-strip small, .side .score, .matchup-side .score, .scoreboard .score,
 .team .muted, .hero p, .tiles dd, .tiles.main dd, .chart-reading b, .final b, .ranking b, .compare-table .value { font-variant-numeric: tabular-nums; }
