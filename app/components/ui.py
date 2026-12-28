@@ -2,12 +2,15 @@
 
 from datetime import datetime
 from html import escape
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
 
+from data import EASTERN
 from logic import HELP, is_neutral, win_chance
 
+UK = ZoneInfo("Europe/London")
 WIN_BADGE = '<span class="wbadge" title="Winner">W</span>'
 
 CSS = """
@@ -245,9 +248,14 @@ def short_day(day, weekday=True):
     return (f"{value:%a}, " if weekday else "") + f"{value:%b} {value.day}"
 
 
+def clock_times(moment):
+    """An aware datetime as "7:30 PM ET (12:30 AM UK)"."""
+    et, uk = (moment.astimezone(zone) for zone in (EASTERN, UK))
+    return f"{et.hour % 12 or 12}:{et:%M %p} ET ({uk.hour % 12 or 12}:{uk:%M %p} UK)"
+
+
 def tipoff(game):
-    value = datetime.fromisoformat(game["tipoff_et"])
-    return f"{value.hour % 12 or 12}:{value:%M %p} ET"
+    return clock_times(datetime.fromisoformat(game["tipoff_et"]).replace(tzinfo=EASTERN))
 
 
 def game_card(game, teams, show_date=False, show_chance=False):

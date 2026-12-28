@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
-import { shortDay, tipoff, weekday } from '../lib/dates'
+import { shortDay, tipoffTimes, weekday } from '../lib/dates'
 import { withParams } from '../lib/params'
 import type { Game, Team } from '../lib/query'
 import type { TeamMap } from './Page'
@@ -41,6 +41,7 @@ export function GameCard({ game, teams, showDate, showChance }: Props) {
   const home = teams.get(game.home_id)
   if (!away || !home) return null
   const pre = game.state === 'pre'
+  const times = pre ? tipoffTimes(game.tipoff_et) : null
   const card = (
     <>
       {game.note?.includes('Cup') && <p className="tag">{game.note}</p>}
@@ -51,7 +52,8 @@ export function GameCard({ game, teams, showDate, showChance }: Props) {
         </div>
         <div className={`status${game.state === 'in' ? ' live' : ''}`}>
           {showDate && <span>{weekday(game.game_date)}, {shortDay(game.game_date)}</span>}
-          <b>{pre ? tipoff(game.tipoff_et) : game.detail}</b>
+          <b>{times ? times.et : game.detail}</b>
+          {times && <span className="uk">({times.uk})</span>}
           {pre && game.tv && <span className="tv">{game.tv}</span>}
           {game.final && <span className="more">Box score<ChevronRight size={14} aria-hidden /></span>}
         </div>

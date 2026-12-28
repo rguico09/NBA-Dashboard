@@ -7,6 +7,7 @@ import { useMeta } from '../lib/query'
 import { GameSheet } from './GameSheet'
 import { Install } from './Install'
 import { Sheet } from './Sheet'
+import { TopNav } from './TopNav'
 
 const TABS = [
   { to: '/', label: 'Home', icon: House },
@@ -14,14 +15,14 @@ const TABS = [
   { to: '/standings', label: 'Standings', icon: ListOrdered },
   { to: '/players', label: 'Players', icon: BarChart3 },
 ]
-// `short` is used in the desktop bar, where space is tight.
+// The pages behind the phone tab bar's More button. The desktop bar has its own list in TopNav.
 const MORE = [
-  { to: '/teams', label: 'Teams', short: 'Teams' },
-  { to: '/bracket', label: 'Playoff bracket', short: 'Bracket' },
-  { to: '/compare', label: 'Compare players', short: 'Compare' },
-  { to: '/injuries', label: 'Injury report', short: 'Injuries' },
-  { to: '/history', label: 'History', short: 'History' },
-  { to: '/records', label: 'Records', short: 'Records' },
+  { to: '/teams', label: 'Teams' },
+  { to: '/bracket', label: 'Playoff bracket' },
+  { to: '/compare', label: 'Compare players' },
+  { to: '/injuries', label: 'Injury report' },
+  { to: '/history', label: 'History' },
+  { to: '/records', label: 'Records' },
 ]
 
 function subscribeToConnection(listener: () => void) {
@@ -69,10 +70,7 @@ export function Layout() {
         <div className="topbar-inner">
           <BackButton />
           <Link to="/" className="brand">NBA <span>{meta?.season_label}</span></Link>
-          <nav className="topnav" aria-label="Pages">
-            {TABS.slice(1).map((page) => <NavLink key={page.to} to={page.to}>{page.label}</NavLink>)}
-            {MORE.map((page) => <NavLink key={page.to} to={page.to}>{page.short}</NavLink>)}
-          </nav>
+          <TopNav />
           {meta && <span className="updated">Updated {ago(meta.updated)}</span>}
           <RefreshButton />
         </div>

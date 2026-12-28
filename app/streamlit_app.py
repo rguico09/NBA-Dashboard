@@ -14,8 +14,6 @@ page = st.navigation(
             st.Page("views/home.py", title="Home", default=True),
             st.Page("views/teams.py", title="Teams", url_path="teams"),
             st.Page("views/schedule.py", title="Schedule", url_path="schedule"),
-            st.Page("views/history.py", title="History", url_path="history"),
-            st.Page("views/records.py", title="Records", url_path="records"),
             st.Page("views/player.py", title="Player", url_path="player", visibility="hidden"),
         ],
         "Standings": [
@@ -26,6 +24,10 @@ page = st.navigation(
             st.Page("views/leaders.py", title="League Leaders", url_path="leaders"),
             st.Page("views/compare.py", title="Compare", url_path="compare"),
             st.Page("views/injuries.py", title="Injury Report", url_path="injuries"),
+        ],
+        "History": [
+            st.Page("views/history.py", title="Champions and Awards", url_path="history"),
+            st.Page("views/records.py", title="Records", url_path="records"),
         ],
     },
     position="top",
