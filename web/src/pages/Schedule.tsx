@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GameGrid } from '../components/GameCard'
 import { Load, Section, Segments, TeamSelect, Title, useTeamMap, type TeamMap } from '../components/Page'
@@ -53,8 +53,11 @@ function DayView({ games, teams, today, day, first, last, onDay }: ViewProps & {
       <Section title={fullDay(day)} action={
         <span className="day-actions">
           {day !== today && today >= first && today <= last && <button className="text-link" onClick={() => onDay(today)}>Today</button>}
-          <input type="date" aria-label="Go to a date" value={day} min={first} max={last}
-            onChange={(event) => event.target.value && onDay(event.target.value)} />
+          <span className="date-pick">
+            <input type="date" aria-label="Go to a date" value={day} min={first} max={last}
+              onChange={(event) => event.target.value && onDay(event.target.value)} />
+            <CalendarDays aria-hidden />
+          </span>
         </span>
       }>
         {shown ? <GameGrid games={shown} teams={teams} showChance /> : <p className="muted">No games on this day. Use the arrows to jump to the next one.</p>}
