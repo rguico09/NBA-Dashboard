@@ -1,6 +1,15 @@
 /** A stat to one decimal, or a dash when there is none. */
 export const one = (value: number | null | undefined) => (value == null ? '–' : value.toFixed(1))
 
+/** A difference to one decimal with its sign: "+4.2", "−4.2" or "0.0". */
+export function signed(value: number) {
+  const size = Math.abs(value).toFixed(1)
+  return size === '0.0' ? size : `${value > 0 ? '+' : '−'}${size}`
+}
+
+/** Games behind first place, always to one decimal. The leader has a dash. */
+export const gamesBehind = (value: string) => (Number(value) ? Number(value).toFixed(1) : '–')
+
 /** Records arrive as "7-3" and are shown with an en dash, like scores. */
 export const dashed = (value: string) => value.replace(/(\d)-(?=\d)/g, '$1–')
 

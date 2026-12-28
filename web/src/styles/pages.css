@@ -88,16 +88,37 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .table-scroll td:first-child > .name { display: inline-block; max-width: 9.5rem; vertical-align: middle; }
 .sheet .table-scroll :is(th, td):first-child { background: var(--card); }
 .table-scroll .total td { font-weight: 700; }
-.table-scroll .playoff td:first-child { box-shadow: inset 3px 0 var(--win); }
-.table-scroll .playin td:first-child { box-shadow: inset 3px 0 var(--maple); }
 .table-scroll .name { padding: .6rem 0; }
 .cell-team, .cell-player, .cell-game { display: flex; align-items: center; gap: .55rem; min-height: 43px; }
 .cell-game > span { display: grid; line-height: 1.25; }
 .cell-game small { font-size: .78rem; }
 .cell-player img, .no-photo { flex: none; width: 40px; height: 29px; object-fit: contain; }
-.key { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; color: var(--muted); font-size: .9rem; }
-.key span { display: flex; align-items: center; gap: .5rem; }
-.key i { width: 3px; height: 1em; } .key .playoff { background: var(--win); } .key .playin { background: var(--maple); }
+
+/* Standings */
+.standings { position: relative; --rank: 3rem; --zone: transparent; }
+.standings :is(th, td) { border-bottom-color: rgb(255 255 255 / .06); }
+.standings .rank-cell { width: var(--rank); min-width: var(--rank); max-width: var(--rank); padding-right: 0; }
+.standings td.rank-cell { color: var(--muted); box-shadow: inset 3px 0 var(--zone); }
+.standings .team-cell { position: sticky; left: var(--rank); z-index: 1; background: var(--bg); }
+/* Starts where the names do, after the logo. */
+.standings thead th.team-cell { padding-left: calc(24px + 1.1rem); }
+.standings .name { padding: 0; } .standings .cell-team svg { flex: none; color: var(--maple); fill: currentColor; }
+.standings td.main { font-weight: 600; } .standings td.dim { color: var(--muted); }
+/* The arrow sits in the space beside the label, so sorting does not move the columns. */
+.standings th button { position: relative; min-width: 0; width: 100%; } .standings th button > span { position: absolute; right: -.1rem; }
+.standings th.left button { width: auto; } .standings th.left button > span { right: -.2rem; }
+.standings .form { display: inline-flex; align-items: center; gap: .6rem; vertical-align: middle; }
+.standings .form > :last-child { min-width: 2.4rem; }
+.standings .last-ten-bars { gap: 2px; height: 16px; } .standings .last-ten-bars i { width: 4px; height: 7px; }
+.standings .mark { position: absolute; }
+.standings .playoffs { --zone: var(--win); } .standings .playin { --zone: #7ea6e0; }
+.standings .group td:first-child { height: 0; padding: 0; border-bottom: 0; border-top: 2px solid #59636c; text-align: left; }
+.standings .group:first-child td:first-child { border-top: 0; }
+.standings .group span { position: sticky; left: 0; display: block; width: fit-content; padding: .4rem 0 .1rem var(--gutter); box-shadow: inset 3px 0 var(--zone); color: var(--zone); font-size: .8rem; font-weight: 600; }
+.linked { cursor: pointer; }
+.footnote { color: var(--muted); font-size: .9rem; }
+.stack-md > .text-link { justify-self: start; }
+.standings-shape { height: 50.5rem; }
 
 /* Teams */
 .team-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
@@ -260,8 +281,17 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .bracket { grid-template-columns: minmax(0, 1fr); } .wide-only { display: none; }
   .right .tree { flex-direction: row; } .conf.right h2 { text-align: left; }
 }
+@media (hover: hover) {
+  .linked:hover :is(td, td:first-child, .team-cell) { background: var(--card); }
+  .linked:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+  .standings th button:hover { color: var(--text); } .standings [aria-sort] button:hover { color: inherit; }
+}
 @media (min-width: 1000px) {
   .narrow-only, .back { display: none; }
+  /* Everything fits, so the table needs no scrolling of its own and its labels can stick to the top of the page. */
+  .standings { overflow: visible; } .standings .team-cell { width: 17rem; } .standings .main { width: 4.2rem; }
+  .standings thead th:is(:first-child, .team-cell, *) { position: sticky; top: var(--bar); z-index: 2; background: var(--bg); }
+  .standings .group span { padding-left: 1.65rem; }
   .table-scroll { margin: 0; padding: 0; } .table-scroll :is(th, td):first-child { padding-left: .75rem; }
   .shots { grid-template-columns: 3fr 2fr; align-items: start; }
   .right .pair.join::after { right: auto; left: -12px; border: 1px solid #59636c; border-right: 0; }

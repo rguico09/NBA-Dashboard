@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { barColors } from './colors'
 import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
-import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, nextSlate } from './games'
+import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
+import { gamesBehind, signed } from './text'
 
 const game = (game_id: number, game_date: string, state: string, final: boolean, home_id: number, away_id: number) =>
   ({ game_id, game_date, state, final, home_id, away_id })
@@ -119,5 +120,27 @@ describe('colors', () => {
   it('only changes a color when two teams look alike', () => {
     expect(barColors('#2b6be4', '#ff4a3a')).toEqual(['#2b6be4', '#ff4a3a'])
     expect(barColors('#d9203c', '#e8364a')[1]).toContain('white')
+  })
+})
+
+describe('standings', () => {
+  it('shows games behind and point differential to one decimal', () => {
+    expect(['-', '5', '2.5', '0'].map(gamesBehind)).toEqual(['–', '5.0', '2.5', '–'])
+    expect([10.3, -4.26, -0.04, 0].map(signed)).toEqual(['+10.3', '−4.3', '0.0', '0.0'])
+  })
+
+  it('turns records and streaks into numbers to sort by', () => {
+    expect(['3-1', '0-2', '0-0'].map(winShare)).toEqual([0.75, 0, null])
+    expect(['W11', 'L3', null].map(streakLength)).toEqual([11, -3, null])
+  })
+
+  it('finds the games that are missing from home and road records', () => {
+    const team = (team_id: number, home: string, road: string) => ({ team_id, wins: 2, losses: 1, home, road })
+    const abroad = { ...game(1, '2026-11-07', 'post', true, 10, 20), note: 'NBA Mexico City Game' }
+    const other = { ...game(2, '2026-11-08', 'post', true, 10, 30), note: 'NBA Cup - Group Play' }
+    const found = neutralSite([team(10, '1-1', '0-0'), team(20, '1-0', '1-0'), team(30, '1-1', '1-0')], [abroad, other])
+    expect([...found.teamIds]).toEqual([10, 20])
+    expect(ids(found.games)).toEqual([1])
+    expect(neutralSite([team(30, '1-1', '1-0')], [abroad]).games).toEqual([])
   })
 })

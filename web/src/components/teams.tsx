@@ -30,12 +30,16 @@ export function Streak({ team }: { team: Team }) {
   return <span className={`streak ${won ? 'win' : 'loss'}`} title={`${won ? 'Winning' : 'Losing'} streak`}>{team.streak}</span>
 }
 
-/** The last ten results as bars, oldest first: up for a win, down for a loss. */
+/** Results as bars, oldest first: up for a win, down for a loss. */
+export function ResultBars({ results }: { results: boolean[] }) {
+  return <span className="last-ten-bars" aria-hidden>{results.map((won, i) => <i key={i} className={won ? 'up' : 'down'} />)}</span>
+}
+
 export function LastTen({ team, results }: { team: Team; results: boolean[] }) {
   if (!results.length) return null
   return (
     <span className="last-ten">
-      <span className="last-ten-bars" aria-hidden>{results.map((won, i) => <i key={i} className={won ? 'up' : 'down'} />)}</span>
+      <ResultBars results={results} />
       <span className="muted">Last 10 <b>{dashed(team.last_ten)}</b></span>
     </span>
   )

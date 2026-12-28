@@ -1,5 +1,5 @@
 import { tipoffMoment } from './dates'
-import type { Game } from './query'
+import type { Game, Team } from './query'
 
 type Sides = Pick<Game, 'home_id' | 'away_id'>
 type Dated = Sides & Pick<Game, 'state' | 'final' | 'game_date'>
@@ -50,4 +50,26 @@ export function lastTen<T extends Dated & Pick<Game, 'home_score' | 'away_score'
   // The Cup final does not count in the standings.
   return games.filter((g) => g.final && involves(g, teamId) && g.note !== 'NBA Cup Championship').slice(-10)
     .map((g) => ((g.home_score ?? 0) > (g.away_score ?? 0)) === (g.home_id === teamId))
+}
+
+/** "7-3" -> [7, 3] */
+const split = (record: string) => record.split('-').map(Number) as [number, number]
+
+/** The share of games won in a record such as "7-3", or null before any are played. */
+export function winShare(record: string): number | null {
+  const [won, lost] = split(record)
+  return won + lost ? won / (won + lost) : null
+}
+
+/** A streak as a number to sort by: "W4" is 4 and "L2" is -2. */
+export const streakLength = (streak: string | null) => (streak ? Number(streak.slice(1)) * (streak.startsWith('W') ? 1 : -1) : null)
+
+/** Teams whose home and road records leave out a game that their overall record counts, and the neutral-site games behind it. */
+export function neutralSite<T extends Dated & Pick<Game, 'note'>>(
+  teams: Pick<Team, 'team_id' | 'wins' | 'losses' | 'home' | 'road'>[], games: T[],
+): { teamIds: Set<number>; games: T[] } {
+  const counted = (t: (typeof teams)[number]) => [...split(t.home), ...split(t.road)].reduce((sum, n) => sum + n, 0)
+  const teamIds = new Set(teams.filter((t) => counted(t) < t.wins + t.losses).map((t) => t.team_id))
+  // The league names games abroad after their city, as in "NBA Paris Game".
+  return { teamIds, games: games.filter((g) => g.final && /^NBA .+ Game$/.test(g.note ?? '') && (teamIds.has(g.home_id) || teamIds.has(g.away_id))) }
 }
