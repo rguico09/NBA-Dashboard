@@ -1,21 +1,32 @@
 import { ChevronRight } from 'lucide-react'
-import { Link } from 'react-router'
-import { tipoff } from '../lib/dates'
+import { Link, useSearchParams } from 'react-router'
+import { shortDay, tipoff, weekday } from '../lib/dates'
+import { withParams } from '../lib/params'
 import type { Game, Team } from '../lib/query'
+import type { TeamMap } from './Page'
 import { Logo, record } from './teams'
 
-export type TeamMap = ReadonlyMap<number, Team>
+interface Props {
+  game: Game
+  teams: TeamMap
+  showDate?: boolean
+  showChance?: boolean
+}
 
-function Side({ game, team, side }: { game: Game; team: Team; side: 'home' | 'away' }) {
+function Side({ game, team, side, showChance }: { game: Game; team: Team; side: 'home' | 'away'; showChance?: boolean }) {
   const score = game[`${side}_score`]
   const other = game[side === 'home' ? 'away_score' : 'home_score']
   const won = game.final && score !== null && other !== null && score > other
+  const chance = showChance && game.home_chance !== null ? (side === 'home' ? game.home_chance : 100 - game.home_chance) : null
   const row = (
     <>
       <Logo team={team} size={28} />
       <span className="name">{team.name}</span>
       {won && <span className="win-badge" title="Winner">W</span>}
-      {game.state === 'pre' ? <span className="end muted">{record(team)}</span> : <span className="end score">{score ?? '–'}</span>}
+      {game.state === 'pre'
+        ? <span className={`end muted${chance !== null ? ' has-chance' : ''}`}>{record(team)}</span>
+        : <span className="end score">{score ?? '–'}</span>}
+      {chance !== null && <span className={`chance${chance > 50 ? ' favoured' : ''}`} title="Estimated chance to win">{chance}%</span>}
     </>
   )
   const className = `side${game.final ? (won ? ' won' : ' lost') : ''}`
@@ -24,7 +35,8 @@ function Side({ game, team, side }: { game: Game; team: Team; side: 'home' | 'aw
 }
 
 /** One game: both teams on the left, and when it is or how it ended on the right. */
-export function GameCard({ game, teams }: { game: Game; teams: TeamMap }) {
+export function GameCard({ game, teams, showDate, showChance }: Props) {
+  const [params] = useSearchParams()
   const away = teams.get(game.away_id)
   const home = teams.get(game.home_id)
   if (!away || !home) return null
@@ -34,10 +46,11 @@ export function GameCard({ game, teams }: { game: Game; teams: TeamMap }) {
       {game.note?.includes('Cup') && <p className="tag">{game.note}</p>}
       <div className="game-body">
         <div className="sides">
-          <Side game={game} team={away} side="away" />
-          <Side game={game} team={home} side="home" />
+          <Side {...{ game, showChance }} team={away} side="away" />
+          <Side {...{ game, showChance }} team={home} side="home" />
         </div>
         <div className={`status${game.state === 'in' ? ' live' : ''}`}>
+          {showDate && <span>{weekday(game.game_date)}, {shortDay(game.game_date)}</span>}
           <b>{pre ? tipoff(game.tipoff_et) : game.detail}</b>
           {pre && game.tv && <span className="tv">{game.tv}</span>}
           {game.final && <span className="more">Box score<ChevronRight size={14} aria-hidden /></span>}
@@ -45,7 +58,12 @@ export function GameCard({ game, teams }: { game: Game; teams: TeamMap }) {
       </div>
     </>
   )
+  // The details open over the current page, which keeps its own filters.
   return game.final
-    ? <Link className="card game" to={`?game=${game.game_id}`} preventScrollReset>{card}</Link>
+    ? <Link className="card game" to={withParams(params, { game: game.game_id })} state={{ opened: true }} preventScrollReset>{card}</Link>
     : <article className="card game">{card}</article>
+}
+
+export function GameGrid({ games, ...rest }: { games: Game[] } & Omit<Props, 'game'>) {
+  return <div className="games">{games.map((game) => <GameCard key={game.game_id} game={game} {...rest} />)}</div>
 }

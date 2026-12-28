@@ -92,10 +92,20 @@ venv/bin/python pipeline/build_records.py
   games months away use today's margins.
 - The bracket places current seeds 7 and 8 provisionally, since the play-in decides them.
 
-## New app (in progress)
+## New app
 
-A React version that installs to a phone's home screen is being built in `web/`, with a Python API in
-`backend/`. It needs Node 20.19 or later. Install its packages once:
+A React version that installs to a phone's home screen is live at https://courtsdash.vercel.app.
+It will replace the Streamlit app. The pages are in `web/` and the Python API is in `backend/`.
+
+To add it to an iPhone, open the address in Safari, tap Share, then Add to Home Screen. Favourite teams are
+saved on each device.
+
+- **Data:** the "Refresh data" GitHub workflow fetches new data about every 30 minutes during games and
+  publishes it to the `data-latest` release. The API picks it up within a few minutes. To refresh sooner, run
+  the workflow from the repo's Actions tab. GitHub pauses it after 60 days without activity in the repo.
+- **Deploys:** Vercel publishes every change to `main`.
+
+To run it on your computer you need Node 20.19 or later. Install its packages once:
 
 ```bash
 npm --prefix web install

@@ -29,6 +29,12 @@ const format = (day: string, options: Intl.DateTimeFormatOptions) =>
 /** "2026-12-28" -> "Monday, December 28" */
 export const dayLabel = (day: string) => format(day, { weekday: 'long', month: 'long', day: 'numeric' })
 
+/** "2026-12-28" -> "Monday, December 28, 2026" */
+export const fullDay = (day: string) => format(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+
+/** "2026-12-28" -> "Mon" */
+export const weekday = (day: string) => format(day, { weekday: 'short' })
+
 /** "2026-12-28" -> "Dec 28" */
 export const shortDay = (day: string) => format(day, { month: 'short', day: 'numeric' })
 

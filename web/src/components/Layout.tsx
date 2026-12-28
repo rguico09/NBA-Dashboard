@@ -1,16 +1,18 @@
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
-import { BarChart3, CalendarDays, Ellipsis, House, ListOrdered, RefreshCw, WifiOff } from 'lucide-react'
+import { BarChart3, ChevronLeft, CalendarDays, Ellipsis, House, ListOrdered, RefreshCw, WifiOff } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useSearchParams } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { ago } from '../lib/dates'
 import { useMeta } from '../lib/query'
+import { GameSheet } from './GameSheet'
+import { Install } from './Install'
 import { Sheet } from './Sheet'
 
 const TABS = [
   { to: '/', label: 'Home', icon: House },
   { to: '/schedule', label: 'Schedule', icon: CalendarDays },
   { to: '/standings', label: 'Standings', icon: ListOrdered },
-  { to: '/leaders', label: 'Players', icon: BarChart3 },
+  { to: '/players', label: 'Players', icon: BarChart3 },
 ]
 // `short` is used in the desktop bar, where space is tight.
 const MORE = [
@@ -42,11 +44,21 @@ function RefreshButton() {
   )
 }
 
+/** An installed app has no browser controls, so pages below the main tabs get their own back button. */
+function BackButton() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  if (TABS.some((tab) => tab.to === pathname)) return null
+  const parent = pathname.startsWith('/players/') ? '/players' : pathname.startsWith('/teams/') ? '/teams' : '/'
+  // React Router numbers each step, so 0 means this page was opened directly.
+  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(parent))
+  return <button className="icon-button back" aria-label="Back" onClick={back}><ChevronLeft size={26} aria-hidden /></button>
+}
+
 export function Layout() {
   const { data: meta } = useMeta()
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine)
   const { pathname } = useLocation()
-  const [params, setParams] = useSearchParams()
   const [moreOpen, setMoreOpen] = useState(false)
   const inMore = MORE.some((page) => pathname.startsWith(page.to))
 
@@ -55,6 +67,7 @@ export function Layout() {
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="topbar">
         <div className="topbar-inner">
+          <BackButton />
           <Link to="/" className="brand">NBA <span>{meta?.season_label}</span></Link>
           <nav className="topnav" aria-label="Pages">
             {TABS.slice(1).map((page) => <NavLink key={page.to} to={page.to}>{page.label}</NavLink>)}
@@ -88,11 +101,10 @@ export function Layout() {
             <li key={page.to}><Link to={page.to} onClick={() => setMoreOpen(false)}>{page.label}</Link></li>
           ))}
         </ul>
+        <Install />
       </Sheet>
 
-      <Sheet title="Box score" open={params.has('game')} onClose={() => setParams({}, { preventScrollReset: true })}>
-        <p className="muted">Not built yet. Game details come after the Home design is agreed.</p>
-      </Sheet>
+      <GameSheet />
       <ScrollRestoration />
     </>
   )

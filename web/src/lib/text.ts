@@ -1,0 +1,19 @@
+/** A stat to one decimal, or a dash when there is none. */
+export const one = (value: number | null | undefined) => (value == null ? '–' : value.toFixed(1))
+
+/** Lower case with accents and punctuation removed, so "jokic" finds "Jokić". */
+export const plain = (value: string) => value.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').toLowerCase()
+
+/** A smaller copy of an ESPN picture, or null when there is none. */
+export function headshot(url: string | null | undefined, width: number): string | null {
+  const path = url?.match(/espncdn\.com(\/i\/.+)$/)?.[1]
+  return path ? `https://a.espncdn.com/combiner/i?img=${path}&w=${width}&h=${Math.round(width * 0.727)}` : null
+}
+
+export const STATS = ['MPG', 'PPG', 'RPG', 'APG', 'SPG', 'BPG', 'TOPG', 'FG%', '3P%', 'FT%']
+
+export const MEANINGS: Record<string, string> = {
+  GP: 'Games played', MPG: 'Minutes per game', PPG: 'Points per game', RPG: 'Rebounds per game', APG: 'Assists per game',
+  SPG: 'Steals per game', BPG: 'Blocks per game', TOPG: 'Turnovers per game', 'FG%': 'Field goal percentage',
+  '3P%': 'Three-point percentage', 'FT%': 'Free throw percentage',
+}

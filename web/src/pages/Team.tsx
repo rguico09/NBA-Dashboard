@@ -1,0 +1,71 @@
+import { useParams } from 'react-router'
+import { GameGrid } from '../components/GameCard'
+import { Load, Section, useTeamMap } from '../components/Page'
+import { Table, type Column } from '../components/Table'
+import { Logo, PlayerName, record, StarButton, teamColor } from '../components/teams'
+import { useToday } from '../lib/dates'
+import { useSchedule, useTeam, type RosterPlayer } from '../lib/query'
+import { headshot, MEANINGS, one, STATS } from '../lib/text'
+
+// Points, rebounds and assists sit next to the name so phones show them without scrolling.
+const FIRST = ['PPG', 'RPG', 'APG']
+const stat = (key: string): Column<RosterPlayer> => (
+  { key, label: key, help: MEANINGS[key], sort: (p) => p.stats?.[key] ?? null, cell: (p) => one(p.stats?.[key]) })
+const fact = (key: 'jersey' | 'position' | 'height' | 'weight' | 'age' | 'experience', label: string, help?: string): Column<RosterPlayer> => (
+  { key, label, help, cell: (p) => p[key] ?? '–' })
+
+const COLUMNS: Column<RosterPlayer>[] = [
+  {
+    key: 'player', label: 'Player', left: true, sort: (p) => p.name,
+    cell: (p) => {
+      const photo = headshot(p.headshot, 96)
+      return (
+        <span className="cell-player">
+          {photo ? <img src={photo} crossOrigin="anonymous" width={40} height={29} alt="" loading="lazy" /> : <span className="no-photo" />}
+          <PlayerName id={p.player_id}>{p.name}</PlayerName>
+        </span>
+      )
+    },
+  },
+  ...FIRST.map(stat),
+  { key: 'GP', label: 'GP', help: MEANINGS.GP, sort: (p) => p.gp, cell: (p) => p.gp ?? '–' },
+  ...STATS.filter((s) => !FIRST.includes(s)).map(stat),
+  fact('jersey', 'No.'), fact('position', 'Pos', 'Position'),
+  { ...fact('age', 'Age'), sort: (p) => p.age },
+  fact('height', 'Height'), fact('weight', 'Weight'),
+  { ...fact('experience', 'Exp', 'Years in the NBA'), sort: (p) => p.experience },
+]
+
+export function Team() {
+  const { id = '' } = useParams()
+  const today = useToday()
+  const teams = useTeamMap()
+  return (
+    <Load queries={[useTeam(id), useSchedule()]} missing="Team not found">
+      {({ team, roster }, games) => {
+        const next = games.filter((g) => (g.home_id === team.team_id || g.away_id === team.team_id) && g.state === 'pre' && g.game_date >= today).slice(0, 5)
+        return (
+          <div className="stack-lg">
+            <title>{`${team.full_name} · NBA Dashboard`}</title>
+            <header className="card hero starred" style={teamColor(team)}>
+              <Logo team={team} size={76} />
+              <div>
+                <h1>{team.full_name}</h1>
+                <p>{record(team)} · No. {team.seed} in the {team.conference}</p>
+                <p className="muted">Home {team.home} · Road {team.road} · Last 10 {team.last_ten} · Streak {team.streak ?? '–'}</p>
+              </div>
+              <StarButton team={team} />
+            </header>
+            <Section title="Next games" note={next.length ? 'Times are ET' : undefined}>
+              {next.length ? <GameGrid games={next} teams={teams} showDate /> : <p className="muted">No games scheduled.</p>}
+            </Section>
+            <Section title="Roster and averages" note="Select a column heading to sort.">
+              <Table key={id} label="Roster and averages" columns={COLUMNS} rows={roster} rowKey={(p) => p.player_id} />
+              <p className="note">Regular-season averages across all teams this season. “–” means no games played or no attempts.</p>
+            </Section>
+          </div>
+        )
+      }}
+    </Load>
+  )
+}
