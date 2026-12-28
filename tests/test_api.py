@@ -108,6 +108,7 @@ def test_unknown_stat_is_rejected(api):
 
 def test_meta_reports_the_oldest_table(api):
     assert api("meta")["updated"].startswith("2026-11-08")
+    assert api("meta")["injuries_updated"] >= api("meta")["updated"]
 
 
 def test_cup_final_is_in_the_log_but_not_the_averages_or_shots(api):

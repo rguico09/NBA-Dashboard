@@ -3,6 +3,7 @@ import { percent, podOf, project } from './bracket'
 import { barColors } from './colors'
 import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
 import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
+import { injuryName, isSoon, outFor, statusName, timing } from './injuries'
 import { findPlayers, leagueBest, per36 } from './players'
 import type { PlayerAverages, Team } from './query'
 import { gamesBehind, signed } from './text'
@@ -205,5 +206,34 @@ describe('comparing players', () => {
     const players = [player(2, 40, 50), player(20, 36, 30), player(20, 9, 10)]
     expect(leagueBest(players, 'PPG', 10, false)).toBe(30)
     expect(leagueBest(players, 'PPG', 10, true)).toBe(30)
+  })
+})
+
+describe('availability', () => {
+  it('turns the feed into plain words', () => {
+    expect(['Left Calf Strain', 'Left Knee', 'Back', 'Personal', 'Illness', 'Right Achilles Surgery', 'Left Pectoral Ruptured', ''].map(injuryName)).toEqual([
+      'Left calf strain', 'Left knee injury', 'Back injury', 'Personal reasons', 'Illness', 'Right Achilles surgery', 'Ruptured left pectoral', 'No reason given'])
+    expect(statusName('Day-To-Day')).toBe('Day-to-day')
+  })
+  it('tells a review date from an estimate and a season-ending injury', () => {
+    const on = (return_date: string | null, upcoming = ['2026-12-29', '2026-12-31'], status = 'Out') => timing({ return_date, status }, '2026-12-28', 2027, upcoming).text
+    expect(on('2026-12-29')).toBe('Reassessed tomorrow')
+    expect(on('2026-12-28')).toBe('Reassessed today')
+    expect(on('2026-12-31')).toBe('Reassessed in 3 days') // ruled out of the next game, so the one after
+    expect(on('2026-12-31', undefined, 'Day-To-Day')).toBe('3 days')
+    expect(on('2027-01-02')).toBe('5 days')
+    expect(on('2027-01-05')).toBe('8 days')
+    expect(on('2027-01-18')).toBe('3 weeks')
+    expect(on('2027-03-02')).toBe('March')
+    expect(on('2027-10-01')).toBe('Out for season')
+    expect(on('2026-12-20')).toBe('Awaiting update')
+    expect(on(null)).toBe('No date given')
+  })
+  it('counts who misses a game', () => {
+    const list = [['Out', '2026-12-30'], ['Out', '2027-03-02'], ['Out', null], ['Day-To-Day', '2027-03-02']]
+      .map(([status, return_date]) => ({ team_id: 1, status: status!, return_date: return_date! }))
+    expect(outFor(list, 1, '2026-12-30')).toHaveLength(3)
+    expect(outFor(list, 1, '2027-01-02')).toHaveLength(2)
+    expect(isSoon('2027-01-04', '2026-12-28') && !isSoon('2027-01-05', '2026-12-28')).toBe(true)
   })
 })

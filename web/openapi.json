@@ -1285,6 +1285,10 @@
             "type": "string",
             "title": "Updated"
           },
+          "injuries_updated": {
+            "type": "string",
+            "title": "Injuries Updated"
+          },
           "default_min_games": {
             "type": "integer",
             "title": "Default Min Games"
@@ -1302,6 +1306,7 @@
           "season",
           "season_label",
           "updated",
+          "injuries_updated",
           "default_min_games",
           "stats"
         ],

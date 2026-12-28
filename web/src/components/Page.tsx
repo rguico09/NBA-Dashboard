@@ -1,9 +1,20 @@
 import type { UseQueryResult } from '@tanstack/react-query'
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ago } from '../lib/dates'
 import { isMissing, useTeams, type Team } from '../lib/query'
 
 export function Title({ children, hidden = false }: { children: string; hidden?: boolean }) {
   return <><title>{`${children} · NBA Dashboard`}</title><h1 className={hidden ? 'visually-hidden' : 'page-title'}>{children}</h1></>
+}
+
+/** "20 min ago", kept current while the page stays open. */
+export function Ago({ iso }: { iso: string }) {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(timer)
+  }, [])
+  return <time dateTime={iso}>{ago(iso, now)}</time>
 }
 
 export function Section({ title, note, action, children }: { title: string; note?: ReactNode; action?: ReactNode; children: ReactNode }) {

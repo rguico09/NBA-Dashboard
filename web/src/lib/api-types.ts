@@ -517,6 +517,8 @@ export interface components {
             season_label: string;
             /** Updated */
             updated: string;
+            /** Injuries Updated */
+            injuries_updated: string;
             /** Default Min Games */
             default_min_games: number;
             /** Stats */

@@ -72,7 +72,7 @@ def accent(color, alternate):
 
 def meta(snap):
     return {"season": snap.season, "season_label": season_name(snap.season), "updated": snap.updated.isoformat(),
-            "default_min_games": snap.default_min_games,
+            "injuries_updated": snap.injuries_updated.isoformat(), "default_min_games": snap.default_min_games,
             "stats": [{"key": key, "meaning": meaning} for key, meaning in logic.HELP.items()]}
 
 

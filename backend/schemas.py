@@ -14,6 +14,7 @@ class Meta(BaseModel):
     season: int
     season_label: str
     updated: str
+    injuries_updated: str
     default_min_games: int
     stats: list[StatInfo]
 

@@ -73,6 +73,12 @@ export function allDays(first: string, last: string): string[] {
 /** "2026-12-28" -> "Dec" */
 export const monthOf = (day: string) => format(day, { month: 'short' })
 
+/** "2027-03-02" -> "March" */
+export const monthName = (day: string) => format(day, { month: 'long' })
+
+/** The day some days later. */
+export const shiftDays = (day: string, days: number) => new Date(Date.parse(day) + days * DAY_MS).toISOString().slice(0, 10)
+
 /** The visitor's date and hour at a tip-off. */
 function localStart(value: string, timeZone?: string) {
   const moment = tipoffMoment(value)

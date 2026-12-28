@@ -20,7 +20,7 @@ const MORE = [
   { to: '/teams', label: 'Teams' },
   { to: '/bracket', label: 'Playoff bracket' },
   { to: '/compare', label: 'Compare players' },
-  { to: '/injuries', label: 'Injury report' },
+  { to: '/injuries', label: 'Availability' },
   { to: '/history', label: 'History' },
   { to: '/records', label: 'Records' },
 ]

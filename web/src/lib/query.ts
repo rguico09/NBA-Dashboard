@@ -38,7 +38,7 @@ export const persistOptions = {
     key: 'saved-data',
   }),
   maxAge: WEEK,
-  buster: '2', // change when the API's shape changes, so old saved data is dropped
+  buster: '3', // change when the API's shape changes, so old saved data is dropped
 }
 
 class ApiError extends Error {
