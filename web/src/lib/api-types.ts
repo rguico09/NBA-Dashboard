@@ -322,6 +322,8 @@ export interface components {
             play_in: components["schemas"]["PlayInGame"][];
             /** First Round */
             first_round: components["schemas"]["Slot"][][];
+            /** Odds */
+            odds: components["schemas"]["TeamOdds"][];
         };
         /** Finalist */
         Finalist: {
@@ -699,6 +701,28 @@ export interface components {
             team: components["schemas"]["Team"];
             /** Roster */
             roster: components["schemas"]["RosterPlayer"][];
+        };
+        /**
+         * TeamOdds
+         * @description Chances from 0 to 1 of winning each round, counting the chance of getting that far.
+         */
+        TeamOdds: {
+            /** Team Id */
+            team_id: number;
+            /** Seed */
+            seed: number;
+            /** Play In */
+            play_in: number | null;
+            /** Eighth */
+            eighth: number;
+            /** First Round */
+            first_round: number;
+            /** Semifinals */
+            semifinals: number;
+            /** Conference Finals */
+            conference_finals: number;
+            /** Finals */
+            finals: number;
         };
         /** ValidationError */
         ValidationError: {

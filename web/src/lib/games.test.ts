@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { percent, podOf, project } from './bracket'
 import { barColors } from './colors'
 import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
 import { favouritesFirst, featuredGame, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
@@ -142,5 +143,33 @@ describe('standings', () => {
     expect([...found.teamIds]).toEqual([10, 20])
     expect(ids(found.games)).toEqual([1])
     expect(neutralSite([team(30, '1-1', '1-0')], [abroad]).games).toEqual([])
+  })
+})
+
+describe('bracket', () => {
+  const team = (seed: number, play_in: number | null, eighth: number, first_round: number, semifinals = 0, conference_finals = 0) =>
+    ({ team_id: seed * 10, seed, play_in, eighth, first_round, semifinals, conference_finals, finals: 0 })
+
+  it('projects the likelier play-in and series winners, each from the round before', () => {
+    const odds = [
+      team(1, null, 0, 0.8, 0.5, 0.2), team(2, null, 0, 0.4), team(3, null, 0, 0.7, 0.45, 0.3), team(4, null, 0, 0.45), team(5, null, 0, 0.55, 0.2), team(6, null, 0, 0.3),
+      team(7, 0.4, 0.2, 0.1), team(8, 0.6, 0.1, 0.5, 0.25), team(9, 0.7, 0.5, 0.1), team(10, 0.3, 0.2, 0.05),
+    ]
+    const plan = project({ odds })
+    const ids = (places: { odds: { team_id: number } }[]) => places.map((p) => p.odds.team_id)
+    expect(plan.lastPlayIn.map((t) => t.seed)).toEqual([7, 9])
+    // The 8 seed wins the 7 place and the 9 seed takes the last one.
+    expect(plan.first.map(ids)).toEqual([[10, 90], [40, 50], [30, 60], [20, 80]])
+    expect(plan.semifinals.map(ids)).toEqual([[10, 50], [30, 80]])
+    expect(ids(plan.final)).toEqual([10, 30])
+    expect(plan.champion.odds.team_id).toBe(30)
+  })
+
+  it('finds where a seed enters the bracket', () => {
+    expect([1, 5, 6, 7, 8, 10].map(podOf)).toEqual([0, 1, 2, 3, 0, 0])
+  })
+
+  it('never shows a chance as impossible or certain', () => {
+    expect([0, 0.004, 0.324, 0.996].map(percent)).toEqual(['<1%', '<1%', '32%', '>99%'])
   })
 })

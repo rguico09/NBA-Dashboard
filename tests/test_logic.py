@@ -2,7 +2,8 @@ import pandas as pd
 import pytest
 
 from backend.logic import (
-    DIVISIONS, award_counts, box_score, build_bracket, favourites_first, game_log, is_neutral, last_and_next, leaders, match_player, player_averages, season_name,
+    DIVISIONS, award_counts, box_score, build_bracket, favourites_first, game_log, is_neutral, last_and_next, leaders, match_player, player_averages, playoff_odds, season_name,
+    series_chance,
     season_shots, team_totals, teams_in, titles_by_franchise, top_places, win_chance, zone_shooting)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
@@ -256,3 +257,26 @@ def test_win_chance_is_never_certain():
 ])
 def test_neutral_sites(note, neutral):
     assert is_neutral(note) is neutral
+
+
+def test_a_series_favours_the_better_team_more_than_one_game_does():
+    even = series_chance(side(3), side(3))
+    assert 0.5 < even < win_chance(side(3), side(3)) / 100  # home court in four games of seven, not in every one
+    assert series_chance(side(8), side(0)) > win_chance(side(8), side(0)) / 100
+    assert series_chance(side(-80), side(80)) < 0.001
+
+
+def test_playoff_odds_add_up_in_every_round():
+    conferences = {name: {seed: side(12 - seed - shift, 50 - seed, 32 + seed) for seed in range(1, 16)}
+                   for name, shift in (("West", 0), ("East", 3))}
+    odds = playoff_odds(conferences)
+    for teams in odds.values():
+        total = lambda key: sum(t[key] for t in teams.values())
+        assert teams[7]["play_in"] + teams[8]["play_in"] == pytest.approx(1)
+        assert teams[9]["play_in"] + teams[10]["play_in"] == pytest.approx(1)
+        assert [total(key) for key in ("eighth", "first_round", "semifinals", "conference_finals")] == pytest.approx([1, 4, 2, 1])
+        assert all(t["first_round"] >= t["semifinals"] >= t["conference_finals"] >= t["finals"] for t in teams.values())
+        # Nobody can win a round without first getting into the playoffs.
+        assert teams[9]["first_round"] <= teams[9]["eighth"] <= teams[9]["play_in"]
+    assert sum(t["finals"] for teams in odds.values() for t in teams.values()) == pytest.approx(1)
+    assert odds["West"][1]["finals"] > odds["East"][1]["finals"]

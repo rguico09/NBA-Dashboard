@@ -1,6 +1,5 @@
 .stack-md { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
 .page-title { font-size: 2rem; }
-.rank.play-in-seed { color: var(--playin); }
 .note { color: var(--muted); font-size: .85rem; margin-top: .6rem; }
 .rank { flex: none; min-width: 1.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .short { display: none; }
@@ -216,20 +215,48 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .injuries li p:first-child { display: flex; gap: .75rem; }
 .injuries li .muted { font-size: .9rem; }
 
-/* Bracket */
-.bracket { display: grid; grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); gap: 1.5rem; align-items: center; }
-.conf h2, .finals h2 { font-size: 1.3rem; margin-bottom: .5rem; } .conf.right h2 { text-align: right; } .finals { text-align: center; }
-.tree { display: flex; gap: 24px; } .right .tree { flex-direction: row-reverse; }
-.round { flex: 1; min-width: 0; display: flex; flex-direction: column; } .round:first-child { flex: 1.7; }
-.pair { flex: 1; display: flex; flex-direction: column; position: relative; }
+/* Bracket. Each matchup is a cell that draws its own line to the next round, so a team's route can light up. */
+.bracket-page { --gap: 20px; --wire: #59636c; display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+.bracket-page .long, .bracket-page .own-finals { min-width: 0; } .bracket-page .abbr { display: none; }
+.conf h2 { height: 2.2rem; font-size: 1.6rem; } .play-ins h2 { height: 1.9rem; font-size: 1.2rem; }
+.tree { display: flex; gap: var(--gap); }
+.round { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.round h3 { height: 1.7rem; color: var(--muted); font-size: .85rem; font-weight: 500; white-space: nowrap; }
+.round-games { flex: 1; display: flex; flex-direction: column; }
 .cell { flex: 1; display: flex; align-items: center; position: relative; padding: .4rem 0; }
-.match { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 .55rem; }
-.match.tbd { background: none; border-style: dashed; color: var(--muted); font-size: .85rem; text-align: center; padding: .6rem 0; }
-.bracket-team { display: flex; align-items: center; gap: .4rem; min-height: 40px; }
-.pair.join::after { content: ''; position: absolute; top: 25%; bottom: 25%; right: -12px; width: 12px; border: 1px solid #59636c; border-left: 0; }
-.cell.in::before { content: ''; position: absolute; top: 50%; left: -12px; width: 12px; border-top: 1px solid #59636c; }
-.play-in { display: grid; gap: .75rem; }
-.play-in .card { padding: .6rem .9rem .3rem; } .play-in h3 { color: var(--muted); font-size: .9rem; font-weight: 500; }
+.match { width: 100%; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0 .6rem; transition: opacity .15s, border-color .15s; }
+.match.open { background: none; border-style: dashed; }
+.match h4 { margin: 0; padding-top: .5rem; color: var(--muted); font-size: .85rem; font-weight: 500; }
+.match > * + *, .finalist + .finalist { border-top: 1px solid rgb(255 255 255 / .05); } .match > h4 + * { border-top: 0; }
+.bracket-team { display: flex; align-items: center; gap: .4rem; min-height: 40px; transition: opacity .15s; }
+.bracket-team .rank { min-width: 1ch; font-size: .9rem; } .bracket-team .end { color: var(--muted); font-size: .92rem; }
+.bracket-team.behind .name { color: #bdbfbd; font-weight: 500; }
+.bracket-team .fav { flex: none; color: var(--maple); fill: currentColor; }
+.play-in-tag { flex: none; padding: 0 .3rem; border-radius: 4px; color: var(--playin); background: color-mix(in srgb, var(--playin) 15%, transparent); font-size: .7rem; font-weight: 600; line-height: 1.15rem; }
+.candidates { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 40px; color: var(--muted); font-size: .9rem; }
+.candidate-logos { display: flex; flex-wrap: wrap; gap: .3rem; } .candidate-logos > span { display: flex; opacity: .5; transition: opacity .15s; }
+.finals-match { padding: .9rem; border-color: var(--wire); }
+.finals-match h3 { display: flex; align-items: center; justify-content: center; gap: .45rem; height: auto; padding-bottom: .5rem; color: var(--text); font: 600 1.45rem/1.2 var(--display); }
+.finals-match h3 svg { color: var(--muted); }
+.finalist { padding: .6rem 0; } .finalist .muted, .finals-note { font-size: .82rem; } .finalist .candidate-logos { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; width: 100%; max-width: 12rem; padding-top: .4rem; }
+.finalist .bracket-team { min-height: 48px; } .finalist .name { font-size: 1.15rem; } .finalist .end { font-size: 1.1rem; font-weight: 600; color: var(--text); }
+.finals-note { padding-top: .5rem; text-align: center; }
+
+/* The lines: out of each matchup to the gap's middle, up or down to its partner's, then into the next round. */
+.cell.out::after, .round + .round .cell::before { content: ''; position: absolute; width: calc(var(--gap) / 2); transition: border-color .15s; }
+.cell.out::after { left: 100%; border: 0 solid var(--wire); }
+.cell.out:nth-child(odd)::after { top: 50%; bottom: 0; border-width: 1px 1px 0 0; }
+.cell.out:nth-child(even)::after { top: 0; bottom: 50%; border-width: 0 1px 1px 0; }
+.cell.out:only-child::after { top: 50%; bottom: auto; border-width: 1px 0 0; }
+.round + .round .cell::before { right: 100%; top: 50%; border-top: 1px solid var(--wire); }
+
+/* Tracing a team: its route takes its color and the rest steps back. */
+.tracing .cell:not(.on) .match { opacity: .3; } .tracing .cell.on .match { border-color: color-mix(in oklch, var(--team) 60%, var(--line)); }
+.tracing .on .bracket-team:not(.traced) { opacity: .45; } .tracing .candidate-logos > span { opacity: .18; }
+.tracing .cell.on::after, .tracing .round + .round .cell.on::before { border-color: var(--team); }
+.tracing .candidate-logos > .traced { opacity: 1; } .tracing .traced .name { color: var(--text); }
+
+.play-ins { display: grid; gap: 1.5rem 2.5rem; }
 
 /* History and records */
 .season-nav { display: flex; align-items: center; gap: .35rem; }
@@ -257,13 +284,14 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .team-grid li:is(:hover, :focus-within) .star { opacity: 1; }
   .row:hover { background-color: var(--raised); } .quiet-link:hover { color: var(--text); } .date-pick:hover { color: var(--text); background: var(--raised); }
   .row-team:is(a):hover .name { text-decoration: underline; text-underline-offset: 3px; }
-  .segments button:hover, .day-strip button:not([aria-current]):hover { color: var(--text); background: var(--raised); }
+  .segments button:not([aria-pressed='true']):hover, .day-strip button:not([aria-current]):hover { color: var(--text); background: var(--raised); }
 }
 @media (max-width: 639px) {
   .full { display: none; } .short { display: inline; }
-  .team-search { width: 100%; }
+  .team-search, .side-tabs { width: 100%; }
   .segments { width: 100%; } .segments button { flex: 1 0 auto; }
-  .tree .end { display: none; } .years { min-width: 8.2rem; gap: 0 .6rem; }
+  .play-in .long { display: none; } .play-in .abbr { display: inline; } .play-in .candidate-logos { display: none; }
+  .years { min-width: 8.2rem; gap: 0 .6rem; }
   .pickers .name { white-space: normal; line-height: 1.2; }
   .field { flex: 1 1 100%; }
   .controls-shape { height: 104px; max-width: none; } .rows-loading .day-head { min-height: 75px; }
@@ -276,7 +304,6 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 @media (min-width: 640px) {
   .tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .sheet.wide { width: min(900px, 94vw); }
-  .play-in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .champion .final { flex: 0 0 auto; text-align: right; margin-left: auto; }
   .hero { gap: 1.25rem; padding: 1.25rem; } .hero :is(h1, h2) { font-size: 2.3rem; } .hero .photo { width: 150px; margin: -.5rem 0 -1.25rem; }
 }
@@ -295,9 +322,40 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
     .popover { position-anchor: --help; position-area: bottom span-right; position-try-fallbacks: flip-inline; margin: .25rem 0 0; inset: auto; }
   }
 }
-@media (max-width: 999px) {
-  .bracket { grid-template-columns: minmax(0, 1fr); } .wide-only { display: none; }
-  .right .tree { flex-direction: row; } .conf.right h2 { text-align: left; }
+/* One conference at a time, ending in the Finals. */
+@media (max-width: 1199px) {
+  .other-side, .finals, .bracket h2 { display: none; }
+  .own-finals { display: flex; flex: 1.15; position: relative; }
+  .own-finals .cell::before { content: ''; position: absolute; right: 100%; top: 50%; width: calc(var(--gap) / 2); border-top: 1px solid var(--wire); }
+}
+/* On phones, one round per swipe, with the edge of the next one showing. */
+@media (max-width: 1059px) {
+  .rounds { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); scroll-padding: 0 var(--gutter); }
+  .rounds > * { flex: 0 0 min(86%, 26rem); scroll-snap-align: start; scroll-snap-stop: always; }
+}
+/* Both conferences, mirrored around the Finals. */
+@media (min-width: 1200px) {
+  .side-tabs, .own-finals { display: none; }
+  .bracket { display: grid; grid-template-columns: minmax(0, 1fr) 196px minmax(0, 1fr); gap: var(--gap); }
+  .finals { display: flex; padding-top: 3.9rem; } .finals .cell { width: 100%; }
+  .bracket .round:first-child { flex: 1.75; }
+  .bracket .conf .long { display: none; } .bracket .conf .abbr { display: inline; }
+  .bracket .match { padding: 0 .45rem; } .bracket .finals-match { padding: .9rem; }
+  .play-ins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .right :is(h2, h3, h4) { text-align: right; }
+  .right :is(.tree, .bracket-team, .candidates) { flex-direction: row-reverse; } .right .candidate-logos { justify-content: flex-end; }
+  .right .bracket-team .end { margin: 0 auto 0 0; }
+  .right .rank { text-align: left; }
+  .right .cell.out::after { left: auto; right: 100%; }
+  .right .cell.out:nth-child(odd)::after { border-width: 1px 0 0 1px; } .right .cell.out:nth-child(even)::after { border-width: 0 0 1px 1px; }
+  .right .cell.out:only-child::after { border-width: 1px 0 0; }
+  .right .round + .round .cell::before { right: auto; left: 100%; }
+  .finals .cell::before, .finals .cell::after { content: ''; position: absolute; top: 50%; width: calc(var(--gap) / 2); border-top: 1px solid var(--wire); }
+  .finals .cell::before { right: 100%; } .finals .cell::after { left: 100%; }
+  .finals.from-West .cell::before, .finals.from-East .cell::after { border-color: var(--team); }
+  /* The middle rounds are narrow, so a favourite's star sits on the corner of its logo. */
+  .bracket .conf .round + .round .bracket-team { position: relative; gap: .3rem; } .bracket .conf .round + .round .end { font-size: .85rem; }
+  .bracket .conf .round + .round .fav { position: absolute; top: 5px; left: -4px; } .bracket .right .round + .round .fav { left: auto; right: -4px; }
 }
 @media (hover: hover) {
   .linked:hover :is(td, td:first-child, .team-cell) { background: var(--card); }
@@ -316,17 +374,15 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .team .side-name { display: none; }
 }
 @media (min-width: 1000px) {
-  .narrow-only, .back { display: none; }
+  .back { display: none; }
   /* Everything fits, so the table needs no scrolling of its own and its labels can stick to the top of the page. */
   .standings { overflow: visible; } .standings .team-cell { width: 17rem; } .standings .main { width: 4.2rem; }
   .standings thead th:is(:first-child, .team-cell, *) { position: sticky; top: var(--bar); z-index: 2; background: var(--bg); }
   .standings .group span { padding-left: 1.65rem; }
   .table-scroll { margin: 0; padding: 0; } .table-scroll :is(th, td):first-child { padding-left: .75rem; }
   .shots { grid-template-columns: 3fr 2fr; align-items: start; }
-  .right .pair.join::after { right: auto; left: -12px; border: 1px solid #59636c; border-right: 0; }
-  .right .cell.in::before { left: auto; right: -12px; }
 }
 
 /* Digits of equal width, so numbers line up and do not shift as they change. This comes last because `font` resets it. */
 .record, .streak, .last-ten, .favourite dl, .status, .countdown, .prediction, .row-when, .row-team .score, .day-strip b, .day-strip small, .side .score, .matchup-side .score, .scoreboard .score,
-.team .muted, .hero p, .tiles dd, .tiles.main dd, .chart-reading b, .final b, .ranking b, .compare-table .value { font-variant-numeric: tabular-nums; }
+.bracket-team, .team .muted, .hero p, .tiles dd, .tiles.main dd, .chart-reading b, .final b, .ranking b, .compare-table .value { font-variant-numeric: tabular-nums; }

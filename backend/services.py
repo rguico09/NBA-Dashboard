@@ -173,9 +173,11 @@ def leaders(snap, stat, min_games=None):
 @once
 def bracket(snap):
     out = []
-    for conference in ("West", "East"):
-        table = snap.teams[snap.teams["conference"] == conference]
-        built = logic.build_bracket({int(s): int(t) for s, t in zip(table["seed"], table["team_id"])})
+    seeds = {conference: {int(t["seed"]): t for t in rows(snap.teams[snap.teams["conference"] == conference])}
+             for conference in ("West", "East")}
+    odds = logic.playoff_odds(seeds)
+    for conference, teams_by_seed in seeds.items():
+        built = logic.build_bracket({seed: t["team_id"] for seed, t in teams_by_seed.items()})
 
         def slot(value):
             return value if isinstance(value, str) else {
@@ -184,7 +186,9 @@ def bracket(snap):
         out.append({
             "conference": conference,
             "play_in": [{"label": g["label"], "teams": [slot(t) for t in g["teams"]]} for g in built["play_in"]],
-            "first_round": [[slot(high), slot(low)] for high, low in built["first_round"]]})
+            "first_round": [[slot(high), slot(low)] for high, low in built["first_round"]],
+            "odds": [{"team_id": teams_by_seed[seed]["team_id"], "seed": seed, **chances}
+                     for seed, chances in odds[conference].items()]})
     return out
 
 

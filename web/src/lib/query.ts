@@ -17,6 +17,7 @@ export type PlayerDetail = Schemas['PlayerDetail']
 export type LogGame = Schemas['LogGame']
 export type Slot = Schemas['Slot']
 export type ConferenceBracket = Schemas['ConferenceBracket']
+export type TeamOdds = Schemas['TeamOdds']
 export type Injury = Schemas['Injury']
 export type History = Schemas['History']
 export type HistorySeason = Schemas['HistorySeason']
@@ -37,7 +38,7 @@ export const persistOptions = {
     key: 'saved-data',
   }),
   maxAge: WEEK,
-  buster: '1', // change when the API's shape changes, so old saved data is dropped
+  buster: '2', // change when the API's shape changes, so old saved data is dropped
 }
 
 class ApiError extends Error {

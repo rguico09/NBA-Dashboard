@@ -15,7 +15,7 @@ A Streamlit dashboard for the current NBA season, with data from
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
   titles by team
 - **Records:** all-time top 5 or 10 for single games, careers, team seasons and most awards
-- **Standings:** East, West and league tables, plus a playoff bracket based on current seeds
+- **Standings:** East, West and league tables, plus a playoff bracket based on current seeds, with a projected winner for every series
 - **Players:** league leaders, side-by-side comparison and the injury report
 
 ## Setup
@@ -91,6 +91,9 @@ venv/bin/python pipeline/build_records.py
   add 2 points for home court except at neutral sites. They ignore injuries, rest and trades, and
   games months away use today's margins.
 - The bracket places current seeds 7 and 8 provisionally, since the play-in decides them.
+- Projected playoff chances build on the win chances above. They go through every way the play-in can end and
+  play each series as a best-of-seven, with home games for the higher seed (or the better record in the Finals).
+  They start from today's seeds, so they do not account for how seeds may still change.
 
 ## New app
 

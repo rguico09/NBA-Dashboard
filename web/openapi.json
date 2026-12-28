@@ -632,13 +632,21 @@
             },
             "type": "array",
             "title": "First Round"
+          },
+          "odds": {
+            "items": {
+              "$ref": "#/components/schemas/TeamOdds"
+            },
+            "type": "array",
+            "title": "Odds"
           }
         },
         "type": "object",
         "required": [
           "conference",
           "play_in",
-          "first_round"
+          "first_round",
+          "odds"
         ],
         "title": "ConferenceBracket"
       },
@@ -1882,6 +1890,62 @@
           "roster"
         ],
         "title": "TeamDetail"
+      },
+      "TeamOdds": {
+        "properties": {
+          "team_id": {
+            "type": "integer",
+            "title": "Team Id"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "play_in": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play In"
+          },
+          "eighth": {
+            "type": "number",
+            "title": "Eighth"
+          },
+          "first_round": {
+            "type": "number",
+            "title": "First Round"
+          },
+          "semifinals": {
+            "type": "number",
+            "title": "Semifinals"
+          },
+          "conference_finals": {
+            "type": "number",
+            "title": "Conference Finals"
+          },
+          "finals": {
+            "type": "number",
+            "title": "Finals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team_id",
+          "seed",
+          "play_in",
+          "eighth",
+          "first_round",
+          "semifinals",
+          "conference_finals",
+          "finals"
+        ],
+        "title": "TeamOdds",
+        "description": "Chances from 0 to 1 of winning each round, counting the chance of getting that far."
       },
       "ValidationError": {
         "properties": {

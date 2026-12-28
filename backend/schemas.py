@@ -185,10 +185,23 @@ class PlayInGame(BaseModel):
     teams: list[Slot | str]
 
 
+class TeamOdds(BaseModel):
+    """Chances from 0 to 1 of winning each round, counting the chance of getting that far."""
+    team_id: int
+    seed: int
+    play_in: float | None  # its first play-in game, for seeds 7 to 10
+    eighth: float  # the last play-in game
+    first_round: float
+    semifinals: float
+    conference_finals: float
+    finals: float
+
+
 class ConferenceBracket(BaseModel):
     conference: str
     play_in: list[PlayInGame]
     first_round: list[list[Slot]]
+    odds: list[TeamOdds]
 
 
 class Injury(BaseModel):
