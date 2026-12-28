@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -34,13 +34,11 @@ jobs:
       # Start from the last published data, so a table that fails keeps what it had.
       - name: Get the last published data
         run: |
-          if gh release view data-latest > /dev/null 2>&1; then
-            gh release download data-latest --pattern dashboard.db --dir data --clobber \
-              || echo "Nothing published yet; starting from the copy in the repo."
-          else
-            gh release create data-latest --target "$GITHUB_SHA" --latest=false --title "Latest data" \
-              --notes "Updated automatically by the Refresh data workflow. The app downloads this file."
-          fi
+          for attempt in 1 2 3; do
+            gh release download data-latest --pattern dashboard.db --dir data --clobber && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "::notice::No published data found. Starting from the copy in the repo."
 
       # The script exits with an error if any table failed. The rest is still worth publishing.
       - name: Refresh
@@ -49,7 +47,18 @@ jobs:
         run: python pipeline/refresh_dashboard.py
 
       - name: Publish
-        run: gh release upload data-latest data/dashboard.db --clobber
+        run: |
+          for attempt in 1 2 3 4 5; do
+            gh release view data-latest > /dev/null 2>&1 \
+              || gh release create data-latest --latest=false --title "Latest data" \
+                --notes "Updated automatically by the Refresh data workflow. The app downloads this file." \
+              || true
+            gh release upload data-latest data/dashboard.db --clobber && exit 0
+            echo "Attempt $attempt failed. Trying again shortly."
+            sleep $((attempt * 10))
+          done
+          echo "::error::GitHub did not accept the new data. The app keeps showing the previous data."
+          exit 1
 
       - name: Report failed tables
         if: steps.refresh.outcome == 'failure'
