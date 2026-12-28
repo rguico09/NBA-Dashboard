@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const EASTERN = 'America/New_York'
+const UK = 'Europe/London'
 
 /** Today's date in the league's time zone, as YYYY-MM-DD. */
 export function easternToday(now = new Date()): string {
@@ -38,10 +39,24 @@ export const weekday = (day: string) => format(day, { weekday: 'short' })
 /** "2026-12-28" -> "Dec 28" */
 export const shortDay = (day: string) => format(day, { month: 'short', day: 'numeric' })
 
-/** "2026-12-28T19:30" (already Eastern) -> "7:30 PM" */
+const clock = (time: Date, timeZone: string) =>
+  // Some browsers put a narrow no-break space before AM and PM.
+  new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(time).replace(/\s/g, ' ')
+
+/** "2026-12-28T19:30" (already Eastern) -> { et: "7:30 PM ET", uk: "12:30 AM UK" } */
+export function tipoffTimes(value: string): { et: string; uk: string } {
+  // Eastern is 4 hours behind UTC in summer and 5 in winter. The UK changes its clocks on other dates,
+  // so the exact moment is found first and then shown in each zone.
+  const summer = new Date(`${value}:00-04:00`)
+  const hour = new Intl.DateTimeFormat('en-US', { timeZone: EASTERN, hour: '2-digit', hourCycle: 'h23' }).format(summer)
+  const time = hour === value.slice(11, 13) ? summer : new Date(`${value}:00-05:00`)
+  return { et: `${clock(time, EASTERN)} ET`, uk: `${clock(time, UK)} UK` }
+}
+
+/** "2026-12-28T19:30" (already Eastern) -> "7:30 PM ET (12:30 AM UK)" */
 export function tipoff(value: string): string {
-  const [hour = 0, minute = 0] = value.slice(11).split(':').map(Number)
-  return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`
+  const { et, uk } = tipoffTimes(value)
+  return `${et} (${uk})`
 }
 
 /** How long ago something happened: "just now", "25 min ago", "3 hours ago", "2 days ago". */

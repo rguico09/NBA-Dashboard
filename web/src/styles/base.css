@@ -49,8 +49,12 @@ main { max-width: 1280px; margin: 0 auto;
   main { padding-top: 1.5rem; padding-bottom: 3rem; }
   .tabbar { display: none; }
   .topnav { display: flex; gap: .15rem; margin-left: 1.25rem; }
-  .topnav a { padding: .6rem .7rem; border-radius: 6px; color: var(--muted); font-weight: 500; }
-  .topnav a:hover, .topnav a.active { color: var(--text); background: var(--card); }
+  .topnav :is(a, button) { display: flex; align-items: center; gap: .25rem; min-height: 44px; padding: 0 .7rem; border-radius: 6px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+  .topnav :is(a:hover, .active, [aria-expanded='true']) { color: var(--text); background: var(--card); }
+  .nav-group { position: relative; }
+  .nav-group svg { transition: rotate .15s; } .nav-group [aria-expanded='true'] svg { rotate: 180deg; }
+  .nav-menu { position: absolute; top: 100%; left: 0; min-width: 100%; padding: .3rem; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+  .topnav .nav-menu :is(a:hover, .active) { background: var(--raised); }
 }
-@media (min-width: 1000px) and (max-width: 1099px) { .updated { display: none; } .topbar .icon-button { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; } }

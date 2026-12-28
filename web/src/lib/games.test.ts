@@ -47,7 +47,13 @@ describe('dates', () => {
 
   it('formats days and tip-off times', () => {
     expect([dayLabel('2026-12-28'), shortDay('2026-12-28')]).toEqual(['Monday, December 28', 'Dec 28'])
-    expect(['2026-12-28T19:30', '2026-12-28T12:00', '2026-12-28T00:05'].map(tipoff)).toEqual(['7:30 PM', '12:00 PM', '12:05 AM'])
+    expect(['2026-12-28T19:30', '2026-12-28T12:00', '2026-12-28T00:05'].map(tipoff)).toEqual([
+      '7:30 PM ET (12:30 AM UK)', '12:00 PM ET (5:00 PM UK)', '12:05 AM ET (5:05 AM UK)'])
+  })
+
+  it('converts to UK time when only one of the two has changed its clocks', () => {
+    expect(['2027-03-13T19:30', '2027-03-14T19:30', '2027-03-28T19:30', '2026-10-25T19:30'].map(tipoff)).toEqual([
+      '7:30 PM ET (12:30 AM UK)', '7:30 PM ET (11:30 PM UK)', '7:30 PM ET (12:30 AM UK)', '7:30 PM ET (11:30 PM UK)'])
   })
 
   it('describes ages', () => {

@@ -14,7 +14,7 @@ favourite_ids = favourites.load()
 with st.container(horizontal=True, vertical_alignment="center", key="home_header"):
     st.title(f"NBA {data.season_label()}")
     updated = data.last_updated()
-    st.caption(f"Updated {updated:%b} {updated.day}, {updated.hour % 12 or 12}:{updated:%M %p} ET", width="content")
+    st.caption(f"Updated {updated:%b} {updated.day}, {ui.clock_times(updated)}", width="content")
     refresh_clicked = refresh.button(compact=True)
 refresh.handle(refresh_clicked)
 

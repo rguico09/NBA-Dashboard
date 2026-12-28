@@ -134,7 +134,7 @@ export function Home() {
                 <Favourites list={teamList} {...{ games, teams, today }} />
 
                 <Section title={slate.day === today ? "Today's games" : 'Next games'}
-                  note={`${dayLabel(slate.day)}${slate.games.length ? ' · Times are ET' : ''}`}>
+                  note={dayLabel(slate.day)}>
                   {slate.games.length
                     ? <GameGrid games={favouritesFirst(slate.games, favourites)} teams={teams} />
                     : <p className="muted">No games scheduled.</p>}
