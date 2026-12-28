@@ -1,12 +1,7 @@
-import sys
-from pathlib import Path
-
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
-
-from logic import (  # noqa: E402
+from backend.logic import (
     DIVISIONS, award_counts, box_score, build_bracket, favourites_first, game_log, is_neutral, last_and_next, leaders, match_player, player_averages, season_name,
     season_shots, team_totals, teams_in, titles_by_franchise, top_places, win_chance, zone_shooting)
 

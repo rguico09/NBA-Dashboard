@@ -1,0 +1,7 @@
+# The data scripts, run by GitHub Actions or by hand.
+sportsdataverse==0.2.0
+pandas==2.2.3
+numpy==2.2.6
+certifi
+scikit-learn==1.6.0
+xgboost==2.1.3

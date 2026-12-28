@@ -9,3 +9,8 @@ __pycache__/
 data/favourites.json
 data/favourites.tmp
 .gstack/
+node_modules/
+web/dist/
+.vercel/
+uv.lock
+*.egg-info/

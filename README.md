@@ -24,7 +24,7 @@ Requires Python 3.13.
 
 ```bash
 python3 -m venv venv
-venv/bin/pip install -r requirements.txt
+venv/bin/python -m pip install -r requirements-dev.txt
 ```
 
 ## Run
@@ -92,8 +92,30 @@ venv/bin/python pipeline/build_records.py
   games months away use today's margins.
 - The bracket places current seeds 7 and 8 provisionally, since the play-in decides them.
 
+## New app (in progress)
+
+A React version that installs to a phone's home screen is being built in `web/`, with a Python API in
+`backend/`. It needs Node 20.19 or later. Install its packages once:
+
+```bash
+npm --prefix web install
+```
+
+Then run these in two terminals and open http://localhost:5173:
+
+```bash
+venv/bin/python -m uvicorn backend.main:app --reload
+```
+
+```bash
+npm --prefix web run dev
+```
+
+After changing what the API returns, run `npm --prefix web run types` to update the front-end's types.
+
 ## Tests
 
 ```bash
 venv/bin/python -m pytest tests
+npm --prefix web test
 ```

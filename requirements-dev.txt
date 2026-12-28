@@ -1,0 +1,7 @@
+# Everything needed to work on the project.
+-r requirements.txt
+-r pipeline/requirements.txt
+streamlit==1.69.0
+uvicorn
+httpx2
+pytest==8.3.4

@@ -1,8 +1,4 @@
-sportsdataverse==0.2.0
+# The API. Vercel installs this file, so keep it small.
+fastapi==0.165.0
 pandas==2.2.3
 numpy==2.2.6
-streamlit==1.69.0
-certifi
-scikit-learn==1.6.0
-xgboost==2.1.3
-pytest==8.3.4
