@@ -2,7 +2,7 @@ import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { BarChart3, ChevronLeft, CalendarDays, Ellipsis, House, ListOrdered, RefreshCw, WifiOff } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
-import { ago } from '../lib/dates'
+import { ago, isStale } from '../lib/dates'
 import { useMeta } from '../lib/query'
 import { GameSheet } from './GameSheet'
 import { Install } from './Install'
@@ -20,7 +20,7 @@ const MORE = [
   { to: '/teams', label: 'Teams' },
   { to: '/bracket', label: 'Playoff bracket' },
   { to: '/compare', label: 'Compare players' },
-  { to: '/injuries', label: 'Injury report' },
+  { to: '/injuries', label: 'Availability' },
   { to: '/history', label: 'History' },
   { to: '/records', label: 'Records' },
 ]
@@ -57,7 +57,7 @@ function BackButton() {
 }
 
 export function Layout() {
-  const { data: meta } = useMeta()
+  const { data: meta, isFetching } = useMeta()
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine)
   const { pathname } = useLocation()
   const [moreOpen, setMoreOpen] = useState(false)
@@ -71,7 +71,7 @@ export function Layout() {
           <BackButton />
           <Link to="/" className="brand">NBA <span>{meta?.season_label}</span></Link>
           <TopNav />
-          {meta && <span className="updated">Updated {ago(meta.updated)}</span>}
+          {meta && !isFetching && isStale(meta.updated) && <span className="updated">Updated {ago(meta.updated)}</span>}
           <RefreshButton />
         </div>
       </header>

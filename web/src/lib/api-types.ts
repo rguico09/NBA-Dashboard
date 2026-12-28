@@ -322,6 +322,8 @@ export interface components {
             play_in: components["schemas"]["PlayInGame"][];
             /** First Round */
             first_round: components["schemas"]["Slot"][][];
+            /** Odds */
+            odds: components["schemas"]["TeamOdds"][];
         };
         /** Finalist */
         Finalist: {
@@ -333,19 +335,29 @@ export interface components {
             seed: string;
             /** Coach */
             coach: string;
+            /** Badge */
+            badge: string | null;
         };
-        /** FranchiseTitles */
-        FranchiseTitles: {
-            /** Team Id */
-            team_id: number | null;
-            /** Name */
-            name: string;
-            /** Titles */
-            titles: number;
-            /** Appearances */
-            appearances: number;
-            /** Years Won */
-            years_won: number[];
+        /**
+         * FinalsGame
+         * @description A game from the champion's side.
+         */
+        FinalsGame: {
+            /** Game */
+            game: number;
+            /** Date */
+            date: string;
+            /** Champion Score */
+            champion_score: number;
+            /** Runner Up Score */
+            runner_up_score: number;
+            /**
+             * Place
+             * @enum {string}
+             */
+            place: "home" | "away" | "";
+            /** Overtimes */
+            overtimes: number;
         };
         /** Game */
         Game: {
@@ -406,10 +418,6 @@ export interface components {
         History: {
             /** Seasons */
             seasons: components["schemas"]["HistorySeason"][];
-            /** Titles */
-            titles: components["schemas"]["FranchiseTitles"][];
-            /** Waiting */
-            waiting: number[];
         };
         /** HistorySeason */
         HistorySeason: {
@@ -427,6 +435,8 @@ export interface components {
             title_number: number;
             /** Note */
             note: string | null;
+            /** Games */
+            games: components["schemas"]["FinalsGame"][];
             /** Awards */
             awards: components["schemas"]["Award"][];
             /** Leaders */
@@ -515,6 +525,8 @@ export interface components {
             season_label: string;
             /** Updated */
             updated: string;
+            /** Injuries Updated */
+            injuries_updated: string;
             /** Default Min Games */
             default_min_games: number;
             /** Stats */
@@ -563,12 +575,28 @@ export interface components {
         Ranking: {
             /** Title */
             title: string;
+            /** Since */
+            since: string | null;
             /** Rows */
             rows: components["schemas"]["RecordRow"][];
-            /** Tied After */
-            tied_after: {
-                [key: string]: number;
-            };
+            /** Players */
+            players: components["schemas"]["RecordRow"][] | null;
+            /** Floor */
+            floor: string | null;
+            this_season: components["schemas"]["ThisSeason"] | null;
+        };
+        /** RecordGame */
+        RecordGame: {
+            /** Team */
+            team: string;
+            /** Team Code */
+            team_code: string;
+            /** Opponent */
+            opponent: string;
+            /** Opponent Code */
+            opponent_code: string;
+            /** Date */
+            date: string;
         };
         /** RecordRow */
         RecordRow: {
@@ -578,12 +606,20 @@ export interface components {
             name: string;
             /** Value */
             value: string;
-            /** Note */
+            /**
+             * Note
+             * @default
+             */
             note: string;
+            /** Full Note */
+            full_note?: string | null;
+            game?: components["schemas"]["RecordGame"] | null;
             /** Player Id */
             player_id?: number | null;
             /** Team Id */
             team_id?: number | null;
+            /** Badge */
+            badge?: string | null;
             /**
              * Links To Team
              * @default false
@@ -700,6 +736,53 @@ export interface components {
             /** Roster */
             roster: components["schemas"]["RosterPlayer"][];
         };
+        /**
+         * TeamOdds
+         * @description Chances from 0 to 1 of winning each round, counting the chance of getting that far.
+         */
+        TeamOdds: {
+            /** Team Id */
+            team_id: number;
+            /** Seed */
+            seed: number;
+            /** Play In */
+            play_in: number | null;
+            /** Eighth */
+            eighth: number;
+            /** First Round */
+            first_round: number;
+            /** Semifinals */
+            semifinals: number;
+            /** Conference Finals */
+            conference_finals: number;
+            /** Finals */
+            finals: number;
+        };
+        /**
+         * ThisSeason
+         * @description How the season being played compares with a record.
+         */
+        ThisSeason: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+            /** Name */
+            name: string;
+            /**
+             * Others
+             * @default 0
+             */
+            others: number;
+            /** Player Id */
+            player_id?: number | null;
+            /** Team Id */
+            team_id?: number | null;
+            /** Game Id */
+            game_id?: number | null;
+            /** Date */
+            date?: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -723,8 +806,12 @@ export interface components {
             team: string;
             /** Team Id */
             team_id: number | null;
+            /** Badge */
+            badge: string | null;
             /** Detail */
             detail: string;
+            /** Page */
+            page: string;
         };
         /** Zone */
         Zone: {
@@ -946,7 +1033,7 @@ export interface operations {
     leaders_api_leaders_get: {
         parameters: {
             query?: {
-                stat?: "MPG" | "PPG" | "RPG" | "APG" | "SPG" | "BPG" | "TOPG" | "FG%" | "3P%" | "FT%";
+                stat?: "GP" | "MPG" | "PPG" | "RPG" | "APG" | "SPG" | "BPG" | "TOPG" | "FG%" | "3P%" | "FT%";
                 min_games?: number | null;
             };
             header?: never;

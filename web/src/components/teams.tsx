@@ -1,19 +1,57 @@
 import { Star } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router'
+import { glowColor, TEAM_COLORS } from '../lib/colors'
 import { toggleFavourite, useFavourites } from '../lib/favourites'
 import type { Team } from '../lib/query'
+import { dashed } from '../lib/text'
 
-export const record = (team: Team) => `${team.wins}-${team.losses}`
+export const record = (team: Team) => `${team.wins}–${team.losses}`
 
-/** Makes the team's color available to CSS as --team. */
-export const teamColor = (team?: Team) => ({ '--team': team?.color ?? '#a3a9ae' }) as CSSProperties
+export const accent = (team?: Team) => (team && TEAM_COLORS[team.team_id]) ?? team?.color ?? '#a3a9ae'
+
+/** Makes the team's color available to CSS as --team, and as --glow-color for behind its logo. */
+export const teamColor = (team?: Team) => ({ '--team': accent(team), '--glow-color': glowColor(accent(team)) }) as CSSProperties
+
+// These marks are mostly black or navy and have no light version, so they get a thin light outline.
+const DARK_LOGOS = new Set([3, 24]) // Pelicans, Spurs
+
+// Wide marks fill less of their square than round ones, so they are drawn a little larger.
+const LOGO_SCALE: Record<number, number> = { 3: 1.3, 13: 1.18, 19: 1.1, 25: 1.2, 26: 1.15 } // Pelicans, Lakers, Magic, Thunder, Jazz
 
 export function Logo({ team, size = 24 }: { team?: Team; size?: number }) {
   if (!team) return null
   // One small file per team, big enough for every size used here. crossOrigin lets it be saved for offline use.
   const path = team.logo.replace(/^https:\/\/a\.espncdn\.com(\/i\/.+)$/, 'https://a.espncdn.com/combiner/i?img=$1&w=160&h=160')
-  return <img className="logo" src={path} crossOrigin="anonymous" width={size} height={size} alt="" />
+  return <img className={`logo${DARK_LOGOS.has(team.team_id) ? ' outlined' : ''}`} src={path} crossOrigin="anonymous" width={size} height={size} style={{ scale: LOGO_SCALE[team.team_id] }} alt="" />
+}
+
+/** A team's logo, or for a name it no longer uses, that name's code on its color. */
+export function Crest({ team, badge, size = 24 }: { team?: Team; badge?: string | null; size?: number }) {
+  if (!badge) return <Logo team={team} size={size} />
+  return <span className="crest logo" style={{ ...teamColor(team), width: size, height: size, fontSize: size * 0.42 }} aria-hidden>{badge}</span>
+}
+
+/** "W4" or "L2" as a small colored label. */
+export function Streak({ team }: { team: Team }) {
+  if (!team.streak) return null
+  const won = team.streak.startsWith('W')
+  return <span className={`streak ${won ? 'win' : 'loss'}`} title={`${won ? 'Winning' : 'Losing'} streak`}>{team.streak}</span>
+}
+
+/** Results as bars, oldest first: up for a win, down for a loss. */
+export function ResultBars({ results }: { results: boolean[] }) {
+  return <span className="last-ten-bars" aria-hidden>{results.map((won, i) => <i key={i} className={won ? 'up' : 'down'} />)}</span>
+}
+
+export function LastTen({ team, results }: { team: Team; results: boolean[] }) {
+  if (!results.length) return null
+  return (
+    <span className="last-ten">
+      <ResultBars results={results} />
+      <span className="muted">Last 10 <b>{dashed(team.last_ten)}</b></span>
+    </span>
+  )
 }
 
 /** A player's name, linked to their page when they are still playing. */
@@ -23,9 +61,15 @@ export function PlayerName({ id, children }: { id?: number | null; children: Rea
 
 export function StarButton({ team }: { team: Team }) {
   const saved = useFavourites().has(team.team_id)
+  const id = `star-${team.team_id}`
+  const toggle = () => {
+    toggleFavourite(team.team_id)
+    // The team may move to another part of the page, which makes a new button. Keep the keyboard on it.
+    requestAnimationFrame(() => document.activeElement === document.body && document.getElementById(id)?.focus({ preventScroll: true }))
+  }
   return (
-    <button className="icon-button star" aria-pressed={saved} aria-label={`${team.full_name} favourite`}
-      title={saved ? 'Remove from favourites' : 'Add to favourites'} onClick={() => toggleFavourite(team.team_id)}>
+    <button id={id} className="icon-button star" aria-pressed={saved} aria-label={`${team.full_name} favourite`}
+      title={saved ? 'Remove from favourites' : 'Add to favourites'} onClick={toggle}>
       <Star size={22} aria-hidden />
     </button>
   )

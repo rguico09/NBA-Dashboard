@@ -1,11 +1,11 @@
 import { useParams } from 'react-router'
-import { GameGrid } from '../components/GameCard'
+import { GameRows } from '../components/GameRow'
 import { Load, Section, useTeamMap } from '../components/Page'
 import { Table, type Column } from '../components/Table'
 import { Logo, PlayerName, record, StarButton, teamColor } from '../components/teams'
 import { useToday } from '../lib/dates'
 import { useSchedule, useTeam, type RosterPlayer } from '../lib/query'
-import { headshot, MEANINGS, one, STATS } from '../lib/text'
+import { dashed, headshot, MEANINGS, one, STATS } from '../lib/text'
 
 // Points, rebounds and assists sit next to the name so phones show them without scrolling.
 const FIRST = ['PPG', 'RPG', 'APG']
@@ -47,17 +47,17 @@ export function Team() {
         return (
           <div className="stack-lg">
             <title>{`${team.full_name} · NBA Dashboard`}</title>
-            <header className="card hero starred" style={teamColor(team)}>
+            <header className="card glow hero starred" style={teamColor(team)}>
               <Logo team={team} size={76} />
               <div>
                 <h1>{team.full_name}</h1>
                 <p>{record(team)} · No. {team.seed} in the {team.conference}</p>
-                <p className="muted">Home {team.home} · Road {team.road} · Last 10 {team.last_ten} · Streak {team.streak ?? '–'}</p>
+                <p className="muted">Home {dashed(team.home)} · Road {dashed(team.road)} · Last 10 {dashed(team.last_ten)} · Streak {team.streak ?? '–'}</p>
               </div>
               <StarButton team={team} />
             </header>
-            <Section title="Next games" note={next.length ? 'Times are ET' : undefined}>
-              {next.length ? <GameGrid games={next} teams={teams} showDate /> : <p className="muted">No games scheduled.</p>}
+            <Section title="Next games" note={next.length ? 'Shown in your local time' : undefined}>
+              {next.length ? <GameRows games={next} teams={teams} withDate /> : <p className="muted">No games scheduled.</p>}
             </Section>
             <Section title="Roster and averages" note="Select a column heading to sort.">
               <Table key={id} label="Roster and averages" columns={COLUMNS} rows={roster} rowKey={(p) => p.player_id} />

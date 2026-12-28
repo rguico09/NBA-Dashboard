@@ -1,5 +1,7 @@
 """The shape of every API response. The front-end's TypeScript types are generated from these."""
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 Stats = dict[str, float | None]  # keyed by the names in logic.STATS; None means no attempts
@@ -14,6 +16,7 @@ class Meta(BaseModel):
     season: int
     season_label: str
     updated: str
+    injuries_updated: str
     default_min_games: int
     stats: list[StatInfo]
 
@@ -185,10 +188,23 @@ class PlayInGame(BaseModel):
     teams: list[Slot | str]
 
 
+class TeamOdds(BaseModel):
+    """Chances from 0 to 1 of winning each round, counting the chance of getting that far."""
+    team_id: int
+    seed: int
+    play_in: float | None  # its first play-in game, for seeds 7 to 10
+    eighth: float  # the last play-in game
+    first_round: float
+    semifinals: float
+    conference_finals: float
+    finals: float
+
+
 class ConferenceBracket(BaseModel):
     conference: str
     play_in: list[PlayInGame]
     first_round: list[list[Slot]]
+    odds: list[TeamOdds]
 
 
 class Injury(BaseModel):
@@ -206,6 +222,7 @@ class Finalist(BaseModel):
     team_id: int | None
     seed: str
     coach: str
+    badge: str | None
 
 
 class Winner(BaseModel):
@@ -213,13 +230,25 @@ class Winner(BaseModel):
     player_id: int | None
     team: str
     team_id: int | None
-    detail: str
+    badge: str | None  # a former team's code, shown in place of today's logo
+    detail: str  # one number, such as "31.1 PPG" or a coach's "56–26"
+    page: str  # on Wikipedia
 
 
 class Award(BaseModel):
     key: str
     title: str
     winners: list[Winner]
+
+
+class FinalsGame(BaseModel):
+    """A game from the champion's side."""
+    game: int
+    date: str
+    champion_score: int
+    runner_up_score: int
+    place: Literal["home", "away", ""]  # blank in the 2020 bubble
+    overtimes: int
 
 
 class HistorySeason(BaseModel):
@@ -231,38 +260,55 @@ class HistorySeason(BaseModel):
     losses: int
     title_number: int
     note: str | None
+    games: list[FinalsGame]
     awards: list[Award]
     leaders: list[Award]
 
 
-class FranchiseTitles(BaseModel):
-    team_id: int | None
-    name: str
-    titles: int
-    appearances: int
-    years_won: list[int]
-
-
 class History(BaseModel):
     seasons: list[HistorySeason]
-    titles: list[FranchiseTitles]
-    waiting: list[int]
+
+
+class RecordGame(BaseModel):
+    team: str
+    team_code: str
+    opponent: str
+    opponent_code: str
+    date: str
 
 
 class RecordRow(BaseModel):
     rank: int
     name: str
     value: str
-    note: str
+    note: str = ""
+    full_note: str | None = None  # the note without its abbreviations
+    game: RecordGame | None = None  # shown in place of a note
     player_id: int | None = None
     team_id: int | None = None
+    badge: str | None = None  # a former team's code, shown in place of today's logo
     links_to_team: bool = False
+
+
+class ThisSeason(BaseModel):
+    """How the season being played compares with a record."""
+    label: str
+    value: str
+    name: str
+    others: int = 0  # how many more have the same number
+    player_id: int | None = None
+    team_id: int | None = None
+    game_id: int | None = None
+    date: str | None = None
 
 
 class Ranking(BaseModel):
     title: str
-    rows: list[RecordRow]
-    tied_after: dict[int, int]  # for a top 5 or top 10: how many more are tied with the last place
+    since: str | None  # the first season with this statistic or award, if it was not the league's first
+    rows: list[RecordRow]  # everyone placed 10th or better
+    players: list[RecordRow] | None  # the same with one row per player, where someone can have several
+    floor: str | None  # the lowest number the source lists, when that leaves fewer than 10 players
+    this_season: ThisSeason | None
 
 
 class RecordView(BaseModel):

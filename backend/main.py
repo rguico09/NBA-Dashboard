@@ -70,7 +70,7 @@ def player(player_id: int, snap: Snap) -> schemas.PlayerDetail:
 
 
 @app.get("/api/leaders")
-def leaders(snap: Snap, stat: Literal[*STATS] = "PPG",
+def leaders(snap: Snap, stat: Literal["GP", *STATS] = "PPG",
             min_games: Annotated[int | None, Query(ge=1)] = None) -> schemas.Leaders:
     return services.leaders(snap, stat, min_games)
 

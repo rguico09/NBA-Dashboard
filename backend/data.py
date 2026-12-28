@@ -31,6 +31,7 @@ class Snapshot:
         self.season = int(meta["season"])
         # The oldest refresh time, so one stale table is not hidden by the others.
         self.updated = datetime.fromisoformat(meta.drop("season").min())
+        self.injuries_updated = datetime.fromisoformat(meta.get("injuries", meta.drop("season").min()))
 
         standings = self.tables["standings"]
         self.teams = self.tables["teams"].merge(standings, on="team_id").set_index("team_id", drop=False)
@@ -56,6 +57,10 @@ class Snapshot:
     @cached_property
     def finals(self):
         return _csv("history_finals.csv")
+
+    @cached_property
+    def finals_games(self):
+        return _csv("history_games.csv")
 
     @cached_property
     def awards(self):

@@ -235,6 +235,7 @@
             "required": false,
             "schema": {
               "enum": [
+                "GP",
                 "MPG",
                 "PPG",
                 "RPG",
@@ -632,13 +633,21 @@
             },
             "type": "array",
             "title": "First Round"
+          },
+          "odds": {
+            "items": {
+              "$ref": "#/components/schemas/TeamOdds"
+            },
+            "type": "array",
+            "title": "Odds"
           }
         },
         "type": "object",
         "required": [
           "conference",
           "play_in",
-          "first_round"
+          "first_round",
+          "odds"
         ],
         "title": "ConferenceBracket"
       },
@@ -666,6 +675,17 @@
           "coach": {
             "type": "string",
             "title": "Coach"
+          },
+          "badge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Badge"
           }
         },
         "type": "object",
@@ -673,52 +693,54 @@
           "name",
           "team_id",
           "seed",
-          "coach"
+          "coach",
+          "badge"
         ],
         "title": "Finalist"
       },
-      "FranchiseTitles": {
+      "FinalsGame": {
         "properties": {
-          "team_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Team Id"
+          "game": {
+            "type": "integer",
+            "title": "Game"
           },
-          "name": {
+          "date": {
             "type": "string",
-            "title": "Name"
+            "title": "Date"
           },
-          "titles": {
+          "champion_score": {
             "type": "integer",
-            "title": "Titles"
+            "title": "Champion Score"
           },
-          "appearances": {
+          "runner_up_score": {
             "type": "integer",
-            "title": "Appearances"
+            "title": "Runner Up Score"
           },
-          "years_won": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "Years Won"
+          "place": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away",
+              ""
+            ],
+            "title": "Place"
+          },
+          "overtimes": {
+            "type": "integer",
+            "title": "Overtimes"
           }
         },
         "type": "object",
         "required": [
-          "team_id",
-          "name",
-          "titles",
-          "appearances",
-          "years_won"
+          "game",
+          "date",
+          "champion_score",
+          "runner_up_score",
+          "place",
+          "overtimes"
         ],
-        "title": "FranchiseTitles"
+        "title": "FinalsGame",
+        "description": "A game from the champion's side."
       },
       "Game": {
         "properties": {
@@ -935,27 +957,11 @@
             },
             "type": "array",
             "title": "Seasons"
-          },
-          "titles": {
-            "items": {
-              "$ref": "#/components/schemas/FranchiseTitles"
-            },
-            "type": "array",
-            "title": "Titles"
-          },
-          "waiting": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "Waiting"
           }
         },
         "type": "object",
         "required": [
-          "seasons",
-          "titles",
-          "waiting"
+          "seasons"
         ],
         "title": "History"
       },
@@ -998,6 +1004,13 @@
             ],
             "title": "Note"
           },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/FinalsGame"
+            },
+            "type": "array",
+            "title": "Games"
+          },
           "awards": {
             "items": {
               "$ref": "#/components/schemas/Award"
@@ -1023,6 +1036,7 @@
           "losses",
           "title_number",
           "note",
+          "games",
           "awards",
           "leaders"
         ],
@@ -1276,6 +1290,10 @@
             "type": "string",
             "title": "Updated"
           },
+          "injuries_updated": {
+            "type": "string",
+            "title": "Injuries Updated"
+          },
           "default_min_games": {
             "type": "integer",
             "title": "Default Min Games"
@@ -1293,6 +1311,7 @@
           "season",
           "season_label",
           "updated",
+          "injuries_updated",
           "default_min_games",
           "stats"
         ],
@@ -1444,6 +1463,17 @@
             "type": "string",
             "title": "Title"
           },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/RecordRow"
@@ -1451,21 +1481,85 @@
             "type": "array",
             "title": "Rows"
           },
-          "tied_after": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Tied After"
+          "players": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RecordRow"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Players"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "this_season": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThisSeason"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "title",
+          "since",
           "rows",
-          "tied_after"
+          "players",
+          "floor",
+          "this_season"
         ],
         "title": "Ranking"
+      },
+      "RecordGame": {
+        "properties": {
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "team_code": {
+            "type": "string",
+            "title": "Team Code"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "opponent_code": {
+            "type": "string",
+            "title": "Opponent Code"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team",
+          "team_code",
+          "opponent",
+          "opponent_code",
+          "date"
+        ],
+        "title": "RecordGame"
       },
       "RecordRow": {
         "properties": {
@@ -1483,7 +1577,29 @@
           },
           "note": {
             "type": "string",
-            "title": "Note"
+            "title": "Note",
+            "default": ""
+          },
+          "full_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Note"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordGame"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "player_id": {
             "anyOf": [
@@ -1507,6 +1623,17 @@
             ],
             "title": "Team Id"
           },
+          "badge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Badge"
+          },
           "links_to_team": {
             "type": "boolean",
             "title": "Links To Team",
@@ -1517,8 +1644,7 @@
         "required": [
           "rank",
           "name",
-          "value",
-          "note"
+          "value"
         ],
         "title": "RecordRow"
       },
@@ -1883,6 +2009,135 @@
         ],
         "title": "TeamDetail"
       },
+      "TeamOdds": {
+        "properties": {
+          "team_id": {
+            "type": "integer",
+            "title": "Team Id"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "play_in": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play In"
+          },
+          "eighth": {
+            "type": "number",
+            "title": "Eighth"
+          },
+          "first_round": {
+            "type": "number",
+            "title": "First Round"
+          },
+          "semifinals": {
+            "type": "number",
+            "title": "Semifinals"
+          },
+          "conference_finals": {
+            "type": "number",
+            "title": "Conference Finals"
+          },
+          "finals": {
+            "type": "number",
+            "title": "Finals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team_id",
+          "seed",
+          "play_in",
+          "eighth",
+          "first_round",
+          "semifinals",
+          "conference_finals",
+          "finals"
+        ],
+        "title": "TeamOdds",
+        "description": "Chances from 0 to 1 of winning each round, counting the chance of getting that far."
+      },
+      "ThisSeason": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "others": {
+            "type": "integer",
+            "title": "Others",
+            "default": 0
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
+          "game_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Id"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "name"
+        ],
+        "title": "ThisSeason",
+        "description": "How the season being played compares with a record."
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -1955,9 +2210,24 @@
             ],
             "title": "Team Id"
           },
+          "badge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Badge"
+          },
           "detail": {
             "type": "string",
             "title": "Detail"
+          },
+          "page": {
+            "type": "string",
+            "title": "Page"
           }
         },
         "type": "object",
@@ -1966,7 +2236,9 @@
           "player_id",
           "team",
           "team_id",
-          "detail"
+          "badge",
+          "detail",
+          "page"
         ],
         "title": "Winner"
       },

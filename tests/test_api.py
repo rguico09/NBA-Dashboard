@@ -97,12 +97,18 @@ def test_unfinished_game_has_no_details(api):
     api("games/4", status=404)
 
 
+def test_players_can_be_ranked_by_games(api):
+    games = [p["gp"] for p in api("leaders?stat=GP&min_games=1")["players"]]
+    assert games and games == sorted(games, reverse=True)
+
+
 def test_unknown_stat_is_rejected(api):
     api("leaders?stat=nope", status=422)
 
 
 def test_meta_reports_the_oldest_table(api):
     assert api("meta")["updated"].startswith("2026-11-08")
+    assert api("meta")["injuries_updated"] >= api("meta")["updated"]
 
 
 def test_cup_final_is_in_the_log_but_not_the_averages_or_shots(api):
@@ -145,6 +151,12 @@ def test_unmatched_injured_player_has_no_link(api):
     assert [i["player_id"] for i in api("injuries")] == [BENCH, None]
 
 
+def test_team_codes_have_three_letters_and_keep_their_division(api):
+    teams = api("teams")
+    assert {len(t["abbreviation"]) for t in teams} == {3}
+    assert next(t for t in teams if t["abbreviation"] == "NYK")["division"] == "Atlantic"
+
+
 def test_dark_team_colors_use_the_alternate(api):
     assert api("teams")[0]["color"] == "#ffcc00"
 
@@ -155,6 +167,55 @@ def test_history_counts_titles_by_franchise(api):
     assert by_season[1949]["title_number"] == 1  # the Lakers’ first, won in Minneapolis
     lakers = [s for s in by_season.values() if s["champion"]["team_id"] == 13]
     assert max(s["title_number"] for s in lakers) == len(lakers)
+
+
+def test_every_finals_game_adds_up_to_the_series(api):
+    seasons = api("history")["seasons"]
+    for s in seasons:
+        won = [g["champion_score"] > g["runner_up_score"] for g in s["games"]]
+        assert [g["game"] for g in s["games"]] == list(range(1, len(won) + 1))
+        assert (sum(won), len(won) - sum(won)) == (s["wins"], s["losses"]) and won[-1], s["label"]
+    # Wikipedia lists this score two ways. The quarters add up to this one.
+    assert [(g["champion_score"], g["runner_up_score"]) for s in seasons if s["season"] == 1968 for g in s["games"]][3] == (105, 118)
+
+
+def test_every_award_has_one_number_and_a_plain_name(api):
+    winners = [w for s in api("history")["seasons"] for a in s["awards"] + s["leaders"] for w in a["winners"]]
+    assert all(w["detail"] and " · " not in w["detail"] and w["page"] for w in winners)
+    assert all(w["name"].isascii() for w in winners)
+
+
+@pytest.fixture
+def rankings(api):
+    return {(view["key"], r["title"]): r for view in api("records") for r in view["rankings"]}
+
+
+def test_records_count_each_player_once_when_asked(rankings):
+    points = rankings["game", "Points"]
+    assert [r["name"] for r in points["rows"][:5]].count("Wilt Chamberlain") == 3
+    assert [(r["rank"], r["name"]) for r in points["players"][:4]] == [
+        (1, "Wilt Chamberlain"), (2, "Bam Adebayo"), (3, "Kobe Bryant"), (4, "David Thompson")]
+    assert points["floor"] is None and points["players"][-1]["rank"] <= 10 <= len(points["players"])
+    # The source stops at 38 rebounds, which only six players have reached.
+    assert (len(rankings["game", "Rebounds"]["players"]), rankings["game", "Rebounds"]["floor"]) == (6, "38")
+    assert rankings["career", "Points"]["players"] is None
+
+
+def test_records_use_short_names_and_badges_for_former_teams(rankings):
+    record = rankings["game", "Points"]["rows"][0]
+    assert (record["game"]["team_code"], record["game"]["opponent_code"], record["badge"]) == ("PHW", "NYK", "PHW")
+    assert rankings["game", "Points"]["rows"][1]["badge"] is None
+    assert rankings["awards", "MVP awards"]["rows"][0]["note"] == "1971–72, 1974, 1976–77, 1980"
+    assert rankings["game", "Blocks"]["since"] == "1973-74" and rankings["game", "Points"]["since"] is None
+
+
+def test_records_are_compared_with_this_season(rankings):
+    # 60 points in the Cup final do not count.
+    high = rankings["game", "Points"]["this_season"]
+    assert (high["value"], high["player_id"], high["game_id"], high["others"]) == ("30", STAR, 1, 0)
+    assert rankings["career", "Points"]["this_season"]["value"] == "50"
+    assert rankings["team", "Best record"]["this_season"]["label"] == "This season"
+    assert rankings["awards", "Coach of the Year awards"]["this_season"]["name"] == "Joe Mazzulla"
 
 
 def test_real_schedule_fits_in_a_vercel_response():

@@ -2,7 +2,9 @@
 
 import re
 import unicodedata
+from collections import defaultdict
 from functools import lru_cache
+from itertools import product
 from math import erf, sqrt
 
 import numpy as np
@@ -55,6 +57,18 @@ AVERAGE_GAMES = 10  # average games mixed into each team's margin, so early resu
 
 # First-round pairings in bracket order: neighbours meet in the second round.
 FIRST_ROUND = [(1, 8), (4, 5), (3, 6), (2, 7)]
+# Where a best-of-seven is played: True when the team with home-court advantage is at home.
+SERIES_HOME = [True, True, False, False, True, False, True]
+
+
+def counted_lines(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
+    """Every regular-season line that counts, in order: not the NBA Cup final, nor games a player sat out."""
+    cup_finals = games.loc[games["game_type"] == CUP_FINAL, "game_id"]
+    return player_games[
+        (player_games["season_type"] == REGULAR_SEASON)
+        & (player_games["minutes"].fillna(0) > 0)
+        & ~player_games["game_id"].isin(cup_finals)
+    ].sort_values(["game_date", "game_id"])
 
 
 def player_averages(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
@@ -64,13 +78,7 @@ def player_averages(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataF
     percentages are total makes over total attempts (NaN with no attempts).
     `team_id` is the team the player last appeared for.
     """
-    cup_finals = games.loc[games["game_type"] == CUP_FINAL, "game_id"]
-    played = player_games[
-        (player_games["season_type"] == REGULAR_SEASON)
-        & (player_games["minutes"].fillna(0) > 0)
-        & ~player_games["game_id"].isin(cup_finals)
-    ].sort_values(["game_date", "game_id"])
-
+    played = counted_lines(player_games, games)
     grouped = played.groupby("player_id")
     totals = grouped[[*PER_GAME.values(), *(c for pair in SHOOTING.values() for c in pair)]].sum()
     out = grouped.agg(
@@ -146,15 +154,36 @@ def is_neutral(note) -> bool:
     return isinstance(note, str) and bool(re.search(r"^NBA .+ Game$|Championship", note))
 
 
-def win_chance(home, away, neutral=False) -> int:
-    """The home team's estimated chance to win, as a whole percentage from 1 to 99."""
+def game_chance(home, away, neutral=False) -> float:
+    """The home team's estimated chance to win one game, from 0 to 1."""
     def rating(team):
         played = team["wins"] + team["losses"]
         return team["point_diff"] * played / (played + AVERAGE_GAMES)
 
     margin = rating(home) - rating(away) + (0 if neutral else HOME_ADVANTAGE)
-    chance = (1 + erf(margin / MARGIN_SPREAD / sqrt(2))) / 2
-    return min(max(round(100 * chance), 1), 99)
+    return (1 + erf(margin / MARGIN_SPREAD / sqrt(2))) / 2
+
+
+def win_chance(home, away, neutral=False) -> int:
+    """`game_chance` as a whole percentage from 1 to 99."""
+    return min(max(round(100 * game_chance(home, away, neutral)), 1), 99)
+
+
+def series_chance(high, low) -> float:
+    """The chance that `high`, the team with home-court advantage, wins a best-of-seven."""
+    at_home, on_road = game_chance(high, low), 1 - game_chance(low, high)
+    scores, won = {(0, 0): 1.0}, 0.0  # each score still being played, and how likely it is
+    for home in SERIES_HOME:
+        p, following = at_home if home else on_road, defaultdict(float)
+        for (a, b), chance in scores.items():
+            if a == 3:
+                won += chance * p
+            else:
+                following[a + 1, b] += chance * p
+            if b < 3:
+                following[a, b + 1] += chance * (1 - p)
+        scores = following
+    return won
 
 
 def season_shots(shots: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
@@ -206,12 +235,75 @@ def build_bracket(seeds: dict) -> dict:
 
     return {
         "play_in": [
-            {"label": "Winner is the 7 seed", "teams": [slot(7), slot(8)]},
-            {"label": "Loser goes home", "teams": [slot(9), slot(10)]},
-            {"label": "Winner is the 8 seed", "teams": ["Loser of 7 v 8", "Winner of 9 v 10"]},
+            {"label": "For the 7 seed", "teams": [slot(7), slot(8)]},
+            {"label": "Elimination game", "teams": [slot(9), slot(10)]},
+            {"label": "For the 8 seed", "teams": ["Loser of 7 v 8", "Winner of 9 v 10"]},
         ],
         "first_round": [(slot(high), slot(low)) for high, low in FIRST_ROUND],
     }
+
+
+ROUNDS = ["first_round", "semifinals", "conference_finals", "finals"]
+
+
+def _conference_odds(seeds: dict) -> dict:
+    """Each of seeds 1 to 10's chance of winning every step up to its conference title.
+
+    Goes through every way the play-in can end, so the results are exact, not simulated.
+    """
+    odds = {seed: {"play_in": None, "eighth": 0.0} | dict.fromkeys(ROUNDS, 0.0) for seed in range(1, 11)}
+    seventh, ninth = game_chance(seeds[7], seeds[8]), game_chance(seeds[9], seeds[10])
+    odds[7]["play_in"], odds[8]["play_in"] = seventh, 1 - seventh
+    odds[9]["play_in"], odds[10]["play_in"] = ninth, 1 - ninth
+
+    @lru_cache(maxsize=None)
+    def series(high, low):
+        return series_chance(seeds[high], seeds[low])
+
+    def play(left, right, name, scenario):
+        """The chance of each team coming out of a series between two sets of possible teams."""
+        out = defaultdict(float)
+        for (a, p), (b, q) in product(left.items(), right.items()):
+            high, low = sorted((a, b), key=lambda seed: place.get(seed, seed))
+            wins = series(high, low)
+            out[high] += p * q * wins
+            out[low] += p * q * (1 - wins)
+        for seed, chance in out.items():
+            odds[seed][name] += scenario * chance
+        return out
+
+    for first, second in product((7, 8), (9, 10)):
+        loser = 15 - first
+        reached = odds[first]["play_in"] * odds[second]["play_in"]
+        hosts = game_chance(seeds[loser], seeds[second])
+        for last, chance in ((loser, hosts), (second, 1 - hosts)):
+            scenario = reached * chance
+            odds[last]["eighth"] += scenario
+            place = {first: 7, last: 8}  # the seeds they take into the playoffs, which decide home court
+            entrant = {7: first, 8: last}
+            pods = [play({entrant.get(a, a): 1.0}, {entrant.get(b, b): 1.0}, ROUNDS[0], scenario) for a, b in FIRST_ROUND]
+            halves = [play(pods[i], pods[i + 1], ROUNDS[1], scenario) for i in (0, 2)]
+            play(*halves, ROUNDS[2], scenario)
+    return odds
+
+
+def playoff_odds(conferences: dict) -> dict:
+    """For each conference, every play-in and playoff team's chance of winning each round.
+
+    `conferences` maps two conferences to their {seed: team}. A chance includes getting that far, so
+    `finals` is the chance of the title. Teams keep the strength they have shown so far this season.
+    """
+    odds = {name: _conference_odds(seeds) for name, seeds in conferences.items()}
+    (one, two) = conferences
+    for a, b in product(range(1, 11), repeat=2):
+        first, second = conferences[one][a], conferences[two][b]
+        meet = odds[one][a]["conference_finals"] * odds[two][b]["conference_finals"]
+        # The better record has home court in the Finals.
+        share = lambda team: team["wins"] / max(team["wins"] + team["losses"], 1)
+        wins = series_chance(first, second) if share(first) >= share(second) else 1 - series_chance(second, first)
+        odds[one][a]["finals"] += meet * wins
+        odds[two][b]["finals"] += meet * (1 - wins)
+    return odds
 
 
 def season_name(season: int) -> str:
@@ -256,6 +348,13 @@ def count_wins(names: pd.Series, seasons: pd.Series) -> pd.DataFrame:
     out["last"] = out["seasons"].map(max)
     out["rank"] = out["value"].rank(method="min", ascending=False).astype(int)
     return out.sort_values(["rank", "last"], ignore_index=True)
+
+
+def one_per_player(ranking: pd.DataFrame) -> pd.DataFrame:
+    """Each player's best row, ranked again among those. `ranking` must be best first."""
+    out = ranking.drop_duplicates("name").copy()
+    out["rank"] = out["rank"].rank(method="min").astype(int)
+    return out
 
 
 def top_places(ranking: pd.DataFrame, size: int):

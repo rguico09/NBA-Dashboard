@@ -1,7 +1,8 @@
-import { Search } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { findPlayers } from '../lib/players'
 import type { PlayerAverages } from '../lib/query'
-import { one, plain } from '../lib/text'
+import { one } from '../lib/text'
 import type { TeamMap } from './Page'
 import { Sheet } from './Sheet'
 import { Logo } from './teams'
@@ -9,35 +10,27 @@ import { Logo } from './teams'
 const SHOWN = 30
 
 interface Props {
-  label: string
   players: PlayerAverages[]
   teams: TeamMap
-  current?: PlayerAverages
+  current: PlayerAverages
   onPick: (player: PlayerAverages) => void
 }
 
-/** A button that opens a searchable list of players, highest scorers first. */
-export function PlayerPicker({ label, players, teams, current, onPick }: Props) {
+/** A "Change" button that opens a searchable list of players, highest scorers first. */
+export function PlayerPicker({ players, teams, current, onPick }: Props) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
-  const matches = useMemo(() => {
-    const words = plain(text).split(' ').filter(Boolean)
-    return players.filter((p) => {
-      const target = plain(`${p.player_name} ${teams.get(p.team_id)?.full_name ?? ''}`)
-      return words.every((word) => target.includes(word))
-    }).slice(0, SHOWN)
-  }, [players, teams, text])
+  const matches = useMemo(() => findPlayers(players, teams, text).slice(0, SHOWN), [players, teams, text])
   const close = () => {
     setOpen(false)
     setText('')
   }
   return (
     <>
-      <button className="card pick-button" aria-haspopup="dialog" aria-label={current ? `${label}: ${current.player_name}` : label} onClick={() => setOpen(true)}>
-        {current ? <Logo team={teams.get(current.team_id)} size={28} /> : <Search size={20} aria-hidden />}
-        <span className={current ? 'name' : 'muted'}>{current?.player_name ?? label}</span>
+      <button className="change-player" aria-haspopup="dialog" aria-label={`Change ${current.player_name}`} onClick={() => setOpen(true)}>
+        Change<ChevronDown size={18} aria-hidden />
       </button>
-      <Sheet title={label} open={open} onClose={close}>
+      <Sheet title={`Replace ${current.player_name}`} open={open} onClose={close}>
         <input className="search" type="search" autoFocus placeholder="Player or team" aria-label="Player or team"
           value={text} onChange={(event) => setText(event.target.value)} />
         <ul className="list-rows">

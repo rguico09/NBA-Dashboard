@@ -13,10 +13,13 @@ A Streamlit dashboard for the current NBA season, with data from
   games show each team's estimated chance to win
 - **Game details:** select any finished game for its score, team stats and box scores
 - **History:** every champion since 1946-47 with that season's awards and statistical leaders, plus
-  titles by team
-- **Records:** all-time top 5 or 10 for single games, careers, team seasons and most awards
-- **Standings:** East, West and league tables, plus a playoff bracket based on current seeds
-- **Players:** league leaders, side-by-side comparison and the injury report
+  a timeline of each team's titles and lost Finals
+- **Records:** all-time top 10s for single games (optionally one per player), careers, team seasons and
+  awards, each compared with the current season
+- **Standings:** East, West and league tables, plus a playoff bracket based on current seeds, with a projected winner for every series
+- **Players:** league leaders you can rank by any stat, search and filter by games played; tick two to
+  compare them side by side, per game or per 36 minutes; and who is
+  unavailable, with when each player may be back
 
 ## Setup
 
@@ -64,8 +67,9 @@ keeps the previous data and you are told which one.
 Favourite teams are saved in `data/favourites.json`, which is not committed. Everyone using the same
 running app shares them.
 
-Past seasons are stored in `data/history_finals.csv` and `data/history_awards.csv`, built from
-Wikipedia. Rebuild them once a year, after the Finals:
+Past seasons are stored in `data/history_finals.csv`, `data/history_games.csv` (every Finals score)
+and `data/history_awards.csv`, built from Wikipedia. Rebuild them once a year, after the Finals. Only
+the pages for the new season are downloaded:
 
 ```bash
 venv/bin/python pipeline/build_history.py
@@ -91,6 +95,9 @@ venv/bin/python pipeline/build_records.py
   add 2 points for home court except at neutral sites. They ignore injuries, rest and trades, and
   games months away use today's margins.
 - The bracket places current seeds 7 and 8 provisionally, since the play-in decides them.
+- Projected playoff chances build on the win chances above. They go through every way the play-in can end and
+  play each series as a best-of-seven, with home games for the higher seed (or the better record in the Finals).
+  They start from today's seeds, so they do not account for how seeds may still change.
 
 ## New app
 

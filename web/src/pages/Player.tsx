@@ -51,7 +51,7 @@ function Hero({ player, teams }: { player: PlayerDetail; teams: TeamMap }) {
     bio.experience === null ? '' : bio.experience === 0 ? 'Rookie' : bio.experience === 1 ? '1 year in the NBA' : `${bio.experience} years in the NBA`,
   ] : ['Not on a current roster']
   return (
-    <header className="card hero" style={teamColor(team)}>
+    <header className="card glow hero" style={teamColor(team)}>
       {photo && <img className="photo" src={photo} crossOrigin="anonymous" width={150} height={109} alt="" />}
       <div>
         <h1>{player.name}</h1>
