@@ -208,6 +208,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Transactions */
+        get: operations["transactions_api_transactions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/history": {
         parameters: {
             query?: never;
@@ -557,6 +574,26 @@ export interface components {
             /** Stats */
             stats: components["schemas"]["StatInfo"][];
         };
+        /**
+         * Move
+         * @description A player or asset joining or leaving a team.
+         */
+        Move: {
+            /** Team Id */
+            team_id: number;
+            /** From Team Id */
+            from_team_id: number | null;
+            /** Player Id */
+            player_id: number | null;
+            /** Name */
+            name: string;
+            /** Position */
+            position: string | null;
+            /** Contract */
+            contract: string | null;
+            /** Called Up */
+            called_up: boolean;
+        };
         /** PlayInGame */
         PlayInGame: {
             /** Label */
@@ -872,6 +909,20 @@ export interface components {
             score: number | null;
             /** Won */
             won: boolean;
+        };
+        /** Transaction */
+        Transaction: {
+            /** Transaction Id */
+            transaction_id: string;
+            /** Date */
+            date: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "trade" | "signed" | "re-signed" | "waived" | "claimed" | "converted";
+            /** Moves */
+            moves: components["schemas"]["Move"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -1208,6 +1259,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Injury"][];
+                };
+            };
+        };
+    };
+    transactions_api_transactions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transaction"][];
                 };
             };
         };

@@ -11,13 +11,16 @@ fails, the table keeps the data from the last successful run and the script
 exits with status 1.
 """
 
+import json
 import sqlite3
 import sys
+import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
 # Also points Python at its CA certificates, so it comes before sportsdataverse.
 from common import EASTERN, call, replace_table, require, shape_games, shape_player_games, shape_shots
+from transactions import URL as TRANSACTIONS_URL, shape_transactions
 
 import pandas as pd
 import sportsdataverse.nba as nba
@@ -42,6 +45,9 @@ SCHEMA = {
         fg3m REAL, fg3a REAL, ftm REAL, fta REAL, PRIMARY KEY (game_id, player_id)""",
     "injuries": """team_id INTEGER, player_name TEXT, position TEXT, status TEXT, injury TEXT,
         return_date TEXT, updated TEXT""",
+    # One row per player or asset. Everything in a trade has the same transaction_id.
+    "transactions": """transaction_id TEXT, date TEXT, kind TEXT, team_id INTEGER, from_team_id INTEGER,
+        player_name TEXT, asset TEXT, position TEXT, contract TEXT, called_up INTEGER""",
     # x runs 0-50 across the court and y is the distance out from the hoop, both in feet.
     "shots": """game_id INTEGER, player_id INTEGER, x REAL, y REAL, value INTEGER, made INTEGER""",
 }
@@ -191,6 +197,19 @@ def fetch_injuries():
     ])
 
 
+def fetch_transactions(season, team_ids):
+    """Every trade, signing and waiver since 1 July, when the league's year starts."""
+    def download():
+        request = urllib.request.Request(TRANSACTIONS_URL, headers={"User-Agent": "dashboard-refresh"})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+
+    log = call(download)["NBA_Player_Movement"]["rows"]
+    out = pd.DataFrame(shape_transactions(log, team_ids, since=f"{season - 1}-07-01"))
+    require(len(out) > 0, "no transactions returned")
+    return out
+
+
 def main():
     DB_PATH.parent.mkdir(exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
@@ -208,6 +227,9 @@ def main():
         require(ids, "no teams stored yet")
         return ids
 
+    def ids_by_name():
+        return dict(conn.execute("SELECT full_name, team_id FROM teams"))
+
     def final_ids():
         return [row[0] for row in conn.execute(
             "SELECT game_id FROM games WHERE state = 'post' AND detail LIKE 'Final%'")]
@@ -219,6 +241,7 @@ def main():
         "player_games": lambda: fetch_player_games(season, final_ids()),
         "shots": lambda: fetch_shots(season, final_ids()),
         "injuries": fetch_injuries,
+        "transactions": lambda: fetch_transactions(season, ids_by_name()),
         "rosters": lambda: fetch_rosters(team_ids()),
     }
     failed = []

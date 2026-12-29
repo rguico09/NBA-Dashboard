@@ -27,6 +27,7 @@ import { Standings } from './pages/Standings'
 import { Team } from './pages/Team'
 import { Teams } from './pages/Teams'
 import { Tournament } from './pages/Tournament'
+import { Transactions } from './pages/Transactions'
 
 // Both leagues have the same pages. The key starts them afresh, so nothing typed or opened carries over.
 const pages = (league: League) => (
@@ -41,6 +42,7 @@ const pages = (league: League) => (
       { path: 'players/:id', element: <Player /> },
       { path: 'compare', element: <Compare /> },
       { path: 'injuries', element: <Injuries /> },
+      { path: 'transactions', element: <Transactions /> },
       { path: 'teams', element: <Teams /> },
       { path: 'teams/:id', element: <Team /> },
       { path: 'history', element: <History /> },

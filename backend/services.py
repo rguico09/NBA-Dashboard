@@ -202,6 +202,23 @@ def injuries(snap):
         rosters[["team_id", "player_name", "player_id"]], on=["team_id", "player_name"], how="left"))
 
 
+@once
+def transactions(snap):
+    # The log uses NBA.com's player ids, so link by name to anyone with a page. A name two players share stays unlinked.
+    known = pd.concat([snap.tables["rosters"][["name", "player_id"]],
+                       snap.player_games[["player_name", "player_id"]].rename(columns={"player_name": "name"})]).drop_duplicates()
+    ids = known.groupby(known["name"].map(logic.plain_name))["player_id"].agg(lambda found: found.iloc[0] if found.nunique() == 1 else None)
+
+    out = {}
+    for row in rows(snap.tables["transactions"]):
+        name = row["player_name"]
+        player_id = ids.get(logic.plain_name(name)) if name else None
+        out.setdefault(row["transaction_id"], {**row, "moves": []})["moves"].append({
+            **row, "name": name or row["asset"], "called_up": bool(row["called_up"]),
+            "player_id": None if pd.isna(player_id) else int(player_id)})
+    return sorted(out.values(), key=lambda t: t["date"], reverse=True)
+
+
 def _match(snap, name, season):
     if snap.league.key == "ncaa" and season < snap.season - 8:
         return None  # nobody stays in college that long, and looking through every roster is slow

@@ -359,6 +359,28 @@
         }
       }
     },
+    "/api/transactions": {
+      "get": {
+        "summary": "Transactions",
+        "operationId": "transactions_api_transactions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Transaction"
+                  },
+                  "type": "array",
+                  "title": "Response Transactions Api Transactions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/history": {
       "get": {
         "summary": "History",
@@ -1357,6 +1379,78 @@
           "stats"
         ],
         "title": "Meta"
+      },
+      "Move": {
+        "properties": {
+          "team_id": {
+            "type": "integer",
+            "title": "Team Id"
+          },
+          "from_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Team Id"
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract"
+          },
+          "called_up": {
+            "type": "boolean",
+            "title": "Called Up"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team_id",
+          "from_team_id",
+          "player_id",
+          "name",
+          "position",
+          "contract",
+          "called_up"
+        ],
+        "title": "Move",
+        "description": "A player or asset joining or leaving a team."
       },
       "PlayInGame": {
         "properties": {
@@ -2425,6 +2519,45 @@
           "won"
         ],
         "title": "TournamentTeam"
+      },
+      "Transaction": {
+        "properties": {
+          "transaction_id": {
+            "type": "string",
+            "title": "Transaction Id"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "trade",
+              "signed",
+              "re-signed",
+              "waived",
+              "claimed",
+              "converted"
+            ],
+            "title": "Kind"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/Move"
+            },
+            "type": "array",
+            "title": "Moves"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "date",
+          "kind",
+          "moves"
+        ],
+        "title": "Transaction"
       },
       "ValidationError": {
         "properties": {

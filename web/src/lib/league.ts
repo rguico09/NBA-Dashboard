@@ -10,6 +10,8 @@ export interface League {
   bracket: string
   /** Whether anyone publishes who is out. */
   injuries: boolean
+  /** Whether there is a log of trades and signings. */
+  transactions: boolean
   /** How long a game is without overtime, for rates such as "per 36 minutes". A starter's usual share in the NBA. */
   minutes: 36 | 40
   /** How many of a day's games Home shows. College days can have 180. */
@@ -32,7 +34,7 @@ export interface League {
 }
 
 export const NBA: League = {
-  key: 'nba', name: 'NBA', base: '', bracket: 'Playoff bracket', injuries: true, minutes: 36, gamesOnHome: Infinity, the: 'the ',
+  key: 'nba', name: 'NBA', base: '', bracket: 'Playoff bracket', injuries: true, transactions: true, minutes: 36, gamesOnHome: Infinity, the: 'the ',
   finals: {
     many: 'Finals', the: 'the Finals', result: 'Finals', club: 'franchise', folded: 'Folded',
     awards: [{ key: 'Finals MVP', label: 'Finals MVP' }, { key: 'MVP', label: 'MVP' }],
@@ -40,7 +42,7 @@ export const NBA: League = {
 }
 
 export const NCAA: League = {
-  key: 'ncaa', name: 'NCAA', base: '/ncaa', bracket: 'Tournament bracket', injuries: false, minutes: 40, gamesOnHome: 8, the: '',
+  key: 'ncaa', name: 'NCAA', base: '/ncaa', bracket: 'Tournament bracket', injuries: false, transactions: false, minutes: 40, gamesOnHome: 8, the: '',
   finals: {
     many: 'title games', the: 'the title game', result: 'Score', club: 'school', folded: 'Not in Division I today',
     awards: [{ key: 'MOP', label: 'Outstanding Player' }, { key: 'Player', label: 'AP Player' }],
