@@ -29,13 +29,15 @@ class Health(BaseModel):
 
 
 class Team(BaseModel):
+    league: Literal["nba", "ncaa"]
     team_id: int
     abbreviation: str
     name: str
     full_name: str
     color: str
     logo: str
-    conference: str
+    conference: str  # its short name
+    conference_name: str
     division: str
     seed: int
     wins: int
@@ -48,6 +50,8 @@ class Team(BaseModel):
     last_ten: str
     streak: str | None
     point_diff: float
+    rank: int | None  # in the AP Top 25, for colleges
+    division_one: bool  # False for a college's opponents from outside Division I, which have no standings
 
 
 class RosterPlayer(BaseModel):
@@ -59,6 +63,7 @@ class RosterPlayer(BaseModel):
     height: str | None
     weight: str | None
     experience: int | None
+    class_year: str | None  # "Freshman", for colleges
     headshot: str | None
     gp: int | None
     stats: Stats | None
@@ -85,6 +90,8 @@ class Game(BaseModel):
     city: str | None
     note: str | None
     home_chance: int | None
+    neutral: bool
+    time_tbd: bool  # the day is known, but not the time
 
 
 class BoxNumbers(BaseModel):
@@ -144,6 +151,7 @@ class LogGame(BoxNumbers):
     game_id: int
     tipoff_et: str
     home: bool
+    neutral: bool
     opponent_id: int
     team_score: int
     opponent_score: int
@@ -207,6 +215,38 @@ class ConferenceBracket(BaseModel):
     odds: list[TeamOdds]
 
 
+class TournamentTeam(BaseModel):
+    team_id: int
+    seed: int
+    score: int | None
+    won: bool
+
+
+class TournamentGame(BaseModel):
+    game_id: int | None  # None until its teams are known
+    final: bool
+    live: bool
+    detail: str | None
+    tipoff_et: str | None  # None until it is scheduled
+    teams: list[TournamentTeam | None]  # always two; None is a place not decided yet
+    candidates: list[int]  # the teams that can still take a first-round place from the opening round
+
+
+class Region(BaseModel):
+    name: str
+    opening: list[TournamentGame]
+    rounds: list[list[TournamentGame]]  # 8, 4, 2 and 1 games; neighbours meet in the next round
+
+
+class Tournament(BaseModel):
+    """The NCAA tournament. There are no regions until the field is announced."""
+    starts: str | None
+    regions: list[Region]
+    final_four: list[TournamentGame]
+    final: TournamentGame | None
+    champion: int | None
+
+
 class Injury(BaseModel):
     team_id: int
     player_id: int | None
@@ -258,7 +298,8 @@ class HistorySeason(BaseModel):
     runner_up: Finalist
     wins: int
     losses: int
-    title_number: int
+    title_number: int  # 0 for a vacated title
+    vacated: bool  # taken away later, as the NCAA can do
     note: str | None
     games: list[FinalsGame]
     awards: list[Award]

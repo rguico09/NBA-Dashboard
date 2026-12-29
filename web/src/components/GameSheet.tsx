@@ -1,12 +1,13 @@
-import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useState, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { Link } from './Link'
 import { fullDay } from '../lib/dates'
 import { useParamState } from '../lib/params'
 import { useGame, type BoxTeam, type GameDetail, type Team } from '../lib/query'
 import { Load, Segments, useTeamMap } from './Page'
 import { Sheet } from './Sheet'
 import { Table, type Column } from './Table'
-import { Logo, PlayerName } from './teams'
+import { Logo, PlayerName, Rank } from './teams'
 
 type Numbers = Omit<BoxTeam['totals'], 'percentages'>
 type Line = BoxTeam['players'][number]
@@ -31,6 +32,10 @@ export const BOX_COLUMNS: { label: string; help: string; show: (line: Numbers) =
   { label: 'TO', help: 'Turnovers', show: (l) => String(l.turnovers) },
 ]
 
+/** Leads to the team's page, if it has one. */
+const TeamCard = ({ team, ...props }: { team: Team; className: string; children: ReactNode }) =>
+  (team.division_one ? <Link to={`/teams/${team.team_id}`} {...props} /> : <div {...props} />)
+
 function Scoreboard({ game, away, home }: { game: GameDetail['game']; away: Team; home: Team }) {
   const place = [game.venue, game.city].filter(Boolean).join(', ')
   const sides = [[away, game.away_score, game.home_score], [home, game.home_score, game.away_score]] as const
@@ -41,11 +46,11 @@ function Scoreboard({ game, away, home }: { game: GameDetail['game']; away: Team
         {sides.map(([team, score, other]) => {
           const won = (score ?? 0) > (other ?? 0)
           return (
-            <Link key={team.team_id} className={`card ${won ? 'won' : 'lost'}`} to={`/teams/${team.team_id}`}>
+            <TeamCard key={team.team_id} className={`card ${won ? 'won' : 'lost'}`} team={team}>
               <Logo team={team} size={44} />
-              <span><span className="name">{team.name}</span>{won && <span className="win-badge" title="Winner">W</span>}</span>
+              <span><span className="name"><Rank team={team} />{team.name}</span>{won && <span className="win-badge" title="Winner">W</span>}</span>
               <b className="score">{score}</b>
-            </Link>
+            </TeamCard>
           )
         })}
       </div>
@@ -57,7 +62,7 @@ function Comparison({ box, teams }: { box: BoxTeam[]; teams: Team[] }) {
   const [a, b] = box.map((side) => side.totals) as [BoxTeam['totals'], BoxTeam['totals']]
   const better = (x: number | null | undefined, y: number | null | undefined, higher = true) =>
     x != null && y != null && x !== y && x > y === higher
-  const row = (label: string, x: number | null | undefined, y: number | null | undefined, show: (t: BoxTeam['totals']) => React.ReactNode, higher = true) => (
+  const row = (label: string, x: number | null | undefined, y: number | null | undefined, show: (t: BoxTeam['totals']) => ReactNode, higher = true) => (
     <tr key={label}>
       <td className={better(x, y, higher) ? 'better' : undefined}>{show(a)}</td>
       <th scope="row">{label}</th>
@@ -77,8 +82,8 @@ function Comparison({ box, teams }: { box: BoxTeam[]; teams: Team[] }) {
   )
 }
 
-const PLAYER_COLUMNS: Column<Line>[] = [
-  { key: 'player', label: 'Player', left: true, cell: (p) => <PlayerName id={p.player_id}>{p.player_name}</PlayerName> },
+const playerColumns = (team: Team): Column<Line>[] => [
+  { key: 'player', label: 'Player', left: true, cell: (p) => <PlayerName id={team.division_one ? p.player_id : null}>{p.player_name}</PlayerName> },
   ...BOX_COLUMNS.map((c) => ({ key: c.label, label: c.label, help: c.help, cell: c.show })),
 ]
 
@@ -98,7 +103,7 @@ function Details({ detail, away, home }: { detail: GameDetail; away: Team; home:
           <h3 className="sub">Box score</h3>
           <Segments label="Team" value={side} onChange={setSide}
             options={[{ value: '0', label: away.name }, { value: '1', label: home.name }]} />
-          <Table label="Box score" columns={PLAYER_COLUMNS} rows={shown.players} rowKey={(p) => p.player_id}
+          <Table label="Box score" columns={playerColumns(side === '0' ? away : home)} rows={shown.players} rowKey={(p) => p.player_id}
             footer={<tr className="total"><td className="left">Total</td>{BOX_COLUMNS.map((c) => <td key={c.label}>{c.show(shown.totals)}</td>)}</tr>} />
           {shown.did_not_play.length > 0 && <p className="note">Did not play: {shown.did_not_play.join(', ')}</p>}
           <p className="note">Totals add up the players' numbers, so rebounds and turnovers credited to the whole team are not included.</p>

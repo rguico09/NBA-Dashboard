@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link } from '../components/Link'
 import { Tipoff } from '../components/GameParts'
 import { Ago, Load, Segments, TeamSelect, Title } from '../components/Page'
 import { Logo, PlayerName } from '../components/teams'
@@ -6,6 +6,7 @@ import { fullDay, tipoffMoment, useToday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
 import { lastAndNext } from '../lib/games'
 import { injuryName, statusName, timing, type Timing } from '../lib/injuries'
+import { useLeague } from '../lib/league'
 import { useParamState } from '../lib/params'
 import { useInjuries, useMeta, usePlayers, useSchedule, useTeams, type Game, type Injury, type Team } from '../lib/query'
 import { one } from '../lib/text'
@@ -21,7 +22,7 @@ interface Listed {
   timing: Timing
 }
 
-interface Report {
+interface TeamList {
   team: Team
   players: Listed[]
   tonight?: Game
@@ -51,7 +52,7 @@ function Player({ listed }: { listed: Listed }) {
   )
 }
 
-function TeamReport({ report: { team, players, tonight }, names }: { report: Report; names: ReadonlyMap<number, string> }) {
+function TeamReport({ report: { team, players, tonight }, names }: { report: TeamList; names: ReadonlyMap<number, string> }) {
   const home = tonight?.home_id === team.team_id
   return (
     <section className="card team-report">
@@ -66,7 +67,24 @@ function TeamReport({ report: { team, players, tonight }, names }: { report: Rep
   )
 }
 
-export function Injuries() {
+export const Injuries = () => (useLeague().injuries ? <Report /> : <NoReports />)
+
+/** No feed covers who is injured across Division I. */
+function NoReports() {
+  return (
+    <div className="stack-md">
+      <Title>Availability</Title>
+      <div className="card explain">
+        <h2>College injury reports are not available</h2>
+        <p>NBA teams must publish who is out before every game. There is no such rule across college basketball. Some conferences ask for reports, but no single source covers all of Division I, so any list here would be missing most teams.</p>
+        <p>This also means win chances do not account for injured players. To see who has been playing, open a team and look at its games and averages.</p>
+        <p><Link className="text-link" to="/teams">Find a team</Link></p>
+      </div>
+    </div>
+  )
+}
+
+function Report() {
   const [params, change] = useParamState()
   const today = useToday()
   const favourites = useFavourites()
@@ -79,7 +97,7 @@ export function Injuries() {
         {(teams, injuries, averages, games, meta) => {
           const points = new Map(averages.map((p) => [p.player_id, p.stats.PPG ?? null]))
           const names = new Map(teams.map((t) => [t.team_id, t.name]))
-          const reports = teams.map((team): Report => {
+          const reports = teams.map((team): TeamList => {
             const { next } = lastAndNext(games, team.team_id, today)
             const upcoming = games.filter((g) => g.game_date >= today && !g.final && (g.home_id === team.team_id || g.away_id === team.team_id)).slice(0, 2).map((g) => g.game_date)
             return {
@@ -91,7 +109,7 @@ export function Injuries() {
                 .sort((a, b) => (b.points ?? -1) - (a.points ?? -1)),
             }
           })
-          const starts = (r: Report) => tipoffMoment(r.tonight!.tipoff_et).getTime()
+          const starts = (r: TeamList) => tipoffMoment(r.tonight!.tipoff_et).getTime()
           const mine = reports.filter((r) => favourites.has(r.team.team_id))
           // Opponents sit together, in the order the games start.
           const tonight = reports.filter((r) => r.tonight).sort((a, b) => starts(a) - starts(b) || a.tonight!.game_id - b.tonight!.game_id)

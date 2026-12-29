@@ -1,15 +1,17 @@
 import { ChevronRight } from 'lucide-react'
-import type { CSSProperties } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useState, type CSSProperties } from 'react'
+import { useSearchParams } from 'react-router'
+import { Link } from './Link'
 import { barColors } from '../lib/colors'
 import { useToday } from '../lib/dates'
 import { withParams } from '../lib/params'
 import { isSoon, outFor } from '../lib/injuries'
+import { useLeague } from '../lib/league'
 import { useInjuries, type Game, type Injury, type Team } from '../lib/query'
-import { channel } from '../lib/text'
+import { channel, shortNote } from '../lib/text'
 import { Score, Tipoff } from './GameParts'
 import type { TeamMap } from './Page'
-import { accent, Logo, record } from './teams'
+import { accent, Logo, Rank, record } from './teams'
 
 function RowTeam({ game, team, side, out }: { game: Game; team: Team; side: 'home' | 'away'; out: Injury[] }) {
   const score = game[`${side}_score`]
@@ -19,7 +21,9 @@ function RowTeam({ game, team, side, out }: { game: Game; team: Team; side: 'hom
     <>
       <Logo team={team} size={32} />
       <span className="who">
-        {game.final ? <span className="name">{team.name}</span> : <Link className="name cover" to={`/teams/${team.team_id}`}>{team.name}</Link>}
+        {game.final || !team.division_one
+          ? <span className="name"><Rank team={team} />{team.name}</span>
+          : <Link className="name cover" to={`/teams/${team.team_id}`}><Rank team={team} />{team.name}</Link>}
         <span className="record muted">
           {record(team)}
           {out.length > 0 && (
@@ -52,6 +56,7 @@ function Prediction({ chance, away, home }: { chance: number; away: Team; home: 
 /** One game across the full width: when and where to watch, who is playing, then the prediction or the box score. */
 function GameRow({ game, teams, injuries, withDate = false }: { game: Game; teams: TeamMap; injuries: Injury[]; withDate?: boolean }) {
   const [params] = useSearchParams()
+  const ncaa = useLeague().key === 'ncaa'
   const away = teams.get(game.away_id)
   const home = teams.get(game.home_id)
   if (!away || !home) return null
@@ -62,11 +67,11 @@ function GameRow({ game, teams, injuries, withDate = false }: { game: Game; team
       <div className="row-when">
         <b className={game.state === 'in' ? 'row-live' : undefined}>{pre ? <Tipoff game={game} withDate={withDate} /> : game.detail}</b>
         {!game.final && game.tv && <span className="muted tv" title={game.tv}>{channel(game.tv)}</span>}
-        {game.note?.includes('Cup') && <span className="muted tv" title={game.note}>{game.note}</span>}
+        {game.note && (ncaa || game.note.includes('Cup')) && <span className="muted tv" title={game.note}>{shortNote(game.note)}</span>}
       </div>
       <div className="row-teams">
         <RowTeam game={game} team={away} side="away" out={out(away)} />
-        <span className="row-at muted">{pre ? 'at' : '–'}</span>
+        <span className="row-at muted">{!pre ? '–' : ncaa && game.neutral ? 'vs' : 'at'}</span>
         <RowTeam game={game} team={home} side="home" out={out(home)} />
       </div>
       <div className="row-end">
@@ -81,12 +86,18 @@ function GameRow({ game, teams, injuries, withDate = false }: { game: Game; team
     : <article className={`card row${withDate ? ' dated' : ''}`}>{row}</article>
 }
 
+const ROWS_AT_ONCE = 40 // a college Saturday can have 180 games
+
 export function GameRows({ games, teams, withDate }: { games: Game[]; teams: TeamMap; withDate?: boolean }) {
   const today = useToday()
+  const [limit, setLimit] = useState(ROWS_AT_ONCE)
   const { data: injuries = [] } = useInjuries() // an extra, so the games do not wait for it
   return (
+    <>
     <div className="rows">
-      {games.map((game) => <GameRow key={game.game_id} game={game} teams={teams} withDate={withDate} injuries={isSoon(game.game_date, today) ? injuries : []} />)}
+      {games.slice(0, limit).map((game) => <GameRow key={game.game_id} game={game} teams={teams} withDate={withDate} injuries={isSoon(game.game_date, today) ? injuries : []} />)}
     </div>
+    {games.length > limit && <button className="button quiet show-all" onClick={() => setLimit(limit + ROWS_AT_ONCE)}>Show {Math.min(ROWS_AT_ONCE, games.length - limit)} more of {games.length} games</button>}
+    </>
   )
 }

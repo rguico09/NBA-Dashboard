@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { Link } from '../components/Link'
 import { PointsChart, ShotChart } from '../components/charts'
 import { BOX_COLUMNS } from '../components/GameSheet'
-import { Load, Section, useTeamMap, type TeamMap } from '../components/Page'
+import { Load, Section, TabTitle, useTeamMap, type TeamMap } from '../components/Page'
 import { Table, type Column } from '../components/Table'
 import { Logo, teamColor } from '../components/teams'
 import { shortDay } from '../lib/dates'
+import { useLeague } from '../lib/league'
 import { withParams } from '../lib/params'
 import { useMeta, usePlayer, type LogGame, type PlayerDetail } from '../lib/query'
 import { headshot, MEANINGS, one, STATS } from '../lib/text'
@@ -13,15 +15,15 @@ import { headshot, MEANINGS, one, STATS } from '../lib/text'
 const RECENT = 10
 const MAIN = ['PPG', 'RPG', 'APG']
 
-const ZONE_COLUMNS: Column<PlayerDetail['zones'][number]>[] = [
+const zoneColumns = (ncaa: boolean): Column<PlayerDetail['zones'][number]>[] => [
   { key: 'zone', label: 'Area', left: true, cell: (z) => z.zone },
   { key: 'fg', label: 'FG', help: 'Field goals made-attempted', cell: (z) => `${z.made}-${z.attempts}` },
   { key: 'pct', label: 'FG%', help: 'Field goal percentage from this area', cell: (z) => one(z.pct) },
-  { key: 'nba', label: 'NBA', help: 'League field goal percentage from this area', cell: (z) => one(z.league_pct) },
+  { key: 'league', label: ncaa ? 'Div. I' : 'NBA', help: ncaa ? 'Division I field goal percentage from this area' : 'League field goal percentage from this area', cell: (z) => one(z.league_pct) },
   { key: 'share', label: 'Shots', help: "Share of this player's shots", cell: (z) => `${z.share.toFixed(0)}%` },
 ]
 
-const opponent = (game: LogGame, teams: TeamMap) => `${game.home ? 'vs' : 'at'} ${teams.get(game.opponent_id)?.abbreviation ?? ''}`
+const opponent = (game: LogGame, teams: TeamMap) => `${game.home || (game.neutral && teams.get(game.opponent_id)?.league === 'ncaa') ? 'vs' : 'at'} ${teams.get(game.opponent_id)?.abbreviation ?? ''}`
 
 function logColumns(teams: TeamMap): Column<LogGame>[] {
   return [
@@ -44,11 +46,12 @@ function logColumns(teams: TeamMap): Column<LogGame>[] {
 
 function Hero({ player, teams }: { player: PlayerDetail; teams: TeamMap }) {
   const team = teams.get(player.team_id)
+  const ncaa = useLeague().key === 'ncaa'
   const { bio } = player
   const photo = headshot(bio?.headshot, 300)
   const facts = bio ? [
     bio.jersey && `No. ${bio.jersey}`, bio.position, bio.height, bio.weight, bio.age !== null && `Age ${bio.age}`,
-    bio.experience === null ? '' : bio.experience === 0 ? 'Rookie' : bio.experience === 1 ? '1 year in the NBA' : `${bio.experience} years in the NBA`,
+    ncaa ? bio.class_year : bio.experience === null ? '' : bio.experience === 0 ? 'Rookie' : bio.experience === 1 ? '1 year in the NBA' : `${bio.experience} years in the NBA`,
   ] : ['Not on a current roster']
   return (
     <header className="card glow hero" style={teamColor(team)}>
@@ -65,6 +68,7 @@ function Hero({ player, teams }: { player: PlayerDetail; teams: TeamMap }) {
 function Season({ player, teams }: { player: PlayerDetail; teams: TeamMap }) {
   const { data: meta } = useMeta()
   const [all, setAll] = useState(false)
+  const ncaa = useLeague().key === 'ncaa'
   const { averages, log } = player
   if (!averages) return <p className="muted">{player.name} has not played this season.</p>
   const counted = log.filter((g) => g.counts).reverse()
@@ -87,10 +91,10 @@ function Season({ player, teams }: { player: PlayerDetail; teams: TeamMap }) {
       <Section title="Shot chart">
         {player.shots.length ? (
           <div className="shots">
-            <ShotChart shots={player.shots} name={player.name} />
+            <ShotChart college={ncaa} shots={player.shots} name={player.name} />
             <div>
-              <Table label="Shooting by area" columns={ZONE_COLUMNS} rows={player.zones} rowKey={(z) => z.zone} />
-              <p className="note">Regular season only. End-of-quarter heaves are left out because they do not count as a player's attempts.</p>
+              <Table label="Shooting by area" columns={zoneColumns(ncaa)} rows={player.zones} rowKey={(z) => z.zone} />
+              <p className="note">{ncaa ? 'Shots without a recorded position are not shown. End-of-half heaves' : 'Regular season only. End-of-quarter heaves'} are left out because they do not count as a player's attempts.</p>
             </div>
           </div>
         ) : <p className="muted">No shots recorded this season.</p>}
@@ -111,7 +115,7 @@ export function Player() {
     <Load queries={[usePlayer(id)]} missing="Player not found">
       {(player) => (
         <div className="stack-lg" key={id}>
-          <title>{`${player.name} · NBA Dashboard`}</title>
+          <TabTitle>{player.name}</TabTitle>
           <Hero {...{ player, teams }} />
           <Season {...{ player, teams }} />
         </div>

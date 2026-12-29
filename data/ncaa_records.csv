@@ -1,0 +1,157 @@
+kind,record,rank,value,name,active,team,team_id,opponent,date,season,detail,as_of
+game,Points,1,72,Kevin Bradshaw,False,U.S. International,,Loyola Marymount,1991-01-05,1991,,2026-12-29
+game,Points,2,69,Pete Maravich,False,LSU,99,Alabama,1970-02-07,1970,,2026-12-29
+game,Points,3,68,Calvin Murphy,False,Niagara,315,Syracuse,1968-12-07,1969,,2026-12-29
+game,Points,4,66,Jay Handlan,False,Washington and Lee,,Furman,1951-02-17,1951,,2026-12-29
+game,Points,4,66,Pete Maravich,False,LSU,99,Tulane,1969-02-10,1969,,2026-12-29
+game,Points,4,66,Anthony Roberts,False,Oral Roberts,198,North Carolina A&T,1977-02-19,1977,,2026-12-29
+game,Points,7,65,Scott Haffner,False,Evansville,339,Dayton,1989-02-18,1989,,2026-12-29
+game,Points,7,65,Anthony Roberts,False,Oral Roberts,198,Oregon,1977-03-09,1977,,2026-12-29
+game,Points,9,64,Pete Maravich,False,LSU,99,Kentucky,1970-02-21,1970,,2026-12-29
+game,Points,10,63,Hersey Hawkins,False,Bradley,71,Detroit,1988-02-22,1988,,2026-12-29
+game,Points,10,63,Johnny Neumann,False,Ole Miss,145,LSU,1971-01-30,1971,,2026-12-29
+game,Points,10,63,Ryan Toolson,False,Utah Valley,3084,Chicago State,2009-01-29,2009,,2026-12-29
+game,Points,13,62,Darrell Floyd,False,Furman,231,The Citadel,1956-01-14,1956,,2026-12-29
+game,Points,13,62,Askia Jones,False,Kansas State,2306,Fresno State,1994-03-24,1994,,2026-12-29
+game,Points,13,62,Oscar Robertson,False,Cincinnati,2132,North Texas,1960-02-06,1960,,2026-12-29
+game,Rebounds,1,51,Bill Chambers,False,William & Mary,2729,Virginia,1953-02-14,1953,,2026-12-29
+game,Rebounds,2,43,Charlie Slack,False,Marshall,276,Morris Harvey,1954-01-12,1954,,2026-12-29
+game,Rebounds,3,42,Tom Heinsohn,False,Holy Cross,107,Boston College,1955-03-01,1955,,2026-12-29
+game,Rebounds,4,40,Art Quimby,False,Connecticut,41,Boston University,1955-01-11,1955,,2026-12-29
+game,Rebounds,4,40,John Tresvant,False,Seattle,2547,Montana,1963-02-08,1963,,2026-12-29
+game,Rebounds,6,39,Dave DeBusschere,False,Detroit,2174,Central Michigan,1960-01-30,1960,,2026-12-29
+game,Rebounds,6,39,Maurice Stokes,False,Saint Francis (PA),,John Carroll,1955-01-28,1955,,2026-12-29
+game,Rebounds,6,39,Keith Swagerty,False,Pacific,279,UC Santa Barbara,1965-03-05,1965,,2026-12-29
+game,Rebounds,9,38,Steve Hamilton,False,Morehead State,2413,Florida State,1957-01-02,1957,,2026-12-29
+game,Rebounds,9,38,Jerry Koch,False,Saint Louis,139,Bradley,1954-03-05,1954,,2026-12-29
+game,Rebounds,9,38,Paul Silas,False,Creighton,156,Centenary,1962-02-19,1962,,2026-12-29
+game,Rebounds,9,38,Charlie Tyra,False,Louisville,97,Canisius,1955-12-10,1956,,2026-12-29
+game,Rebounds,9,38,Tommy Woods,False,East Tennessee State,2193,Middle Tennessee,1965-03-01,1965,,2026-12-29
+game,Assists,1,24,Cameron Parker,False,Sacred Heart,2529,Pine Manor,2019-12-01,2020,,2026-12-29
+game,Assists,2,22,Sherman Douglas,False,Syracuse,183,Providence,1989-01-28,1989,,2026-12-29
+game,Assists,2,22,Tony Fairley,False,Charleston Southern,2127,Armstrong Atlantic,1987-02-09,1987,,2026-12-29
+game,Assists,2,22,Avery Johnson,False,Southern,2582,Texas Southern,1988-01-25,1988,,2026-12-29
+game,Assists,2,22,Trae Young,False,Oklahoma,201,Northwestern State,2017-12-19,2018,,2026-12-29
+game,Assists,6,21,Avery Johnson,False,Southern,2582,Alabama State,1988-01-16,1988,,2026-12-29
+game,Assists,6,21,Anthony Manuel,False,Bradley,71,UC Irvine,1987-12-19,1988,,2026-12-29
+game,Assists,6,21,Kelvin Scarborough,False,New Mexico,167,Hawaiʻi,1987-02-13,1987,,2026-12-29
+game,Assists,6,21,Mark Wade,False,UNLV,2439,Navy,1986-12-29,1987,,2026-12-29
+game,Assists,10,20,Brandon Brooks,False,Alabama State,2011,Jackson State,2008-03-08,2008,,2026-12-29
+game,Assists,10,20,Mateen Cleaves,False,Michigan State,127,Michigan,2000-03-04,2000,,2026-12-29
+game,Assists,10,20,Yuri Collins,False,Saint Louis,139,Tennessee State,2022-11-30,2023,,2026-12-29
+game,Assists,10,20,Chris Corchiani,False,NC State,152,Maryland,1991-02-27,1991,,2026-12-29
+game,Assists,10,20,Sam Crawford,False,New Mexico State,166,Sam Houston State,1992-12-21,1993,,2026-12-29
+game,Assists,10,20,Howard Evans,False,Temple,218,Villanova,1988-02-10,1988,,2026-12-29
+game,Assists,10,20,Dana Harris,False,UMBC,2378,St. Mary's (MD),1992-12-12,1993,,2026-12-29
+game,Assists,10,20,Drew Henderson,False,Fairfield,2217,Loyola (MD),1992-01-25,1992,,2026-12-29
+game,Assists,10,20,Avery Johnson,False,Southern,2582,Texas Southern,1987-03-06,1987,,2026-12-29
+game,Assists,10,20,Avery Johnson,False,Southern,2582,Mississippi Valley State,1988-02-08,1988,,2026-12-29
+game,Assists,10,20,James Johnson,False,Middle Tennessee,2393,Freed-Hardeman,1986-01-02,1986,,2026-12-29
+game,Assists,10,20,Grayson Marshall,False,Clemson,228,Maryland Eastern Shore,1985-11-25,1986,,2026-12-29
+game,Assists,10,20,Sean Newman Jr.,False,Louisiana Tech,2348,Rust,2024-12-21,2025,,2026-12-29
+game,Assists,10,20,Cameron Parker,False,Montana,149,SAGU AIC,2021-12-13,2022,,2026-12-29
+game,Assists,10,20,Jasper Walker,False,Saint Peter's,2612,Holy Cross,1989-02-11,1989,,2026-12-29
+game,Assists,10,20,Ray Washington,False,Nicholls,2447,McNeese,1995-01-28,1995,,2026-12-29
+game,Steals,1,13,Mookie Blaylock,False,Oklahoma,201,Centenary,1987-12-12,1988,,2026-12-29
+game,Steals,1,13,Mookie Blaylock,False,Oklahoma,201,Loyola Marymount,1988-12-17,1989,,2026-12-29
+game,Steals,3,12,Greedy Daniels,False,TCU,2628,Arkansas-Pine Bluff,2000-12-30,2001,,2026-12-29
+game,Steals,3,12,Richard Duncan,False,Middle Tennessee,2393,Eastern Kentucky,1999-02-20,1999,,2026-12-29
+game,Steals,3,12,Terry Evans,False,Oklahoma,201,Florida A&M,1993-01-27,1993,,2026-12-29
+game,Steals,3,12,Carldell Johnson,False,UAB,5,South Carolina State,2005-11-27,2006,,2026-12-29
+game,Steals,3,12,Jehiel Lewis,False,Navy,2426,Bucknell,2002-01-12,2002,,2026-12-29
+game,Steals,3,12,Kenny Robertson,False,Cleveland State,325,Wagner,1988-12-03,1989,,2026-12-29
+game,Steals,9,11,Ron Arnold,False,St. Francis (NY),,Mount St. Mary's,1993-02-04,1993,,2026-12-29
+game,Steals,9,11,Darron Brittman,False,Chicago State,2130,McKendree,1986-01-24,1986,,2026-12-29
+game,Steals,9,11,Darron Brittman,False,Chicago State,2130,Saint Xavier,1986-02-08,1986,,2026-12-29
+game,Steals,9,11,Travis Demanby,False,Fresno State,278,Oklahoma State,2002-02-10,2002,,2026-12-29
+game,Steals,9,11,Tyus Edney,False,UCLA,26,George Mason,1994-12-22,1995,,2026-12-29
+game,Steals,9,11,Travis Holmes,False,VMI,2678,Bridgewater (VA),2007-01-18,2007,,2026-12-29
+game,Steals,9,11,Philip Huyler,False,Florida Atlantic,2226,Campbell,1997-01-18,1997,,2026-12-29
+game,Steals,9,11,Ellis Jefferson,False,Lamar,2320,Northwestern State,2019-12-21,2020,,2026-12-29
+game,Steals,9,11,Marty Johnson,False,Towson,119,Bucknell,1988-02-17,1988,,2026-12-29
+game,Steals,9,11,John Linehan,False,Providence,2507,Rutgers,2002-01-02,2002,,2026-12-29
+game,Steals,9,11,Mark Macon,False,Temple,218,Notre Dame,1989-01-29,1989,,2026-12-29
+game,Steals,9,11,Drew Schifino,False,West Virginia,277,Arkansas-Monticello,2001-12-01,2002,,2026-12-29
+game,Steals,9,11,Carl Thomas,False,Eastern Michigan,2199,Chicago State,1991-02-20,1991,,2026-12-29
+game,Steals,9,11,Chris Thomas,False,Notre Dame,87,New Hampshire,2001-11-16,2002,,2026-12-29
+game,Steals,9,11,Ali Ton,False,Davidson,2166,Tufts,1997-11-29,1998,,2026-12-29
+game,Steals,9,11,Aldwin Ware,False,Florida A&M,50,Tuskegee,1988-02-24,1988,,2026-12-29
+game,Blocks,1,16,Mickell Gladness,False,Alabama A&M,2010,Texas Southern,2007-02-24,2007,,2026-12-29
+game,Blocks,2,14,Shawn Bradley,False,BYU,252,Eastern Kentucky,1990-12-07,1991,,2026-12-29
+game,Blocks,2,14,Darrius Garrett,False,Richmond,257,Massachusetts,2010-01-13,2010,,2026-12-29
+game,Blocks,2,14,David Robinson,False,Navy,2426,UNC Wilmington,1986-01-04,1986,,2026-12-29
+game,Blocks,2,14,Roy Rogers,False,Alabama,333,Georgia,1996-02-10,1996,,2026-12-29
+game,Blocks,2,14,Loren Woods,False,Arizona,12,Oregon,2000-02-03,2000,,2026-12-29
+game,Blocks,7,13,Joel Anthony,False,UNLV,2439,TCU,2007-02-07,2007,,2026-12-29
+game,Blocks,7,13,Keith Closs,False,Central Connecticut,2115,Saint Francis (PA),1994-12-21,1995,,2026-12-29
+game,Blocks,7,13,Kyle Davis,False,Auburn,2,Miami (Florida),2001-03-14,2001,,2026-12-29
+game,Blocks,7,13,Adrian Diaz,False,FIU,2229,UAB,2015-03-07,2015,,2026-12-29
+game,Blocks,7,13,D'or Fischer,False,Northwestern State,2466,Texas State,2001-01-22,2001,,2026-12-29
+game,Blocks,7,13,Deng Gai,False,Fairfield,2217,Siena,2005-01-22,2005,,2026-12-29
+game,Blocks,7,13,Mickell Gladness,False,Alabama A&M,2010,Prairie View A&M,2007-02-26,2007,,2026-12-29
+game,Blocks,7,13,Anthony King,False,Miami (Florida),2390,Florida A&M,2004-11-29,2005,,2026-12-29
+game,Blocks,7,13,Jim McIlvaine,False,Marquette,269,Northeastern Illinois,1992-12-09,1993,,2026-12-29
+game,Blocks,7,13,Wojciech Myrda,False,Louisiana-Monroe,2433,UTSA,2002-01-17,2002,,2026-12-29
+game,Blocks,7,13,Kevin Roberson,False,Vermont,261,New Hampshire,1992-01-09,1992,,2026-12-29
+game,Blocks,7,13,Hassan Whiteside,False,Marshall,276,UCF,2010-02-27,2010,,2026-12-29
+game,Blocks,7,13,Sean Williams,False,Boston College,103,Duquesne,2006-12-28,2007,,2026-12-29
+career,Points,1,3667,Pete Maravich,False,LSU,99,,,,83 games · 44.2 per game,2026-12-29
+career,Points,2,3664,Antoine Davis,False,Detroit Mercy,2174,,,,144 games · 25.4 per game,2026-12-29
+career,Points,3,3249,Freeman Williams,False,Portland State,2502,,,,106 games · 30.7 per game,2026-12-29
+career,Points,4,3225,Chris Clemons,False,Campbell,2097,,,,130 games · 24.8 per game,2026-12-29
+career,Points,5,3217,Lionel Simmons,False,La Salle,2325,,,,131 games · 24.6 per game,2026-12-29
+career,Points,6,3165,Alphonso Ford,False,Mississippi Valley State,2400,,,,109 games · 29.0 per game,2026-12-29
+career,Points,7,3150,Doug McDermott,False,Creighton,156,,,,145 games · 21.7 per game,2026-12-29
+career,Points,8,3131,Max Abmas,False,Oral Roberts / Texas,251,,,,157 games · 19.9 per game,2026-12-29
+career,Points,9,3067,Mike Daum,False,South Dakota State,2571,,,,137 games · 22.4 per game,2026-12-29
+career,Points,10,3066,Harry Kelly,False,Texas Southern,2640,,,,110 games · 27.9 per game,2026-12-29
+career,Rebounds,1,2201,Tom Gola,False,La Salle,2325,,,,118 games · 18.7 per game,2026-12-29
+career,Rebounds,2,2030,Joe Holup,False,George Washington,45,,,,104 games · 19.5 per game,2026-12-29
+career,Rebounds,3,1916,Charlie Slack,False,Marshall,276,,,,88 games · 21.8 per game,2026-12-29
+career,Rebounds,4,1884,Ed Conlin,False,Fordham,2230,,,,102 games · 18.5 per game,2026-12-29
+career,Rebounds,5,1820,Robert Parish,False,Centenary,,,,,108 games · 16.9 per game,2026-12-29
+career,Rebounds,6,1802,Dickie Hemric,False,Wake Forest,154,,,,104 games · 17.3 per game,2026-12-29
+career,Rebounds,7,1751,Paul Silas,False,Creighton,156,,,,81 games · 21.6 per game,2026-12-29
+career,Rebounds,8,1716,Art Quimby,False,UConn,41,,,,80 games · 21.4 per game,2026-12-29
+career,Rebounds,9,1715,Armando Bacot,False,North Carolina,153,,,,169 games · 10.1 per game,2026-12-29
+career,Rebounds,10,1694,Norchad Omier,False,Arkansas State / Miami (Florida) / Baylor,239,,,,155 games · 10.9 per game,2026-12-29
+career,Assists,1,1103,Braden Smith,False,Purdue,2509,,,,149 games · 7.4 per game,2026-12-29
+career,Assists,2,1076,Bobby Hurley,False,Duke,150,,,,140 games · 7.7 per game,2026-12-29
+career,Assists,3,1038,Chris Corchiani,False,NC State,152,,,,124 games · 8.4 per game,2026-12-29
+career,Assists,4,1030,Ed Cota,False,North Carolina,153,,,,138 games · 7.5 per game,2026-12-29
+career,Assists,5,1009,Jason Brickman,False,LIU Brooklyn,112358,,,,130 games · 7.8 per game,2026-12-29
+career,Assists,6,983,Keith Jennings,False,East Tennessee State,2193,,,,127 games · 7.7 per game,2026-12-29
+career,Assists,7,972,Steve Blake,False,Maryland,120,,,,138 games · 7.0 per game,2026-12-29
+career,Assists,8,960,Sherman Douglas,False,Syracuse,183,,,,138 games · 7.0 per game,2026-12-29
+career,Assists,9,956,Tony Miller,False,Marquette,269,,,,123 games · 7.8 per game,2026-12-29
+career,Assists,10,954,Aaron Miles,False,Kansas,2305,,,,138 games · 6.9 per game,2026-12-29
+career,Steals,1,466,Jacob Gilyard,False,Richmond,257,,,,154 games · 3.0 per game,2026-12-29
+career,Steals,2,385,John Linehan,False,Providence,2507,,,,122 games · 3.2 per game,2026-12-29
+career,Steals,3,376,Eric Murdock,False,Providence,2507,,,,117 games · 3.2 per game,2026-12-29
+career,Steals,4,374,Brianté Weber,False,VCU,2670,,,,127 games · 2.9 per game,2026-12-29
+career,Steals,5,365,Pepe Sánchez,False,Temple,218,,,,116 games · 3.1 per game,2026-12-29
+career,Steals,6,353,Cookie Belcher,False,Nebraska,158,,,,131 games · 2.7 per game,2026-12-29
+career,Steals,7,349,Kevin Braswell,False,Georgetown,46,,,,128 games · 2.7 per game,2026-12-29
+career,Steals,8,347,Bonzi Wells,False,Ball State,2050,,,,116 games · 3.0 per game,2026-12-29
+career,Steals,9,346,Obie Trotter,False,Alabama A&M,2010,,,,114 games · 3.0 per game,2026-12-29
+career,Steals,10,345,Laquincy Rideau,False,Gardner-Webb / South Florida,58,,,,132 games · 2.6 per game,2026-12-29
+career,Blocks,1,564,Jarvis Varnado,False,Mississippi State,344,,,,141 games · 4.0 per game,2026-12-29
+career,Blocks,2,535,Wojciech Myrda,False,Louisiana-Monroe,2433,,,,115 games · 4.7 per game,2026-12-29
+career,Blocks,3,492,Adonal Foyle,False,Colgate,2142,,,,87 games · 5.7 per game,2026-12-29
+career,Blocks,4,481,Tim Duncan,False,Wake Forest,154,,,,128 games · 3.8 per game,2026-12-29
+career,Blocks,5,456,William Mosley,False,Northwestern State,2466,,,,124 games · 3.7 per game,2026-12-29
+career,Blocks,6,453,Alonzo Mourning,False,Georgetown,46,,,,120 games · 3.8 per game,2026-12-29
+career,Blocks,7,452,Tarvis Williams,False,Hampton,2261,,,,114 games · 4.0 per game,2026-12-29
+career,Blocks,8,444,Ken Johnson,False,Ohio State,194,,,,127 games · 3.5 per game,2026-12-29
+career,Blocks,9,443,Shawn James,False,Northeastern / Duquesne,2184,,,,83 games · 5.3 per game,2026-12-29
+career,Blocks,10,442,Deng Gai,False,Fairfield,2217,,,,100 games · 4.4 per game,2026-12-29
+career,Three-pointers,1,588,Antoine Davis,False,Detroit Mercy,2174,,,,144 games · 4.1 per game,2026-12-29
+career,Three-pointers,2,528,Darius McGhee,False,Liberty,2335,,,,168 games · 3.1 per game,2026-12-29
+career,Three-pointers,3,512,Max Abmas,False,Oral Roberts / Texas,251,,,,157 games · 3.3 per game,2026-12-29
+career,Three-pointers,4,509,Fletcher Magee,False,Wofford,2747,,,,134 games · 3.8 per game,2026-12-29
+career,Three-pointers,5,504,Travis Bader,False,Oakland,2473,,,,137 games · 3.7 per game,2026-12-29
+career,Three-pointers,6,463,Kamdyn Curfman,False,VMI / Marshall,276,,,,155 games · 3.0 per game,2026-12-29
+career,Three-pointers,7,460,Cameron Tyson,False,Idaho / Houston / Seattle,2547,,,,146 games · 3.2 per game,2026-12-29
+career,Three-pointers,8,457,JJ Redick,False,Duke,150,,,,139 games · 3.3 per game,2026-12-29
+career,Three-pointers,9,455,Jordan Bohannon,False,Iowa,2294,,,,179 games · 2.5 per game,2026-12-29
+career,Three-pointers,10,450,David Holston,False,Chicago State,2130,,,,119 games · 3.8 per game,2026-12-29

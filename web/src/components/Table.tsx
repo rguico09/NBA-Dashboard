@@ -1,5 +1,6 @@
 import { Fragment, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { leaguePath, useLeague } from '../lib/league'
 
 export interface Column<T> {
   key: string
@@ -53,7 +54,9 @@ function compare(a: number | string | null, b: number | string | null, descendin
 /** Opens a row's page on a click anywhere in it that is not on something else to press. */
 export function useRowLink() {
   const navigate = useNavigate()
-  return (event: MouseEvent, path: string) => {
+  const league = useLeague()
+  return (event: MouseEvent, to: string) => {
+    const path = leaguePath(league, to)
     if ((event.target as Element).closest('a, button, label') || window.getSelection()?.toString()) return
     if (event.metaKey || event.ctrlKey) window.open(path, '_blank', 'noopener')
     else navigate(path)

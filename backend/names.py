@@ -47,3 +47,9 @@ def badge(team):
     A player traded mid-season has several teams, "A / B", and the last one counts.
     """
     return FORMER_CODES.get(team.split(" / ")[-1])
+
+
+def initials(team):
+    """A short badge for a college without a logo here: "CCNY" stays, "Holy Cross" is "HC"."""
+    words = [w for w in team.replace("(", " ").replace(")", " ").split() if w[0].isupper()]
+    return team if team.isupper() and len(team) <= 4 else "".join(w[0] for w in words)[:3] if len(words) > 1 else team[:3].upper()

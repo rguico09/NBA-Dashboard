@@ -16,6 +16,9 @@ export const dashed = (value: string) => value.replace(/(\d)-(?=\d)/g, '$1–')
 /** A broadcaster short enough for a game card. */
 export const channel = (tv: string) => tv.replace(/^NBA League Pass$/, 'League Pass')
 
+/** A game's note in short: "NCAA Men's Basketball Championship - East Region - 1st Round" -> "East Region · 1st Round". */
+export const shortNote = (note: string) => note.replace(/^(NCAA )?Men's Basketball Championship - /, '').replace(/ - /g, ' · ')
+
 /** Lower case with accents and punctuation removed, so "jokic" finds "Jokić". */
 export const plain = (value: string) => value.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').toLowerCase()
 

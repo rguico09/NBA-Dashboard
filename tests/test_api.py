@@ -5,7 +5,8 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import data, sync
+from backend import sync
+from backend.leagues import NBA
 from backend.logic import DIVISIONS
 from backend.main import app
 
@@ -71,7 +72,7 @@ def api(tmp_path, monkeypatch):
     monkeypatch.delenv("VERCEL_GIT_REPO_OWNER", raising=False)
     path = tmp_path / "dashboard.db"
     write_database(path)
-    monkeypatch.setattr(data, "DB_PATH", path)
+    monkeypatch.setattr(NBA, "db_path", path)
     client = TestClient(app)
 
     def get(route, status=200):
@@ -232,11 +233,11 @@ def published(api, tmp_path, monkeypatch):
     conn.commit()
     conn.close()
     monkeypatch.setenv("DATA_URL", source.as_uri())
-    monkeypatch.setattr(sync, "DOWNLOADED", tmp_path / "downloaded.db")
-    monkeypatch.setattr(sync, "MINIMUM_ROWS", {"teams": 30, "games": 1})
+    monkeypatch.setattr(NBA.source, "downloaded", tmp_path / "downloaded.db")
+    monkeypatch.setattr(NBA.source, "minimum_rows", {"teams": 30, "games": 1})
     monkeypatch.setattr(sync, "CHECK_SECONDS", 0)
-    monkeypatch.setattr(sync, "_last_check", None)
-    monkeypatch.setattr(sync, "_etag", None)
+    monkeypatch.setattr(NBA.source, "_last_check", None)
+    monkeypatch.setattr(NBA.source, "_etag", None)
     return source
 
 

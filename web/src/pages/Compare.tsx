@@ -1,12 +1,13 @@
 import { ArrowLeftRight } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Link } from 'react-router'
+import { Link } from '../components/Link'
 import { Load, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { PlayerPicker } from '../components/PlayerPicker'
 import { accent, Logo, record } from '../components/teams'
 import { barColors } from '../lib/colors'
+import { useLeague } from '../lib/league'
 import { useParamState } from '../lib/params'
-import { leagueBest, per36, positionName, SCALE_MINUTES, statOf } from '../lib/players'
+import { leagueBest, perMinutes, positionName, SCALE_MINUTES, statOf } from '../lib/players'
 import { useLeaders, usePlayer, usePlayers, type Leaders, type PlayerAverages } from '../lib/query'
 import { MEANINGS, one } from '../lib/text'
 
@@ -17,21 +18,21 @@ const GROUPS = [
   { name: 'Shooting', stats: [['FG%', 'Field goal %'], ['3P%', 'Three-point %'], ['FT%', 'Free throw %']] },
 ] as const
 
-const MODES = [{ value: 'game', label: 'Per game' }, { value: '36', label: 'Per 36 minutes' }] as const
-type Mode = (typeof MODES)[number]['value']
+type Mode = 'game' | 'minutes'
 
 interface RowProps {
   stat: string
   label: string
   a: PlayerAverages
   b: PlayerAverages
-  by36: boolean
+  /** Minutes to show the numbers over, or null for per game. */
+  over: number | null
   /** The value that fills a bar. */
   full: number
 }
 
-function Row({ stat, label, a, b, by36, full }: RowProps) {
-  const value = (p: PlayerAverages) => (by36 ? per36(p, stat) : statOf(p, stat))
+function Row({ stat, label, a, b, over, full }: RowProps) {
+  const value = (p: PlayerAverages) => (over ? perMinutes(p, stat, over) : statOf(p, stat))
   const [first, second] = [value(a), value(b)]
   // Numbers that look the same are a tie, whatever their hidden decimals say.
   const decided = first !== null && second !== null && one(first) !== one(second)
@@ -48,7 +49,7 @@ function Row({ stat, label, a, b, by36, full }: RowProps) {
   return (
     <tr>
       {cells('a', a, first)}
-      <th scope="row"><abbr title={by36 ? MEANINGS[stat]!.replace('per game', 'per 36 minutes') : MEANINGS[stat]}>{label}</abbr></th>
+      <th scope="row"><abbr title={over ? MEANINGS[stat]!.replace('per game', `per ${over} minutes`) : MEANINGS[stat]}>{label}</abbr></th>
       {cells('b', b, second).reverse()}
     </tr>
   )
@@ -99,7 +100,8 @@ function Comparison({ players, points, shooting, teams }: ComparisonProps) {
   const a = asked('a') ?? other(asked('b'))
   const second = asked('b')
   const b = second && second !== a ? second : other(a)
-  const by36 = params.get('per') === '36'
+  const { minutes } = useLeague()
+  const over = params.get('per') === String(minutes) ? minutes : null
   const [idA, idB] = [a?.player_id, b?.player_id]
 
   // The address always names both players, so it can be saved or sent as it is.
@@ -122,7 +124,7 @@ function Comparison({ players, points, shooting, teams }: ComparisonProps) {
   const [colorA, colorB] = barColors(accent(teamA), accent(teamB))
   const full = (stat: string) => {
     const leaders = shooting.find((l) => l.stat === stat)
-    return leaders ? leaders.players[0]?.stats[stat] ?? 0 : leagueBest(players, stat, points.min_games, by36)
+    return leaders ? leaders.players[0]?.stats[stat] ?? 0 : leagueBest(players, stat, points.min_games, over)
   }
   return (
     <div className="versus-page" style={{ '--a': colorA, '--b': colorB } as CSSProperties}>
@@ -139,7 +141,8 @@ function Comparison({ players, points, shooting, teams }: ComparisonProps) {
         </button>
         <Side player={b} other={a} {...{ players, teams }} onPick={(p) => change({ a: a.player_id, b: p.player_id }, true)} />
       </header>
-      <Segments<Mode> label="Numbers shown" options={MODES} value={by36 ? '36' : 'game'} onChange={(mode) => change({ per: mode === '36' ? mode : null }, true)} />
+      <Segments<Mode> label="Numbers shown" options={[{ value: 'game', label: 'Per game' }, { value: 'minutes', label: `Per ${minutes} minutes` }]}
+        value={over ? 'minutes' : 'game'} onChange={(mode) => change({ per: mode === 'minutes' ? minutes : null }, true)} />
       <table className="compare-table">
         <colgroup><col className="value" /><col /><col className="label" /><col /><col className="value" /></colgroup>
         <thead className="visually-hidden"><tr><th>{a.player_name}</th><td /><th>Stat</th><td /><th>{b.player_name}</th></tr></thead>
@@ -147,13 +150,13 @@ function Comparison({ players, points, shooting, teams }: ComparisonProps) {
           {GROUPS.map((group) => (
             <Fragment key={group.name}>
               <tr className="stat-group"><th colSpan={5} scope="colgroup">{group.name}</th></tr>
-              {group.stats.map(([stat, label]) => <Row key={stat} {...{ stat, label, a, b, by36 }} full={full(stat)} />)}
+              {group.stats.map(([stat, label]) => <Row key={stat} {...{ stat, label, a, b, over }} full={full(stat)} />)}
             </Fragment>
           ))}
         </tbody>
       </table>
       <p className="note">
-        A full bar is the highest in the league among players with at least {points.min_games} games{by36 && ` and ${SCALE_MINUTES} minutes a game`}, and enough
+        A full bar is the highest in the league among players with at least {points.min_games} games{over && ` and ${SCALE_MINUTES} minutes a game`}, and enough
         makes for the percentages. The better number has its team's colour. For turnovers, that is the lower one.
       </p>
     </div>

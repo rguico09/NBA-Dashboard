@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
+import { Link } from '../components/Link'
 import { Load, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Crest, PlayerName, teamColor } from '../components/teams'
 import { longDate, shiftDays, shortDate, shortDay, useToday } from '../lib/dates'

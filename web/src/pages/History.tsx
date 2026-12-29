@@ -1,19 +1,21 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useLayoutEffect, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link } from '../components/Link'
 import { Load, Section, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Crest, PlayerName, teamColor } from '../components/teams'
 import { ChampionsByYear, FindTeam } from '../components/ChampionsByYear'
 import { TitlesByTeam } from '../components/TitlesByTeam'
-import { SORTS } from '../lib/champions'
+import { decider, SORTS } from '../lib/champions'
+import { useLeague } from '../lib/league'
 import { useParamState } from '../lib/params'
-import { seasonPages, SOURCES, wikipedia } from '../lib/wikipedia'
+import { collegePages, seasonPages, SOURCES, wikipedia } from '../lib/wikipedia'
 import { useHistory, useTeams, type Award, type History as HistoryData, type HistorySeason, type Winner } from '../lib/query'
 
 const VIEWS = [{ value: 'season', label: 'By season' }, { value: 'champions', label: 'Champions' }] as const
 const ORDERS = [{ value: 'year', label: 'By year' }, { value: 'team', label: 'By team' }] as const
 type View = (typeof VIEWS)[number]['value']
-const MAJOR = new Set(['MVP', 'Finals MVP'])
+
+const useMajor = () => new Set(useLeague().finals.awards.map((a) => a.key))
 
 function Source({ page, children }: { page: string; children: string }) {
   return <a href={wikipedia(page)} target="_blank" rel="noreferrer">{children}</a>
@@ -53,7 +55,7 @@ function AwardCard({ award, teams, major = false }: { award: Award; teams: TeamM
       {award.winners.map((w) => (
         <div key={w.name} className="award-winner">
           <Person winner={w} teams={teams} size={major ? 72 : 36} />
-          <Stat detail={w.detail} label={award.key === 'Finals MVP' ? 'PPG in the Finals' : undefined} />
+          {w.detail && <Stat detail={w.detail} label={award.key === 'Finals MVP' ? 'PPG in the Finals' : undefined} />}
         </div>
       ))}
     </div>
@@ -61,9 +63,10 @@ function AwardCard({ award, teams, major = false }: { award: Award; teams: TeamM
 }
 
 function Awards({ awards, teams }: { awards: Award[]; teams: TeamMap }) {
+  const leading = useMajor()
   if (!awards.length) return <p className="muted">None of these awards existed yet.</p>
-  const major = awards.filter((a) => MAJOR.has(a.key))
-  const others = awards.filter((a) => !MAJOR.has(a.key))
+  const major = awards.filter((a) => leading.has(a.key))
+  const others = awards.filter((a) => !leading.has(a.key))
   return (
     <div className="stack">
       {major.length > 0 && <div className="majors">{major.map((a) => <AwardCard key={a.key} award={a} teams={teams} major />)}</div>}
@@ -138,7 +141,12 @@ function SeasonPicker({ data, season, onSeason }: { data: HistoryData; season: H
 
 function SeasonView({ season, teams }: { season: HistorySeason; teams: TeamMap }) {
   const { champion, runner_up: runnerUp } = season
-  const pages = seasonPages(season.season)
+  const { key, the, finals } = useLeague()
+  const ncaa = key === 'ncaa'
+  const pages = (ncaa ? collegePages : seasonPages)(season.season)
+  const [first, second] = decider(season)
+  const overtimes = ncaa ? season.games[0]?.overtimes : 0
+  const about = (side: HistorySeason['champion']) => [side.seed && `No. ${side.seed} seed`, side.coach && `Coach ${side.coach}`].filter(Boolean).join(' · ')
   return (
     <>
       <div className="finals-result" style={teamColor(teams.get(champion.team_id ?? 0))}>
@@ -147,39 +155,41 @@ function SeasonView({ season, teams }: { season: HistorySeason; teams: TeamMap }
           <div className="who">
             <p className="tag">{season.label} champions</p>
             <h2><TeamLink id={champion.team_id}>{champion.name}</TeamLink></h2>
-            <p>{season.title_number === 1 ? 'First title in franchise history' : `Franchise title No. ${season.title_number}`}</p>
-            <p className="muted">No. {champion.seed} seed · Coach {champion.coach}</p>
+            <p>{season.vacated ? 'Title later vacated by the NCAA' : season.title_number === 1 ? `First title in ${finals.club} history` : `${finals.club[0]!.toUpperCase()}${finals.club.slice(1)} title No. ${season.title_number}`}</p>
+            <p className="muted">{about(champion)}</p>
           </div>
           <div className="final">
-            <b>{season.wins}–{season.losses}</b>
+            <b>{first}–{second}</b>
             <Crest badge={runnerUp.badge} team={teams.get(runnerUp.team_id ?? 0)} size={44} />
             <div className="who">
-              <p>over the <TeamLink id={runnerUp.team_id}>{runnerUp.name}</TeamLink></p>
-              <p className="muted">No. {runnerUp.seed} seed · Coach {runnerUp.coach}</p>
+              <p>over {the}<TeamLink id={runnerUp.team_id}>{runnerUp.name}</TeamLink>{!!overtimes && ` in ${overtimes > 1 ? `${overtimes} overtimes` : 'overtime'}`}</p>
+              <p className="muted">{about(runnerUp)}</p>
             </div>
           </div>
         </div>
-        <FinalsGames season={season} />
+        {!ncaa && <FinalsGames season={season} />}
       </div>
       <p className="season-links">
         {season.note && <span className="muted">{season.note}</span>}
         <span>
           <span className="muted">Wikipedia:</span>
-          <Source page={pages.season}>Final standings</Source>
-          <Source page={pages.playoffs}>Playoff bracket</Source>
-          <Source page={pages.finals}>Finals</Source>
+          <Source page={pages.season}>{ncaa ? 'Season' : 'Final standings'}</Source>
+          <Source page={pages.playoffs}>{ncaa ? 'Tournament' : 'Playoff bracket'}</Source>
+          <Source page={pages.finals}>{ncaa ? 'Title game' : 'Finals'}</Source>
         </span>
       </p>
       <Section title="Awards"><Awards awards={season.awards} teams={teams} /></Section>
-      <Section title="Statistical leaders">
+      {season.leaders.length > 0 && <Section title="Statistical leaders">
         <div className="leading-cards">{season.leaders.map((l) => <Leader key={l.key} leader={l} teams={teams} />)}</div>
-        {season.season < 1970 && <p className="note">Before 1969-70, leaders were decided by season totals, not per-game averages.</p>}
-      </Section>
+        {!ncaa && season.season < 1970 && <p className="note">Before 1969-70, leaders were decided by season totals, not per-game averages.</p>}
+      </Section>}
     </>
   )
 }
 
 export function History() {
+  const { key } = useLeague()
+  const sources = SOURCES[key]
   const [params, change] = useParamState()
   const teams = useTeamMap()
   const oldLink = params.get('view') === 'titles' // from when this was a tab of its own
@@ -202,7 +212,7 @@ export function History() {
             {byTeam && (
               <label className="sort-by"><span className="muted">Sort by</span>
                 <select value={sort} onChange={(event) => change({ sort: event.target.value === 'titles' ? null : event.target.value }, true)}>
-                  {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  {SORTS.map((o) => <option key={o.value} value={o.value}>{key === 'ncaa' ? o.label.replace('Finals', 'Title game') : o.label}</option>)}
                 </select>
               </label>
             )}
@@ -217,10 +227,12 @@ export function History() {
         }}
       </Load>
       <p className="note sources">
-        Source: Wikipedia’s lists of {SOURCES.map(([label, page], i) => (
-          <span key={page}>{i === SOURCES.length - 1 && 'and '}<Source page={page}>{label}</Source>{i < SOURCES.length - 1 ? ', ' : '. '}</span>
+        Source: Wikipedia’s lists of {sources.map(([label, page], i) => (
+          <span key={page}>{i === sources.length - 1 && 'and '}<Source page={page}>{label}</Source>{i < sources.length - 1 ? ', ' : '. '}</span>
         ))}
-        Team and player names are from the time. Names teams no longer use have a badge in place of a logo.
+        {key === 'ncaa'
+          ? 'The 2020 tournament was cancelled, so that season is not listed. Schools that are not in Division I today have a badge in place of a logo.'
+          : 'Team and player names are from the time. Names teams no longer use have a badge in place of a logo.'}
       </p>
     </div>
   )

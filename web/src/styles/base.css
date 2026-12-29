@@ -32,8 +32,12 @@ main { max-width: 1280px; margin: 0 auto;
 .topbar-inner { max-width: calc(1280px - 2 * var(--gutter)); min-height: var(--bar); margin: 0 auto; display: flex; align-items: center; gap: .5rem; }
 .brand { display: flex; align-items: center; gap: .35rem; min-height: 44px; font: 600 1.6rem/1 var(--display); white-space: nowrap; }
 .brand span { color: var(--muted); }
+.leagues { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.leagues a { display: flex; align-items: center; min-height: 42px; padding: 0 .75rem; color: var(--muted); font: 600 1.35rem/1 var(--display); border-radius: calc(var(--radius) - 1px); }
+.leagues [aria-current] { background: var(--raised); color: var(--maple); }
 .updated { margin-left: auto; color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .topbar .icon-button { margin-right: -.6rem; } .topbar .back { margin: 0 -.3rem 0 -.8rem; color: var(--text); }
+.leagues + .brand { font-size: 1.35rem; padding: 0 .2rem; }
 /* The timestamp only shows for old data. Without it, the button keeps itself on the right. */
 .topbar .brand ~ .icon-button { margin-left: auto; } .topbar .updated + .icon-button { margin-left: 0; }
 .topnav { display: none; }

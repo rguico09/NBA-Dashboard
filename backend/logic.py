@@ -3,6 +3,7 @@
 import re
 import unicodedata
 from collections import defaultdict
+from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import product
 from math import erf, sqrt
@@ -61,24 +62,37 @@ FIRST_ROUND = [(1, 8), (4, 5), (3, 6), (2, 7)]
 SERIES_HOME = [True, True, False, False, True, False, True]
 
 
-def counted_lines(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
-    """Every regular-season line that counts, in order: not the NBA Cup final, nor games a player sat out."""
+@dataclass(frozen=True)
+class Rules:
+    """How a league counts games and what its games are like. The defaults are the NBA's."""
+    season_types: tuple = (REGULAR_SEASON,)  # the parts of the season in a player's averages
+    min_makes: dict = field(default_factory=lambda: MIN_MAKES)
+    home_advantage: float = HOME_ADVANTAGE
+    margin_spread: float = MARGIN_SPREAD
+    corner_depth: float = 9  # how far out from the hoop, in feet, the straight part of the three-point line runs
+
+
+NBA_RULES = Rules()
+
+
+def counted_lines(player_games: pd.DataFrame, games: pd.DataFrame, rules: Rules = NBA_RULES) -> pd.DataFrame:
+    """Every line that counts toward averages, in order: not the NBA Cup final, nor games a player sat out."""
     cup_finals = games.loc[games["game_type"] == CUP_FINAL, "game_id"]
     return player_games[
-        (player_games["season_type"] == REGULAR_SEASON)
+        player_games["season_type"].isin(rules.season_types)
         & (player_games["minutes"].fillna(0) > 0)
         & ~player_games["game_id"].isin(cup_finals)
     ].sort_values(["game_date", "game_id"])
 
 
-def player_averages(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
-    """Regular-season averages, one row per player across all of their teams.
+def player_averages(player_games: pd.DataFrame, games: pd.DataFrame, rules: Rules = NBA_RULES) -> pd.DataFrame:
+    """Season averages, one row per player across all of their teams.
 
     Games a player sat out and the NBA Cup final are excluded. Shooting
     percentages are total makes over total attempts (NaN with no attempts).
     `team_id` is the team the player last appeared for.
     """
-    played = counted_lines(player_games, games)
+    played = counted_lines(player_games, games, rules)
     grouped = played.groupby("player_id")
     totals = grouped[[*PER_GAME.values(), *(c for pair in SHOOTING.values() for c in pair)]].sum()
     out = grouped.agg(
@@ -93,22 +107,22 @@ def player_averages(player_games: pd.DataFrame, games: pd.DataFrame) -> pd.DataF
     return out.reset_index()
 
 
-def leaders(averages: pd.DataFrame, stat: str, min_games: int) -> pd.DataFrame:
+def leaders(averages: pd.DataFrame, stat: str, min_games: int, rules: Rules = NBA_RULES) -> pd.DataFrame:
     """Players ranked by `stat`, limited to those with enough games (and makes, for percentages)."""
     keep = (averages["GP"] >= min_games) & averages[stat].notna()
-    if stat in MIN_MAKES:
-        keep &= averages[f"{stat} makes"] >= MIN_MAKES[stat]
+    if stat in rules.min_makes:
+        keep &= averages[f"{stat} makes"] >= rules.min_makes[stat]
     return averages[keep].sort_values([stat, "PPG"], ascending=False).reset_index(drop=True)
 
 
-def game_log(player_games: pd.DataFrame, games: pd.DataFrame, player_id: int) -> pd.DataFrame:
-    """Regular-season games a player appeared in, newest first, with opponent and result.
+def game_log(player_games: pd.DataFrame, games: pd.DataFrame, player_id: int, rules: Rules = NBA_RULES) -> pd.DataFrame:
+    """The season's games a player appeared in, newest first, with opponent and result.
 
     `counts` is False for the NBA Cup final, which is left out of season averages.
     """
     lines = player_games[
         (player_games["player_id"] == player_id)
-        & (player_games["season_type"] == REGULAR_SEASON)
+        & player_games["season_type"].isin(rules.season_types)
         & (player_games["minutes"].fillna(0) > 0)
     ]
     info = games[["game_id", "tipoff_et", "home_id", "away_id", "home_score", "away_score", "game_type"]]
@@ -154,19 +168,43 @@ def is_neutral(note) -> bool:
     return isinstance(note, str) and bool(re.search(r"^NBA .+ Game$|Championship", note))
 
 
-def game_chance(home, away, neutral=False) -> float:
+def game_chance(home, away, neutral=False, rules: Rules = NBA_RULES) -> float:
     """The home team's estimated chance to win one game, from 0 to 1."""
     def rating(team):
+        if "rating" in team:  # already allows for the opponents faced, see schedule_ratings
+            return team["rating"]
         played = team["wins"] + team["losses"]
         return team["point_diff"] * played / (played + AVERAGE_GAMES)
 
-    margin = rating(home) - rating(away) + (0 if neutral else HOME_ADVANTAGE)
-    return (1 + erf(margin / MARGIN_SPREAD / sqrt(2))) / 2
+    margin = rating(home) - rating(away) + (0 if neutral else rules.home_advantage)
+    return (1 + erf(margin / rules.margin_spread / sqrt(2))) / 2
 
 
-def win_chance(home, away, neutral=False) -> int:
+def win_chance(home, away, neutral=False, rules: Rules = NBA_RULES) -> int:
     """`game_chance` as a whole percentage from 1 to 99."""
-    return min(max(round(100 * game_chance(home, away, neutral)), 1), 99)
+    return min(max(round(100 * game_chance(home, away, neutral, rules)), 1), 99)
+
+
+def schedule_ratings(games: pd.DataFrame, team_ids, home_advantage: float, before: dict | None = None,
+                     weight: float = 4) -> dict:
+    """Each team's expected margin against an average one, allowing for who it has played.
+
+    College schedules differ too much for plain point margins. The ratings are those that best explain every
+    margin in `games`, pulled toward `before` (or zero) as if each team had also played `weight` games at that level.
+    """
+    ids = list(team_ids)
+    place = {team_id: i for i, team_id in enumerate(ids)}
+    games = games[games["home_id"].isin(place) & games["away_id"].isin(place)]
+    home, away = (games[c].map(place).to_numpy(dtype=int) for c in ("home_id", "away_id"))
+    margins = (games["home_score"].to_numpy(dtype=float) - games["away_score"].to_numpy(dtype=float)
+               - home_advantage * ~games["neutral"].to_numpy(dtype=bool))
+    matrix = np.eye(len(ids)) * weight
+    totals = weight * np.array([(before or {}).get(team_id, 0.0) for team_id in ids])
+    for a, b, sign in ((home, home, 1), (away, away, 1), (home, away, -1), (away, home, -1)):
+        np.add.at(matrix, (a, b), sign)
+    np.add.at(totals, home, margins)
+    np.add.at(totals, away, -margins)
+    return dict(zip(ids, np.linalg.solve(matrix, totals).tolist()))
 
 
 def series_chance(high, low) -> float:
@@ -186,14 +224,14 @@ def series_chance(high, low) -> float:
     return won
 
 
-def season_shots(shots: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
+def season_shots(shots: pd.DataFrame, games: pd.DataFrame, rules: Rules = NBA_RULES) -> pd.DataFrame:
     """Shots that count toward season averages, each labelled with its `zone`."""
-    counted = games[(games["season_type"] == REGULAR_SEASON) & (games["game_type"] != CUP_FINAL)]
+    counted = games[games["season_type"].isin(rules.season_types) & (games["game_type"] != CUP_FINAL)]
     out = shots[shots["game_id"].isin(counted["game_id"])].copy()
     across, three = (out["x"] - HOOP_X).abs(), out["value"] == 3
     # Positions are rounded to the foot, so the shot's value decides 2 or 3, not its distance.
     out["zone"] = np.select(
-        [three & (out["y"] <= 9) & (across >= 21), three, np.hypot(across, out["y"]) <= 4,
+        [three & (out["y"] <= rules.corner_depth) & (across >= 21), three, np.hypot(across, out["y"]) <= 4,
          (across <= 8) & (out["y"] <= 14)],
         ["Corner 3", "Above-the-break 3", "At the rim", "Paint"], default="Mid-range")
     return out
@@ -304,6 +342,111 @@ def playoff_odds(conferences: dict) -> dict:
         odds[one][a]["finals"] += meet * wins
         odds[two][b]["finals"] += meet * (1 - wins)
     return odds
+
+
+TOURNAMENT_ROUNDS = {"1st Round": 0, "2nd Round": 1, "Sweet 16": 2, "Elite 8": 3}
+OPENING_ROUNDS = ("First Four", "Opening Round")  # it had four games until 2026 and has had twelve since
+# Seeds that meet in the first round of a region, in bracket order. Neighbours meet in the next round.
+REGION_PODS = [(1, 16), (8, 9), (5, 12), (4, 13), (6, 11), (3, 14), (7, 10), (2, 15)]
+FIRST_ROUND_GAMES = 24  # fewer than this with a real team, of 32, means the field is not announced
+
+
+def tournament_bracket(games: list[dict]) -> dict:
+    """The NCAA tournament from its games, whose notes read "... - East Region - 1st Round".
+
+    Places nobody has reached are None. A winner moves on as soon as its game ends, even if the next one is not listed yet.
+    """
+    def parts(game):
+        *_, region, name = ["", *game["note"].split(" - ")]
+        return (region.removesuffix(" Region") if region.endswith(" Region") else None), name
+
+    def side(game, which):
+        team_id, seed = game[f"{which}_id"], game[f"{which}_seed"]
+        if team_id is None or seed is None:
+            return None
+        score, other = game[f"{which}_score"], game["away_score" if which == "home" else "home_score"]
+        final = is_final(game)
+        return {"team_id": team_id, "seed": int(seed), "score": None if game["state"] == "pre" else score,
+                "won": bool(final and score > other)}
+
+    def is_final(game):
+        return game["state"] == "post" and str(game["detail"]).startswith("Final")
+
+    def shown(game=None, teams=(None, None)):
+        known = game is not None
+        return {"game_id": game["game_id"] if known else None, "final": known and is_final(game),
+                "live": known and game["state"] == "in", "detail": game["detail"] if known else None,
+                "tipoff_et": game["tipoff_et"] if known else None, "teams": list(teams), "candidates": []}
+
+    def pod(seed):
+        return next(i for i, seeds in enumerate(REGION_PODS) if seed in seeds)
+
+    def winner(game):
+        return next(({**t, "score": None, "won": False} for t in game["teams"] if t and t["won"]), None)
+
+    regions, last_two = {}, {"Final Four": [], "National Championship": []}
+    for game in games:
+        region, name = parts(game)
+        teams = [t for t in (side(game, "away"), side(game, "home")) if t]
+        if not teams:
+            continue
+        if name in last_two:
+            last_two[name].append((game, teams))
+        elif region:
+            place = regions.setdefault(region, {"opening": [], "rounds": [[shown() for _ in range(8 >> r)] for r in range(4)]})
+            if name in OPENING_ROUNDS:
+                place["opening"].append(shown(game, sorted(teams, key=lambda t: t["team_id"]) + [None] * (2 - len(teams))))
+            elif name in TOURNAMENT_ROUNDS:
+                number = TOURNAMENT_ROUNDS[name]
+                slots = [None, None]
+                for team in teams:
+                    at = pod(team["seed"])
+                    slots[int(team["seed"] > 8) if number == 0 else at >> (number - 1) & 1] = team
+                place["rounds"][number][pod(teams[0]["seed"]) >> number] = shown(game, slots)
+
+    started = sum(game["game_id"] is not None for r in regions.values() for game in r["rounds"][0])
+    if len(regions) != 4 or started < FIRST_ROUND_GAMES:
+        return {"regions": [], "final_four": [], "final": None, "champion": None}
+
+    for region in regions.values():
+        for game in region["opening"]:
+            seed = next(t["seed"] for t in game["teams"] if t)
+            first = region["rounds"][0][pod(seed)]
+            if first["teams"][int(seed > 8)] is None:
+                first["teams"][int(seed > 8)] = winner(game)
+                if not first["teams"][int(seed > 8)]:
+                    first["candidates"] = [t["team_id"] for t in game["teams"] if t]
+        for number in range(3):
+            for i, game in enumerate(region["rounds"][number]):
+                following = region["rounds"][number + 1][i // 2]["teams"]
+                following[i % 2] = following[i % 2] or winner(game)
+
+    champions = {name: winner(region["rounds"][3][0]) for name, region in regions.items()}
+    home_region = {t["team_id"]: name for name, t in champions.items() if t}
+    # Which regions meet is only known from the Final Four games themselves.
+    semifinals, used = [], set()
+    for game, teams in last_two["Final Four"]:
+        semifinals.append(shown(game, teams + [None] * (2 - len(teams))))
+        used |= {home_region.get(t["team_id"]) for t in teams}
+    waiting = [t for name, t in champions.items() if t and name not in used]
+    while len(semifinals) < 2:
+        semifinals.append(shown())
+    for game in semifinals:
+        # Without its listing, a region's winner waits in the first open place only when its opponent cannot be mistaken.
+        if game["teams"].count(None) == 1 and len(waiting) == 1 and len(used - {None}) == 3:
+            game["teams"][game["teams"].index(None)] = waiting.pop()
+    final = shown()
+    if last_two["National Championship"]:
+        game, teams = last_two["National Championship"][0]
+        final = shown(game, teams + [None] * (2 - len(teams)))
+    else:
+        final["teams"] = [winner(game) for game in semifinals]
+    champion = winner(final)
+    # Regions that meet in the Final Four go next to each other.
+    order = [home_region.get(t["team_id"]) for game in semifinals for t in game["teams"] if t]
+    names = sorted(regions, key=lambda name: (order.index(name) if name in order else len(order), name))
+    return {"regions": [{"name": name, **regions[name]} for name in names], "final_four": semifinals, "final": final,
+            "champion": champion and champion["team_id"]}
 
 
 def season_name(season: int) -> str:

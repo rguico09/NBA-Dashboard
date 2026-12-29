@@ -1,15 +1,16 @@
 import { Plus, Star } from 'lucide-react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link } from '../components/Link'
 import { Score, Tipoff } from '../components/GameParts'
 import { GameRows } from '../components/GameRow'
 import { Load, Section, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Sheet } from '../components/Sheet'
-import { accent, FavouritePicker, LastTen, Logo, record, Streak, teamColor } from '../components/teams'
+import { accent, FavouritePicker, LastTen, Logo, Rank, record, Streak, teamColor } from '../components/teams'
 import { glowColor } from '../lib/colors'
 import { countdown, dayLabel, tipoffMoment, useToday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
-import { favouritesFirst, featuredGame, gameToWatch, lastAndNext, lastTen, latestResults, nextSlate } from '../lib/games'
+import { featuredGame, gameToWatch, lastAndNext, lastTen, latestResults, nextSlate, pickGames } from '../lib/games'
+import { useLeague } from '../lib/league'
 import { useLeaders, useMeta, useSchedule, useTeams, type Game, type Team } from '../lib/query'
 import { channel } from '../lib/text'
 
@@ -19,9 +20,10 @@ interface GamesProps { games: Game[]; teams: TeamMap; today: string }
 
 function FavouriteCard({ team, games, teams, today }: GamesProps & { team: Team }) {
   const { last, next } = lastAndNext(games, team.team_id, today)
+  const ncaa = useLeague().key === 'ncaa'
   const opponent = (game: Game) => {
     const home = game.home_id === team.team_id
-    return `${home ? 'vs' : 'at'} ${teams.get(home ? game.away_id : game.home_id)?.abbreviation ?? ''}`
+    return `${home || (ncaa && game.neutral) ? 'vs' : 'at'} ${teams.get(home ? game.away_id : game.home_id)?.abbreviation ?? ''}`
   }
   let result: ReactNode = 'No games yet'
   if (last) {
@@ -35,7 +37,7 @@ function FavouriteCard({ team, games, teams, today }: GamesProps & { team: Team 
       <div className="favourite-head">
         <Logo team={team} size={44} />
         <div>
-          <h3>{team.name}</h3>
+          <h3><Rank team={team} />{team.name}</h3>
           <p className="muted"><span className="record">{record(team)}</span> <Streak team={team} /></p>
         </div>
         <LastTen team={team} results={lastTen(games, team.team_id)} />
@@ -65,24 +67,31 @@ function Countdown({ to }: { to: Date }) {
   )
 }
 
+/** Leads to the team's page, if it has one. */
+const TeamSide = ({ team, children }: { team: Team; children: ReactNode }) => (team.division_one
+  ? <Link className="matchup-side" to={`/teams/${team.team_id}`}>{children}</Link> : <div className="matchup-side">{children}</div>)
+
 /** One game, large, with each team's color glowing behind its logo. */
 function FeaturedGame({ game, games, away, home }: { game: Game; games: Game[]; away: Team; home: Team }) {
   const pre = game.state === 'pre'
+  const ncaa = useLeague().key === 'ncaa'
+  // The small line above the name: the city, or for a college its rank and conference.
+  const above = (team: Team) => (ncaa ? [team.rank && `No. ${team.rank}`, team.conference].filter(Boolean).join(' · ') : team.full_name.slice(0, -team.name.length).trim())
   const side = (team: Team, score: number | null) => (
-    <Link className="matchup-side" to={`/teams/${team.team_id}`}>
+    <TeamSide team={team}>
       <Logo team={team} size={112} />
-      <h3><span>{team.full_name.slice(0, -team.name.length).trim()}</span>{team.name}</h3>
+      <h3><span>{above(team)}</span>{team.name}</h3>
       {!pre && <Score value={score} />}
       <p><span className="record">{record(team)}</span> <Streak team={team} /></p>
       <LastTen team={team} results={lastTen(games, team.team_id)} />
-    </Link>
+    </TeamSide>
   )
   const colors = { '--away': glowColor(accent(away)), '--home': glowColor(accent(home)) } as CSSProperties
   return (
-    <article className="card matchup" style={colors} aria-label={`${away.full_name} at ${home.full_name}`}>
+    <article className="card matchup" style={colors} aria-label={`${away.full_name} ${ncaa && game.neutral ? 'vs' : 'at'} ${home.full_name}`}>
       {side(away, game.away_score)}
       <div className="matchup-when">
-        {pre ? <Countdown to={tipoffMoment(game.tipoff_et)} /> : <><span className="live-now">Live</span><b className="countdown">{game.detail}</b></>}
+        {pre && game.time_tbd ? <span className="muted">Tip-off</span> : pre ? <Countdown to={tipoffMoment(game.tipoff_et)} /> : <><span className="live-now">Live</span><b className="countdown">{game.detail}</b></>}
         {pre && <Tipoff game={game} />}
         <span className="muted">{[game.tv && channel(game.tv), game.venue].filter(Boolean).map((text) => <span key={text}>{text}</span>)}</span>
       </div>
@@ -92,11 +101,12 @@ function FeaturedGame({ game, games, away, home }: { game: Game; games: Game[]; 
 }
 
 function Favourites({ list, games, teams, today }: GamesProps & { list: Team[] }) {
+  const ncaa = useLeague().key === 'ncaa'
   const favourites = useFavourites()
   const [choosing, setChoosing] = useState(false)
   const mine = list.filter((team) => favourites.has(team.team_id))
   // Without favourites, the page still opens on a game.
-  const featured = mine.length ? featuredGame(games, favourites) : gameToWatch(nextSlate(games, today).games, teams)
+  const featured = mine.length ? featuredGame(games, favourites) : gameToWatch(nextSlate(games, today).games, teams, ncaa)
   const away = featured && teams.get(featured.away_id)
   const home = featured && teams.get(featured.home_id)
   const others = away && home ? mine.filter((team) => team !== away && team !== home) : mine
@@ -170,6 +180,26 @@ function ConferenceLeaders({ teams }: { teams: Team[] }) {
   )
 }
 
+function TopTwentyFive({ teams }: { teams: Team[] }) {
+  const ranked = teams.filter((t) => t.rank).sort((a, b) => a.rank! - b.rank!)
+  return (
+    <Section title="AP Top 25" action={<Link className="text-link" to="/standings">See standings</Link>}>
+      <div className="list ranked-list">
+        <ol>
+          {ranked.map((team) => (
+            <li key={team.team_id}>
+              <Link to={`/teams/${team.team_id}`}>
+                <span className="rank">{team.rank}</span><Logo team={team} />
+                <span className="name">{team.name}</span><span className="end">{record(team)}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Section>
+  )
+}
+
 function LeaderList({ stat, label, teams }: { stat: string; label: string; teams: TeamMap }) {
   const { data } = useLeaders(stat)
   return (
@@ -198,6 +228,7 @@ export function Home() {
   const favourites = useFavourites()
   const today = useToday()
   const teams = useTeamMap()
+  const league = useLeague()
   return (
     <>
       <Title hidden>Home</Title>
@@ -205,29 +236,30 @@ export function Home() {
         {(teamList, games) => {
           const slate = nextSlate(games, today)
           const results = latestResults(games)
-          // Favourites are always among the results shown, but every list stays in tip-off order.
-          const picked = results && new Set(favouritesFirst(results.games, favourites).slice(0, RESULTS_SHOWN))
+          // Links to a day's full list, which for colleges is not what the schedule opens on.
+          const seeDay = (day: string) => `/schedule?day=${day}${league.key === 'ncaa' ? '&show=all' : ''}`
           return (
             <div className="home">
               <div className="wide"><Favourites list={teamList} {...{ games, teams, today }} /></div>
               <div className="stack-lg">
                 <Section title={slate.day === today ? "Today's games" : 'Next games'}
-                  note={dayLabel(slate.day)}>
+                  note={dayLabel(slate.day)}
+                  action={slate.games.length > league.gamesOnHome && <Link className="text-link" to={seeDay(slate.day)}>See all {slate.games.length}</Link>}>
                   {slate.games.length
-                    ? <GameRows games={slate.games} teams={teams} />
+                    ? <GameRows games={pickGames(slate.games, favourites, teams, league.gamesOnHome)} teams={teams} />
                     : <p className="muted">No games scheduled.</p>}
                 </Section>
 
-                {results && picked && (
+                {results && (
                   <Section title="Latest results" note={dayLabel(results.day)}
-                    action={<Link className="text-link" to={`/schedule?day=${results.day}`}>{results.games.length > RESULTS_SHOWN ? `See all ${results.games.length}` : 'See schedule'}</Link>}>
-                    <GameRows games={results.games.filter((g) => picked.has(g))} teams={teams} />
+                    action={<Link className="text-link" to={seeDay(results.day)}>{results.games.length > RESULTS_SHOWN ? `See all ${results.games.length}` : 'See schedule'}</Link>}>
+                    <GameRows games={pickGames(results.games, favourites, teams, RESULTS_SHOWN)} teams={teams} />
                   </Section>
                 )}
               </div>
 
               <div className="stack-lg">
-                <ConferenceLeaders teams={teamList} />
+                {league.key === 'ncaa' ? <TopTwentyFive teams={teamList} /> : <ConferenceLeaders teams={teamList} />}
                 <Section title="Player leaders" note={meta && `At least ${meta.default_min_games} games played`}>
                   <div className="stack">
                     <LeaderList stat="PPG" label="Points" teams={teams} />

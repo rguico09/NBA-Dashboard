@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: 'NBA Dashboard',
         short_name: 'NBA',
-        description: 'Scores, standings, players and history for the NBA season.',
+        description: 'Scores, standings, players and history for the NBA and college basketball.',
         start_url: '/',
         display: 'standalone',
         background_color: '#14171b',
@@ -32,7 +32,8 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'pictures',
-              expiration: { maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              expiration: { maxEntries: 1200, // 365 colleges' logos as well as the NBA's, and players' photos
+                maxAgeSeconds: 30 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [200] },
             },
           },

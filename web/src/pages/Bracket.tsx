@@ -1,6 +1,6 @@
 import { Star, Trophy } from 'lucide-react'
 import { useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link } from '../components/Link'
 import { Load, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { accent, Logo, record } from '../components/teams'
 import { percent, podOf, project, type Place } from '../lib/bracket'

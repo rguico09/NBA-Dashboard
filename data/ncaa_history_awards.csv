@@ -1,0 +1,460 @@
+season,award,winner,team,team_id,detail,page
+1939,MOP,Jimmy Hull,Ohio State,194,,Jimmy_Hull
+1940,MOP,Marv Huffman,Indiana,84,,Marv_Huffman
+1941,MOP,John Kotz,Wisconsin,275,,John_Kotz_(basketball)
+1942,MOP,Howie Dallmar,Stanford,24,,Howie_Dallmar
+1943,MOP,Ken Sailors,Wyoming,2751,,Ken_Sailors
+1944,MOP,Arnie Ferrin,Utah,254,,Arnie_Ferrin
+1945,MOP,Bob Kurland,Oklahoma State,197,,Bob_Kurland
+1946,MOP,Bob Kurland,Oklahoma State,197,,Bob_Kurland
+1947,MOP,George Kaftan,Holy Cross,107,,George_Kaftan
+1948,MOP,Alex Groza,Kentucky,96,,Alex_Groza
+1949,MOP,Alex Groza,Kentucky,96,,Alex_Groza
+1950,MOP,Irwin Dambrot,CCNY,,,Irwin_Dambrot
+1951,MOP,Bill Spivey,Kentucky,96,,Bill_Spivey
+1952,MOP,Clyde Lovellette,Kansas,2305,,Clyde_Lovellette
+1953,MOP,B. H. Born,Kansas,2305,,B._H._Born
+1954,MOP,Tom Gola,La Salle,2325,,Tom_Gola
+1955,MOP,Bill Russell,San Francisco,2539,,Bill_Russell
+1956,MOP,Hal Lear,Temple,218,,Hal_Lear
+1957,MOP,Wilt Chamberlain,Kansas,2305,,Wilt_Chamberlain
+1958,MOP,Elgin Baylor,Seattle,2547,,Elgin_Baylor
+1959,MOP,Jerry West,West Virginia,277,,Jerry_West
+1960,MOP,Jerry Lucas,Ohio State,194,,Jerry_Lucas
+1961,MOP,Jerry Lucas,Ohio State,194,,Jerry_Lucas
+1962,MOP,Paul Hogue,Cincinnati,2132,,Paul_Hogue
+1963,MOP,Art Heyman,Duke,150,,Art_Heyman
+1964,MOP,Walt Hazzard,UCLA,26,,Walt_Hazzard
+1965,MOP,Bill Bradley,Princeton,163,,Bill_Bradley
+1966,MOP,Jerry Chambers,Utah,254,,Jerry_Chambers
+1967,MOP,Lew Alcindor,UCLA,26,,Kareem_Abdul-Jabbar
+1968,MOP,Lew Alcindor,UCLA,26,,Kareem_Abdul-Jabbar
+1969,MOP,Lew Alcindor,UCLA,26,,Kareem_Abdul-Jabbar
+1970,MOP,Sidney Wicks,UCLA,26,,Sidney_Wicks
+1971,MOP,Howard Porter,Villanova,222,,Howard_Porter_(basketball)
+1972,MOP,Bill Walton,UCLA,26,,Bill_Walton
+1973,MOP,Bill Walton,UCLA,26,,Bill_Walton
+1974,MOP,David Thompson,NC State,152,,David_Thompson_(basketball)
+1975,MOP,Richard Washington,UCLA,26,,Richard_Washington
+1976,MOP,Kent Benson,Indiana,84,,Kent_Benson
+1977,MOP,Butch Lee,Marquette,269,,Butch_Lee
+1978,MOP,Jack Givens,Kentucky,96,,Jack_Givens
+1979,MOP,Magic Johnson,Michigan State,127,,Magic_Johnson
+1980,MOP,Darrell Griffith,Louisville,97,,Darrell_Griffith
+1981,MOP,Isiah Thomas,Indiana,84,,Isiah_Thomas
+1982,MOP,James Worthy,North Carolina,153,,James_Worthy
+1983,MOP,Akeem Olajuwon,Houston,248,,Hakeem_Olajuwon
+1984,MOP,Patrick Ewing,Georgetown,46,,Patrick_Ewing
+1985,MOP,Ed Pinckney,Villanova,222,,Ed_Pinckney
+1986,MOP,Pervis Ellison,Louisville,97,,Pervis_Ellison
+1987,MOP,Keith Smart,Indiana,84,,Keith_Smart
+1988,MOP,Danny Manning,Kansas,2305,,Danny_Manning
+1989,MOP,Glen Rice,Michigan,130,,Glen_Rice
+1990,MOP,Anderson Hunt,UNLV,2439,,Anderson_Hunt
+1991,MOP,Christian Laettner,Duke,150,,Christian_Laettner
+1992,MOP,Bobby Hurley,Duke,150,,Bobby_Hurley
+1993,MOP,Donald Williams,North Carolina,153,,Donald_Williams_(basketball)
+1994,MOP,Corliss Williamson,Arkansas,8,,Corliss_Williamson
+1995,MOP,Ed O'Bannon,UCLA,26,,Ed_O'Bannon
+1996,MOP,Tony Delk,Kentucky,96,,Tony_Delk
+1997,MOP,Miles Simon,Arizona,12,,Miles_Simon
+1998,MOP,Jeff Sheppard,Kentucky,96,,Jeff_Sheppard
+1999,MOP,Richard Hamilton,UConn,41,,Richard_Hamilton_(basketball)
+2000,MOP,Mateen Cleaves,Michigan State,127,,Mateen_Cleaves
+2001,MOP,Shane Battier,Duke,150,,Shane_Battier
+2002,MOP,Juan Dixon,Maryland,120,,Juan_Dixon
+2003,MOP,Carmelo Anthony,Syracuse,183,,Carmelo_Anthony
+2004,MOP,Emeka Okafor,UConn,41,,Emeka_Okafor
+2005,MOP,Sean May,North Carolina,153,,Sean_May
+2006,MOP,Joakim Noah,Florida,57,,Joakim_Noah
+2007,MOP,Corey Brewer,Florida,57,,Corey_Brewer
+2008,MOP,Mario Chalmers,Kansas,2305,,Mario_Chalmers
+2009,MOP,Wayne Ellington,North Carolina,153,,Wayne_Ellington
+2010,MOP,Kyle Singler,Duke,150,,Kyle_Singler
+2011,MOP,Kemba Walker,UConn,41,,Kemba_Walker
+2012,MOP,Anthony Davis,Kentucky,96,,Anthony_Davis
+2013,MOP,Luke Hancock,Louisville,97,,Luke_Hancock
+2014,MOP,Shabazz Napier,UConn,41,,Shabazz_Napier
+2015,MOP,Tyus Jones,Duke,150,,Tyus_Jones
+2016,MOP,Ryan Arcidiacono,Villanova,222,,Ryan_Arcidiacono
+2017,MOP,Joel Berry II,North Carolina,153,,Joel_Berry_II
+2018,MOP,Donte DiVincenzo,Villanova,222,,Donte_DiVincenzo
+2019,MOP,Kyle Guy,Virginia,258,,Kyle_Guy
+2021,MOP,Jared Butler,Baylor,239,,Jared_Butler
+2022,MOP,Ochai Agbaji,Kansas,2305,,Ochai_Agbaji
+2023,MOP,Adama Sanogo,UConn,41,,Adama_Sanogo
+2024,MOP,Tristen Newton,UConn,41,,Tristen_Newton
+2025,MOP,Walter Clayton Jr.,Florida,57,,Walter_Clayton_Jr.
+2026,MOP,Elliot Cadeau,Michigan,130,,Elliot_Cadeau
+1961,Player,Jerry Lucas,Ohio State,194,,Jerry_Lucas
+1962,Player,Jerry Lucas,Ohio State,194,,Jerry_Lucas
+1963,Player,Art Heyman,Duke,150,,Art_Heyman
+1964,Player,Gary Bradds,Ohio State,194,,Gary_Bradds
+1965,Player,Bill Bradley,Princeton,163,,Bill_Bradley
+1966,Player,Cazzie Russell,Michigan,130,,Cazzie_Russell
+1967,Player,Lew Alcindor,UCLA,26,,Kareem_Abdul-Jabbar
+1968,Player,Elvin Hayes,Houston,248,,Elvin_Hayes
+1969,Player,Lew Alcindor,UCLA,26,,Kareem_Abdul-Jabbar
+1970,Player,Pete Maravich,LSU,99,,Pete_Maravich
+1971,Player,Austin Carr,Notre Dame,87,,Austin_Carr
+1972,Player,Bill Walton,UCLA,26,,Bill_Walton
+1973,Player,Bill Walton,UCLA,26,,Bill_Walton
+1974,Player,David Thompson,NC State,152,,David_Thompson_(basketball)
+1975,Player,David Thompson,NC State,152,,David_Thompson_(basketball)
+1976,Player,Scott May,Indiana,84,,Scott_May
+1977,Player,Marques Johnson,UCLA,26,,Marques_Johnson
+1978,Player,Butch Lee,Marquette,269,,Butch_Lee
+1979,Player,Larry Bird,Indiana State,282,,Larry_Bird
+1980,Player,Mark Aguirre,DePaul,305,,Mark_Aguirre
+1981,Player,Ralph Sampson,Virginia,258,,Ralph_Sampson
+1982,Player,Ralph Sampson,Virginia,258,,Ralph_Sampson
+1983,Player,Ralph Sampson,Virginia,258,,Ralph_Sampson
+1984,Player,Michael Jordan,North Carolina,153,,Michael_Jordan
+1985,Player,Patrick Ewing,Georgetown,46,,Patrick_Ewing
+1986,Player,Walter Berry,St. John's,2599,,Walter_Berry_(basketball)
+1987,Player,David Robinson,Navy,2426,,David_Robinson
+1988,Player,Hersey Hawkins,Bradley,71,,Hersey_Hawkins
+1989,Player,Sean Elliott,Arizona,12,,Sean_Elliott
+1990,Player,Lionel Simmons,La Salle,2325,,Lionel_Simmons
+1991,Player,Shaquille O'Neal,LSU,99,,Shaquille_O'Neal
+1992,Player,Christian Laettner,Duke,150,,Christian_Laettner
+1993,Player,Calbert Cheaney,Indiana,84,,Calbert_Cheaney
+1994,Player,Glenn Robinson,Purdue,2509,,Glenn_Robinson
+1995,Player,Joe Smith,Maryland,120,,Joe_Smith_(basketball)
+1996,Player,Marcus Camby,UMass,113,,Marcus_Camby
+1997,Player,Tim Duncan,Wake Forest,154,,Tim_Duncan
+1998,Player,Antawn Jamison,North Carolina,153,,Antawn_Jamison
+1999,Player,Elton Brand,Duke,150,,Elton_Brand
+2000,Player,Kenyon Martin,Cincinnati,2132,,Kenyon_Martin
+2001,Player,Shane Battier,Duke,150,,Shane_Battier
+2002,Player,Jason Williams,Duke,150,,Jay_Williams_(basketball)
+2003,Player,David West,Xavier,2752,,David_West_(basketball)
+2004,Player,Jameer Nelson,Saint Joseph's,2603,,Jameer_Nelson
+2005,Player,Andrew Bogut,Utah,254,,Andrew_Bogut
+2006,Player,JJ Redick,Duke,150,,JJ_Redick
+2007,Player,Kevin Durant,Texas,251,,Kevin_Durant
+2008,Player,Tyler Hansbrough,North Carolina,153,,Tyler_Hansbrough
+2009,Player,Blake Griffin,Oklahoma,201,,Blake_Griffin
+2010,Player,Evan Turner,Ohio State,194,,Evan_Turner
+2011,Player,Jimmer Fredette,BYU,252,,Jimmer_Fredette
+2012,Player,Anthony Davis,Kentucky,96,,Anthony_Davis
+2013,Player,Trey Burke,Michigan,130,,Trey_Burke
+2014,Player,Doug McDermott,Creighton,156,,Doug_McDermott
+2015,Player,Frank Kaminsky,Wisconsin,275,,Frank_Kaminsky
+2016,Player,Denzel Valentine,Michigan State,127,,Denzel_Valentine
+2017,Player,Frank Mason III,Kansas,2305,,Frank_Mason_III
+2018,Player,Jalen Brunson,Villanova,222,,Jalen_Brunson
+2019,Player,Zion Williamson,Duke,150,,Zion_Williamson
+2020,Player,Obi Toppin,Dayton,2168,,Obi_Toppin
+2021,Player,Luka Garza,Iowa,2294,,Luka_Garza
+2022,Player,Oscar Tshiebwe,Kentucky,96,,Oscar_Tshiebwe
+2023,Player,Zach Edey,Purdue,2509,,Zach_Edey
+2024,Player,Zach Edey,Purdue,2509,,Zach_Edey
+2025,Player,Cooper Flagg,Duke,150,,Cooper_Flagg
+2026,Player,Cameron Boozer,Duke,150,,Cameron_Boozer
+1987,Defensive Player,Tommy Amaker,Duke,150,,Tommy_Amaker
+1988,Defensive Player,Billy King,Duke,150,,Billy_King_(basketball)
+1989,Defensive Player,Stacey Augmon,UNLV,2439,,Stacey_Augmon
+1990,Defensive Player,Stacey Augmon,UNLV,2439,,Stacey_Augmon
+1991,Defensive Player,Stacey Augmon,UNLV,2439,,Stacey_Augmon
+1992,Defensive Player,Alonzo Mourning,Georgetown,46,,Alonzo_Mourning
+1993,Defensive Player,Grant Hill,Duke,150,,Grant_Hill
+1994,Defensive Player,Jim McIlvaine,Marquette,269,,Jim_McIlvaine
+1995,Defensive Player,Tim Duncan,Wake Forest,154,,Tim_Duncan
+1996,Defensive Player,Tim Duncan,Wake Forest,154,,Tim_Duncan
+1997,Defensive Player,Tim Duncan,Wake Forest,154,,Tim_Duncan
+1998,Defensive Player,Steve Wojciechowski,Duke,150,,Steve_Wojciechowski
+1999,Defensive Player,Shane Battier,Duke,150,,Shane_Battier
+2000,Defensive Player,Shane Battier,Duke,150,,Shane_Battier
+2000,Defensive Player,Kenyon Martin,Cincinnati,2132,,Kenyon_Martin
+2001,Defensive Player,Shane Battier,Duke,150,,Shane_Battier
+2002,Defensive Player,John Linehan,Providence,2507,,John_Linehan_(basketball)
+2003,Defensive Player,Emeka Okafor,UConn,41,,Emeka_Okafor
+2004,Defensive Player,Emeka Okafor,UConn,41,,Emeka_Okafor
+2005,Defensive Player,Shelden Williams,Duke,150,,Shelden_Williams
+2006,Defensive Player,Shelden Williams,Duke,150,,Shelden_Williams
+2007,Defensive Player,Greg Oden,Ohio State,194,,Greg_Oden
+2008,Defensive Player,Hasheem Thabeet,UConn,41,,Hasheem_Thabeet
+2009,Defensive Player,Hasheem Thabeet,UConn,41,,Hasheem_Thabeet
+2010,Defensive Player,Jarvis Varnado,Mississippi State,344,,Jarvis_Varnado
+2011,Defensive Player,Kenneth Faried,Morehead State,2413,,Kenneth_Faried
+2012,Defensive Player,Anthony Davis,Kentucky,96,,Anthony_Davis
+2013,Defensive Player,Victor Oladipo,Indiana,84,,Victor_Oladipo
+2013,Defensive Player,Jeff Withey,Kansas,2305,,Jeff_Withey
+2014,Defensive Player,Aaron Craft,Ohio State,194,,Aaron_Craft
+2015,Defensive Player,Willie Cauley-Stein,Kentucky,96,,Willie_Cauley-Stein
+2016,Defensive Player,Malcolm Brogdon,Virginia,258,,Malcolm_Brogdon
+2017,Defensive Player,Jevon Carter,West Virginia,277,,Jevon_Carter
+2018,Defensive Player,Jevon Carter,West Virginia,277,,Jevon_Carter
+2019,Defensive Player,De'Andre Hunter,Virginia,258,,De'Andre_Hunter
+2020,Defensive Player,Udoka Azubuike,Kansas,2305,,Udoka_Azubuike
+2021,Defensive Player,Davion Mitchell,Baylor,239,,Davion_Mitchell
+2022,Defensive Player,Walker Kessler,Auburn,2,,Walker_Kessler
+2023,Defensive Player,Jaylen Clark,UCLA,26,,Jaylen_Clark
+2024,Defensive Player,Jamal Shead,Houston,248,,Jamal_Shead
+2025,Defensive Player,Ryan Kalkbrenner,Creighton,156,,Ryan_Kalkbrenner
+2026,Defensive Player,Rueben Chinyelu,Florida,57,,Rueben_Chinyelu
+1967,Coach,John Wooden,UCLA,26,30–0,John_Wooden
+1968,Coach,Guy Lewis,Houston,248,31–2,Guy_Lewis
+1969,Coach,John Wooden,UCLA,26,29–1,John_Wooden
+1970,Coach,John Wooden,UCLA,26,28–2,John_Wooden
+1971,Coach,Al McGuire,Marquette,269,28–1,Al_McGuire
+1972,Coach,John Wooden,UCLA,26,30–0,John_Wooden
+1973,Coach,John Wooden,UCLA,26,30–0,John_Wooden
+1974,Coach,Norm Sloan,NC State,152,30–1,Norm_Sloan
+1975,Coach,Bob Knight,Indiana,84,31–1,Bob_Knight
+1976,Coach,Bob Knight,Indiana,84,32–0,Bob_Knight
+1977,Coach,Bob Gaillard,San Francisco,2539,29–2,Bob_Gaillard
+1978,Coach,Eddie Sutton,Arkansas,8,32–4,Eddie_Sutton
+1979,Coach,Bill Hodges,Indiana State,282,33–1,Bill_Hodges
+1980,Coach,Ray Meyer,DePaul,305,26–2,Ray_Meyer
+1981,Coach,Ralph Miller,Oregon State,204,26–2,Ralph_Miller
+1982,Coach,Ralph Miller,Oregon State,204,25–5,Ralph_Miller
+1983,Coach,Guy Lewis,Houston,248,31–3,Guy_Lewis
+1984,Coach,Ray Meyer,DePaul,305,27–3,Ray_Meyer
+1985,Coach,Bill Frieder,Michigan,130,26–4,Bill_Frieder
+1986,Coach,Eddie Sutton,Kentucky,96,32–4,Eddie_Sutton
+1987,Coach,Tom Davis,Iowa,2294,30–5,Tom_Davis_(basketball_coach)
+1988,Coach,John Chaney,Temple,218,32–2,"John_Chaney_(basketball,_born_1932)"
+1989,Coach,Bob Knight,Indiana,84,27–8,Bob_Knight
+1990,Coach,Jim Calhoun,UConn,41,31–6,Jim_Calhoun
+1991,Coach,Randy Ayers,Ohio State,194,27–4,Randy_Ayers
+1992,Coach,Roy Williams,Kansas,2305,27–5,Roy_Williams_(basketball_coach)
+1993,Coach,Eddie Fogler,Vanderbilt,238,28–6,Eddie_Fogler
+1994,Coach,Norm Stewart,Missouri,142,28–4,Norm_Stewart
+1995,Coach,Kelvin Sampson,Oklahoma,201,23–9,Kelvin_Sampson
+1996,Coach,Gene Keady,Purdue,2509,26–6,Gene_Keady
+1997,Coach,Clem Haskins,Minnesota,135,31–4,Clem_Haskins
+1998,Coach,Tom Izzo,Michigan State,127,22–8,Tom_Izzo
+1999,Coach,Cliff Ellis,Auburn,2,29–4,Cliff_Ellis
+2000,Coach,Larry Eustachy,Iowa State,66,32–5,Larry_Eustachy
+2001,Coach,Matt Doherty,North Carolina,153,26–7,Matt_Doherty_(basketball)
+2002,Coach,Ben Howland,Pittsburgh,221,29–6,Ben_Howland
+2003,Coach,Tubby Smith,Kentucky,96,32–4,Tubby_Smith
+2004,Coach,Phil Martelli,Saint Joseph's,2603,30–2,Phil_Martelli
+2005,Coach,Bruce Weber,Illinois,356,37–2,Bruce_Weber_(basketball)
+2006,Coach,Roy Williams,North Carolina,153,23–8,Roy_Williams_(basketball_coach)
+2007,Coach,Tony Bennett,Washington State,265,26–8,Tony_Bennett_(basketball)
+2008,Coach,Keno Davis,Drake,2181,28–5,Keno_Davis
+2009,Coach,Bill Self,Kansas,2305,27–8,Bill_Self
+2010,Coach,Jim Boeheim,Syracuse,183,30–5,Jim_Boeheim
+2011,Coach,Mike Brey,Notre Dame,87,27–7,Mike_Brey
+2012,Coach,Frank Haith,Missouri,142,30–5,Frank_Haith
+2013,Coach,Jim Larrañaga,Miami (Florida),2390,29–7,Jim_Larrañaga
+2014,Coach,Gregg Marshall,Wichita State,2724,35–1,Gregg_Marshall
+2015,Coach,John Calipari,Kentucky,96,38–1,John_Calipari
+2016,Coach,Bill Self,Kansas,2305,33–5,Bill_Self
+2017,Coach,Mark Few,Gonzaga,2250,37–2,Mark_Few
+2018,Coach,Tony Bennett,Virginia,258,31–3,Tony_Bennett_(basketball)
+2019,Coach,Chris Beard,Texas Tech,2641,31–7,Chris_Beard
+2020,Coach,Anthony Grant,Dayton,2168,29–2,Anthony_Grant_(basketball)
+2021,Coach,Juwan Howard,Michigan,130,23–5,Juwan_Howard
+2022,Coach,Tommy Lloyd,Arizona,12,33–4,Tommy_Lloyd
+2023,Coach,Shaka Smart,Marquette,269,29–7,Shaka_Smart
+2024,Coach,Kelvin Sampson,Houston,248,32–5,Kelvin_Sampson
+2025,Coach,Bruce Pearl,Auburn,2,32–6,Bruce_Pearl
+2025,Coach,Rick Pitino,St. John's,2599,31–5,Rick_Pitino
+2026,Coach,Fred Hoiberg,Nebraska,158,28–7,Fred_Hoiberg
+1948,Points,Murray Wier,Iowa,2294,21.0 PPG,Murray_Wier
+1949,Points,Tony Lavelli,Yale,43,22.4 PPG,Tony_Lavelli
+1950,Points,Paul Arizin,Villanova,222,25.3 PPG,Paul_Arizin
+1951,Points,Bill Mlkvy,Temple,218,29.2 PPG,Bill_Mlkvy
+1952,Points,Clyde Lovellette,Kansas,2305,28.4 PPG,Clyde_Lovellette
+1953,Points,Frank Selvy,Furman,231,29.5 PPG,Frank_Selvy
+1954,Points,Frank Selvy,Furman,231,41.7 PPG,Frank_Selvy
+1955,Points,Darrell Floyd,Furman,231,35.9 PPG,Darrell_Floyd
+1956,Points,Darrell Floyd,Furman,231,33.8 PPG,Darrell_Floyd
+1957,Points,Grady Wallace,South Carolina,2579,31.2 PPG,Grady_Wallace
+1958,Points,Oscar Robertson,Cincinnati,2132,35.1 PPG,Oscar_Robertson
+1959,Points,Oscar Robertson,Cincinnati,2132,32.6 PPG,Oscar_Robertson
+1960,Points,Oscar Robertson,Cincinnati,2132,33.7 PPG,Oscar_Robertson
+1961,Points,Frank Burgess,Gonzaga,2250,32.4 PPG,Frank_Burgess
+1962,Points,Bill McGill,Utah,254,38.8 PPG,Bill_McGill
+1963,Points,Nick Werkman,Seton Hall,2550,29.5 PPG,Nick_Werkman
+1964,Points,Howie Komives,Bowling Green,189,36.7 PPG,Howie_Komives
+1965,Points,Rick Barry,Miami (Florida),2390,37.4 PPG,Rick_Barry
+1966,Points,Dave Schellhase,Purdue,2509,32.5 PPG,Dave_Schellhase
+1967,Points,Jimmy Walker,Providence,2507,30.4 PPG,"Jimmy_Walker_(basketball,_born_1944)"
+1968,Points,Pete Maravich,LSU,99,43.8 PPG,Pete_Maravich
+1969,Points,Pete Maravich,LSU,99,44.2 PPG,Pete_Maravich
+1970,Points,Pete Maravich,LSU,99,44.5 PPG,Pete_Maravich
+1971,Points,Johnny Neumann,Ole Miss,145,40.1 PPG,Johnny_Neumann
+1972,Points,Bo Lamar,Louisiana,309,36.3 PPG,Bo_Lamar
+1973,Points,Bird Averitt,Pepperdine,2492,33.9 PPG,Bird_Averitt
+1974,Points,Larry Fogle,Canisius,2099,33.4 PPG,Larry_Fogle
+1975,Points,Bob McCurdy,Richmond,257,32.9 PPG,Bob_McCurdy
+1976,Points,Marshall Rogers,Texas-Pan American,292,36.8 PPG,Marshall_Rogers_(basketball)
+1977,Points,Freeman Williams,Portland State,2502,38.8 PPG,Freeman_Williams
+1978,Points,Freeman Williams,Portland State,2502,35.9 PPG,Freeman_Williams
+1979,Points,Lawrence Butler,Idaho State,304,30.1 PPG,Lawrence_Butler_(basketball)
+1980,Points,Tony Murphy,Southern,2582,32.1 PPG,Tony_Murphy_(basketball)
+1981,Points,Zam Fredrick,South Carolina,2579,28.9 PPG,Zam_Fredrick
+1982,Points,Harry Kelly,Texas Southern,2640,29.7 PPG,Harry_Kelly_(basketball)
+1983,Points,Harry Kelly,Texas Southern,2640,28.8 PPG,Harry_Kelly_(basketball)
+1984,Points,Joe Jakubick,Akron,2006,30.1 PPG,Joe_Jakubick
+1985,Points,Xavier McDaniel,Wichita State,2724,27.2 PPG,Xavier_McDaniel
+1986,Points,Terrance Bailey,Wagner,2681,29.4 PPG,Terrance_Bailey
+1987,Points,Kevin Houston,Army,349,32.9 PPG,Kevin_Houston_(basketball)
+1988,Points,Hersey Hawkins,Bradley,71,36.3 PPG,Hersey_Hawkins
+1989,Points,Hank Gathers,Loyola Marymount,2351,32.7 PPG,Hank_Gathers
+1990,Points,Bo Kimble,Loyola Marymount,2351,35.3 PPG,Bo_Kimble
+1991,Points,Kevin Bradshaw,U.S. International,,37.6 PPG,Kevin_Bradshaw
+1992,Points,Brett Roberts,Morehead State,2413,28.1 PPG,Brett_Roberts
+1993,Points,Greg Guy,Texas-Pan American,292,29.3 PPG,Greg_Guy
+1994,Points,Glenn Robinson,Purdue,2509,30.3 PPG,Glenn_Robinson
+1995,Points,Kurt Thomas,TCU,2628,28.9 PPG,Kurt_Thomas_(basketball)
+1996,Points,Kevin Granger,Texas Southern,2640,27.0 PPG,Kevin_Granger
+1997,Points,Charles Jones,LIU,112358,30.1 PPG,"Charles_Jones_(basketball,_born_1975)"
+1998,Points,Charles Jones,LIU,112358,29.0 PPG,"Charles_Jones_(basketball,_born_1975)"
+1999,Points,Alvin Young,Niagara,315,25.1 PPG,Alvin_Young
+2000,Points,Courtney Alexander,Fresno State,278,24.8 PPG,Courtney_Alexander
+2001,Points,Ronnie McCollum,Centenary,,29.1 PPG,Ronnie_McCollum
+2002,Points,Jason Conley,VMI,2678,29.3 PPG,Jason_Conley
+2003,Points,Ruben Douglas,New Mexico,167,28.0 PPG,Ruben_Douglas
+2004,Points,Keydren Clark,Saint Peter's,2612,26.7 PPG,Keydren_Clark
+2005,Points,Keydren Clark,Saint Peter's,2612,25.8 PPG,Keydren_Clark
+2006,Points,Adam Morrison,Gonzaga,2250,28.1 PPG,Adam_Morrison
+2007,Points,Reggie Williams,VMI,2678,28.1 PPG,"Reggie_Williams_(basketball,_born_1986)"
+2008,Points,Reggie Williams,VMI,2678,27.8 PPG,"Reggie_Williams_(basketball,_born_1986)"
+2009,Points,Stephen Curry,Davidson,2166,28.6 PPG,Stephen_Curry
+2010,Points,Aubrey Coleman,Houston,248,25.6 PPG,Aubrey_Coleman
+2011,Points,Jimmer Fredette,BYU,252,28.9 PPG,Jimmer_Fredette
+2012,Points,Reggie Hamilton,Oakland,2473,26.2 PPG,Reggie_Hamilton_(basketball)
+2013,Points,Erick Green,Virginia Tech,259,25.0 PPG,Erick_Green
+2014,Points,Doug McDermott,Creighton,156,26.7 PPG,Doug_McDermott
+2015,Points,Tyler Harvey,Eastern Washington,331,23.1 PPG,Tyler_Harvey_(basketball)
+2016,Points,James Daniel III,Howard,47,27.1 PPG,James_Daniel_III
+2017,Points,Marcus Keene,Central Michigan,2117,30.0 PPG,Marcus_Keene
+2018,Points,Trae Young,Oklahoma,201,27.4 PPG,Trae_Young
+2019,Points,Chris Clemons,Campbell,2097,30.1 PPG,Chris_Clemons_(basketball)
+2020,Points,Markus Howard,Marquette,269,27.8 PPG,Markus_Howard
+2021,Points,Max Abmas,Oral Roberts,198,24.5 PPG,Max_Abmas
+2022,Points,Peter Kiss,Bryant,2803,25.2 PPG,Peter_Kiss_(basketball)
+2023,Points,Antoine Davis,Detroit Mercy,2174,28.2 PPG,Antoine_Davis
+2024,Points,Zach Edey,Purdue,2509,25.2 PPG,Zach_Edey
+2025,Points,Eric Dixon,Villanova,222,23.3 PPG,Eric_Dixon_(basketball)
+2026,Points,AJ Dybantsa,BYU,252,25.5 PPG,AJ_Dybantsa
+1951,Rebounds,Ernie Beck,Penn,219,20.6 RPG,Ernie_Beck
+1952,Rebounds,Bill Hannon,Army,349,20.9 RPG,Bill_Hannon
+1953,Rebounds,Ed Conlin,Fordham,2230,23.5 RPG,Ed_Conlin
+1954,Rebounds,Art Quimby,UConn,41,22.6 RPG,Art_Quimby
+1955,Rebounds,Charlie Slack,Marshall,276,25.6 RPG,Charlie_Slack
+1956,Rebounds,Joe Holup,George Washington,45,0.3 RPG,Joe_Holup
+1957,Rebounds,Elgin Baylor,Seattle,2547,0.2 RPG,Elgin_Baylor
+1958,Rebounds,Boo Ellis,Niagara,315,0.3 RPG,Boo_Ellis
+1959,Rebounds,Leroy Wright,Pacific,279,0.2 RPG,Leroy_Wright
+1960,Rebounds,Leroy Wright,Pacific,279,0.2 RPG,Leroy_Wright
+1961,Rebounds,Jerry Lucas,Ohio State,194,0.2 RPG,Jerry_Lucas
+1962,Rebounds,Jerry Lucas,Ohio State,194,0.2 RPG,Jerry_Lucas
+1963,Rebounds,Paul Silas,Creighton,156,20.6 RPG,Paul_Silas
+1964,Rebounds,Bob Pelkington,Xavier,2752,21.8 RPG,Bob_Pelkington
+1965,Rebounds,Toby Kimball,UConn,41,21.0 RPG,Toby_Kimball
+1966,Rebounds,Jim Ware,Oklahoma City,,20.9 RPG,Jim_Ware_(basketball)
+1967,Rebounds,Dick Cunningham,Murray State,93,21.8 RPG,Dick_Cunningham
+1968,Rebounds,Neal Walk,Florida,57,19.8 RPG,Neal_Walk
+1969,Rebounds,Spencer Haywood,Detroit Mercy,2174,21.5 RPG,Spencer_Haywood
+1970,Rebounds,Artis Gilmore,Jacksonville,294,22.2 RPG,Artis_Gilmore
+1971,Rebounds,Artis Gilmore,Jacksonville,294,23.2 RPG,Artis_Gilmore
+1972,Rebounds,Kermit Washington,American,44,19.8 RPG,Kermit_Washington
+1973,Rebounds,Kermit Washington,American,44,20.4 RPG,Kermit_Washington
+1974,Rebounds,Marvin Barnes,Providence,2507,18.7 RPG,Marvin_Barnes
+1975,Rebounds,Robert Parish,Centenary,,15.4 RPG,Robert_Parish
+1975,Rebounds,John Irving,Hofstra,2275,15.3 RPG,John_Irving_(basketball)
+1976,Rebounds,Robert Parish,Centenary,,18.0 RPG,Robert_Parish
+1976,Rebounds,Sam Pellom,Buffalo,2084,16.2 RPG,Sam_Pellom
+1977,Rebounds,Glenn Mosley,Seton Hall,2550,16.3 RPG,Glenn_Mosley_(basketball)
+1978,Rebounds,Ken Williams,North Texas,249,14.7 RPG,Ken_Williams_(basketball)
+1979,Rebounds,Monti Davis,Tennessee State,2634,16.2 RPG,Monti_Davis
+1980,Rebounds,Larry Smith,Alcorn State,2016,15.1 RPG,"Larry_Smith_(basketball,_born_1958)"
+1981,Rebounds,Darryl Watson,Mississippi Valley State,2400,14.0 RPG,Darryl_Watson
+1982,Rebounds,LaSalle Thompson,Texas,251,13.5 RPG,LaSalle_Thompson
+1983,Rebounds,Xavier McDaniel,Wichita State,2724,14.4 RPG,Xavier_McDaniel
+1984,Rebounds,Akeem Olajuwon,Houston,248,13.5 RPG,Hakeem_Olajuwon
+1985,Rebounds,Xavier McDaniel,Wichita State,2724,14.8 RPG,Xavier_McDaniel
+1986,Rebounds,David Robinson,Navy,2426,13.0 RPG,David_Robinson
+1987,Rebounds,Jerome Lane,Pittsburgh,221,13.5 RPG,Jerome_Lane
+1988,Rebounds,Kenny Miller,Loyola Chicago,2350,13.6 RPG,Kenny_Miller_(basketball)
+1989,Rebounds,Hank Gathers,Loyola Marymount,2351,13.7 RPG,Hank_Gathers
+1990,Rebounds,Anthony Bonner,Saint Louis,139,13.8 RPG,Anthony_Bonner
+1991,Rebounds,Shaquille O'Neal,LSU,99,14.7 RPG,Shaquille_O'Neal
+1992,Rebounds,Popeye Jones,Murray State,93,14.4 RPG,Popeye_Jones
+1993,Rebounds,Warren Kidd,Middle Tennessee,2393,14.8 RPG,Warren_Kidd
+1994,Rebounds,Jerome Lambert,Baylor,239,14.8 RPG,Jerome_Lambert
+1995,Rebounds,Kurt Thomas,TCU,2628,14.6 RPG,Kurt_Thomas_(basketball)
+1996,Rebounds,Marcus Mann,Mississippi Valley State,2400,13.6 RPG,Marcus_Mann_(basketball)
+1997,Rebounds,Tim Duncan,Wake Forest,154,14.7 RPG,Tim_Duncan
+1998,Rebounds,Ryan Perryman,Dayton,2168,12.5 RPG,Ryan_Perryman
+1999,Rebounds,Ian McGinnis,Dartmouth,159,12.2 RPG,Ian_McGinnis
+2000,Rebounds,Darren Phillip,Fairfield,2217,14.0 RPG,Darren_Phillip
+2001,Rebounds,Chris Marcus,Western Kentucky,98,12.1 RPG,Chris_Marcus
+2002,Rebounds,Jeremy Bishop,Quinnipiac,2514,12.0 RPG,Jeremy_Bishop
+2003,Rebounds,Brandon Hunter,Ohio,195,12.6 RPG,Brandon_Hunter
+2004,Rebounds,Paul Millsap,Louisiana Tech,2348,12.5 RPG,Paul_Millsap
+2005,Rebounds,Paul Millsap,Louisiana Tech,2348,12.4 RPG,Paul_Millsap
+2006,Rebounds,Paul Millsap,Louisiana Tech,2348,13.3 RPG,Paul_Millsap
+2007,Rebounds,Rashad Jones-Jennings,Little Rock,2031,13.1 RPG,Rashad_Jones-Jennings
+2008,Rebounds,Michael Beasley,Kansas State,2306,12.4 RPG,Michael_Beasley
+2009,Rebounds,Blake Griffin,Oklahoma,201,14.4 RPG,Blake_Griffin
+2010,Rebounds,Artsiom Parakhouski,Radford,2515,13.4 RPG,Artsiom_Parakhouski
+2011,Rebounds,Kenneth Faried,Morehead State,2413,14.5 RPG,Kenneth_Faried
+2012,Rebounds,O. D. Anosike,Siena,2561,12.5 RPG,O._D._Anosike
+2013,Rebounds,O. D. Anosike,Siena,2561,11.4 RPG,O._D._Anosike
+2014,Rebounds,Alan Williams,UC Santa Barbara,2540,11.5 RPG,Alan_Williams_(basketball)
+2015,Rebounds,Alan Williams,UC Santa Barbara,2540,11.8 RPG,Alan_Williams_(basketball)
+2016,Rebounds,Egidijus Mockevičius,Evansville,339,13.9 RPG,Egidijus_Mockevičius
+2017,Rebounds,Ángel Delgado,Seton Hall,2550,13.1 RPG,Ángel_Delgado
+2018,Rebounds,Devontae Cacok,UNC Wilmington,350,13.5 RPG,Devontae_Cacok
+2019,Rebounds,Nico Carvacho,Colorado State,36,12.9 RPG,Nico_Carvacho
+2020,Rebounds,Kevin Marfo,Quinnipiac,2514,13.3 RPG,Kevin_Marfo
+2021,Rebounds,Fardaws Aimaq,Utah Valley,3084,15.0 RPG,Fardaws_Aimaq
+2022,Rebounds,Oscar Tshiebwe,Kentucky,96,15.1 RPG,Oscar_Tshiebwe
+2023,Rebounds,Oscar Tshiebwe,Kentucky,96,13.7 RPG,Oscar_Tshiebwe
+2024,Rebounds,Enrique Freeman,Akron,2006,12.9 RPG,Enrique_Freeman
+2025,Rebounds,Carson Towt,Northern Arizona,2464,12.4 RPG,Carson_Towt
+2026,Rebounds,Hannes Steinbach,Washington,264,11.8 RPG,Hannes_Steinbach
+1951,Assists,Bill Walker,Toledo,2649,7.2 APG,Bill_Walker_(Toledo_basketball)
+1952,Assists,Tom O'Toole,Boston College,103,7.9 APG,Tom_O'Toole_(Boston_College_basketball)
+1984,Assists,Craig Lathen,UIC,82,9.4 APG,Craig_Lathen
+1985,Assists,Robbie Weingard,Hofstra,2275,9.5 APG,Robbie_Weingard
+1986,Assists,Mark Jackson,St. John's,2599,9.1 APG,Mark_Jackson
+1987,Assists,Avery Johnson,Southern,2582,10.7 APG,Avery_Johnson
+1988,Assists,Avery Johnson,Southern,2582,13.3 APG,Avery_Johnson
+1989,Assists,Glenn Williams,Holy Cross,107,9.9 APG,Glenn_Williams_(basketball)?action=edit&redlink=1
+1990,Assists,Todd Lehmann,Drexel,2182,9.3 APG,Todd_Lehmann
+1991,Assists,Chris Corchiani,NC State,152,9.7 APG,Chris_Corchiani
+1992,Assists,Van Usher,Tennessee Tech,2635,8.8 APG,Van_Usher
+1993,Assists,Sam Crawford,New Mexico State,166,9.1 APG,Sam_Crawford_(basketball)
+1994,Assists,Jason Kidd,California,25,9.1 APG,Jason_Kidd
+1995,Assists,Nelson Haggerty,Baylor,239,10.1 APG,Nelson_Haggerty
+1996,Assists,Raimonds Miglinieks,UC Irvine,300,8.5 APG,Raimonds_Miglinieks
+1997,Assists,Kenneth Mitchell,Dartmouth,159,7.8 APG,Kenneth_Mitchell_(basketball)
+1998,Assists,Ahlon Lewis,Arizona State,9,9.2 APG,Ahlon_Lewis?action=edit&redlink=1
+1999,Assists,Doug Gottlieb,Oklahoma State,197,8.8 APG,Doug_Gottlieb
+2000,Assists,Mark Dickel,UNLV,2439,9.0 APG,Mark_Dickel
+2001,Assists,Markus Carr,Cal State Northridge,2463,8.9 APG,Markus_Carr
+2002,Assists,T. J. Ford,Texas,251,8.3 APG,T._J._Ford
+2003,Assists,Martell Bailey,UIC,82,8.1 APG,Martell_Bailey
+2004,Assists,Greg Davis,Troy,2653,8.3 APG,Greg_Davis_(basketball)
+2005,Assists,Damitrius Coleman,Mercer,2382,8.0 APG,Damitrius_Coleman?action=edit&redlink=1
+2005,Assists,Will Funn,Portland State,2502,8.0 APG,Will_Funn
+2006,Assists,Jared Jordan,Marist,2368,8.5 APG,Jared_Jordan
+2007,Assists,Jared Jordan,Marist,2368,8.7 APG,Jared_Jordan
+2008,Assists,Jason Richards,Davidson,2166,8.1 APG,Jason_Richards_(basketball)
+2009,Assists,Johnathon Jones,Oakland,2473,8.1 APG,Johnathon_Jones
+2010,Assists,Ronald Moore,Siena,2561,7.7 APG,Ronald_Moore_(basketball)
+2011,Assists,Aaron Johnson,UAB,5,7.7 APG,Aaron_Johnson_(basketball)
+2012,Assists,Scott Machado,Iona,314,9.9 APG,Scott_Machado
+2013,Assists,Jason Brickman,LIU Brooklyn,112358,8.5 APG,Jason_Brickman
+2014,Assists,Jason Brickman,LIU Brooklyn,112358,10.0 APG,Jason_Brickman
+2015,Assists,Jalan West,Northwestern State,2466,7.7 APG,Jalan_West
+2016,Assists,Kay Felder,Oakland,2473,9.3 APG,Kay_Felder
+2017,Assists,Lonzo Ball,UCLA,26,7.6 APG,Lonzo_Ball
+2018,Assists,Trae Young,Oklahoma,201,8.7 APG,Trae_Young
+2019,Assists,Ja Morant,Murray State,93,10.0 APG,Ja_Morant
+2020,Assists,Kameron Langley,North Carolina A&T,2448,8.0 APG,Kameron_Langley
+2021,Assists,Jalen Moore,Oakland,2473,8.4 APG,"Jalen_Moore_(basketball,_born_1999)"
+2022,Assists,Yuri Collins,Saint Louis,139,7.8 APG,Yuri_Collins
+2023,Assists,Yuri Collins,Saint Louis,139,10.1 APG,Yuri_Collins
+2024,Assists,Tyler Kolek,Marquette,269,7.7 APG,Tyler_Kolek_(basketball)
+2025,Assists,Ryan Nembhard,Gonzaga,2250,9.8 APG,Ryan_Nembhard
+2026,Assists,Jeremy Fears Jr.,Michigan State,127,9.4 APG,Jeremy_Fears_Jr.
