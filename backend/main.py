@@ -82,6 +82,11 @@ def league_routes(league, bracket_shape):
         def injuries(snap: Snap) -> list[schemas.Injury]:
             return services.injuries(snap)
 
+    if "transactions" in league.tables:
+        @router.get("/transactions")
+        def transactions(snap: Snap) -> list[schemas.Transaction]:
+            return services.transactions(snap)
+
     @router.get("/history")
     def history(snap: Snap) -> schemas.History:
         return services.history(snap)

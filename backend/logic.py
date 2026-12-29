@@ -509,7 +509,7 @@ def top_places(ranking: pd.DataFrame, size: int):
 
 
 @lru_cache(maxsize=4096)
-def _plain_name(name):
+def plain_name(name):
     letters = unicodedata.normalize("NFKD", name)
     return "".join(c for c in letters if c.isalnum()).lower()
 
@@ -520,6 +520,6 @@ def match_player(name: str, season: int, rosters: pd.DataFrame, current_season: 
     Accents and punctuation are ignored. Players who were not yet in the league
     that season are skipped, so a namesake is not linked by mistake.
     """
-    known = rosters[rosters["name"].map(_plain_name) == _plain_name(name)]
+    known = rosters[rosters["name"].map(plain_name) == plain_name(name)]
     known = known[current_season - known["experience"].fillna(0) <= season]
     return int(known["player_id"].iloc[0]) if len(known) == 1 else None

@@ -257,6 +257,24 @@ class Injury(BaseModel):
     return_date: str | None
 
 
+class Move(BaseModel):
+    """A player or asset joining or leaving a team."""
+    team_id: int  # in a trade, the team that received them
+    from_team_id: int | None  # only in a trade
+    player_id: int | None  # None unless they have a page
+    name: str  # of the player, or "draft consideration"
+    position: str | None
+    contract: str | None  # "Two-Way Contract"
+    called_up: bool  # given a standard contract by the team they were on a two-way contract with
+
+
+class Transaction(BaseModel):
+    transaction_id: str
+    date: str
+    kind: Literal["trade", "signed", "re-signed", "waived", "claimed", "converted"]
+    moves: list[Move]  # one, except in a trade
+
+
 class Finalist(BaseModel):
     name: str
     team_id: int | None

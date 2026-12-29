@@ -23,6 +23,7 @@ const MORE: { to: string; label?: string }[] = [
   { to: '/bracket' }, // named by the league
   { to: '/compare', label: 'Compare players' },
   { to: '/injuries', label: 'Availability' },
+  { to: '/transactions', label: 'Transactions' },
   { to: '/history', label: 'History' },
   { to: '/records', label: 'Records' },
 ]

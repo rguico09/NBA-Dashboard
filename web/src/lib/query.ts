@@ -22,6 +22,8 @@ export type Tournament = Schemas['Tournament']
 export type TournamentGame = Schemas['TournamentGame']
 export type TeamOdds = Schemas['TeamOdds']
 export type Injury = Schemas['Injury']
+export type Transaction = Schemas['Transaction']
+export type Move = Schemas['Move']
 export type History = Schemas['History']
 export type HistorySeason = Schemas['HistorySeason']
 export type Award = Schemas['Award']
@@ -89,6 +91,8 @@ export const useBracket = () => useApi<ConferenceBracket[]>('bracket')
 export const useTournament = () => useApi<Tournament>('bracket')
 /** Never asked for in a league that publishes none. */
 export const useInjuries = () => useApi<Injury[]>('injuries', useLeague().injuries)
+/** Never asked for in a league that has none. */
+export const useTransactions = () => useApi<Transaction[]>('transactions', useLeague().transactions)
 export const useHistory = () => useApi<History>('history')
 export const useRecords = () => useApi<RecordView[]>('records')
 

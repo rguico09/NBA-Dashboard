@@ -57,6 +57,15 @@ def write_database(path):
                          line(3, TRADED, AWAY, 60)],
         "injuries": [{"team_id": HOME, "player_name": name, "position": "G", "status": "Out", "injury": "Knee",
                       "return_date": None, "updated": ""} for name in ("Player 103", "Nobody Known")],
+        "transactions": [
+            {"transaction_id": i, "date": day, "kind": kind, "team_id": team, "from_team_id": source, "player_name": player,
+             "asset": None if player else "draft consideration", "position": player and "guard", "contract": contract, "called_up": up}
+            for i, day, kind, team, source, player, contract, up in (
+                ("Signing 1", "2026-07-02", "signed", HOME, None, "Pláyer 101", "Two-Way Contract", 0),
+                ("Trade 1", "2026-11-05", "trade", AWAY, OTHER, "Player 102", None, 0),
+                ("Trade 1", "2026-11-05", "trade", OTHER, AWAY, None, None, 0),
+                ("Waive 1", "2026-11-06", "waived", HOME, None, "Nobody Known", None, 0),
+                ("Signing 2", "2026-11-07", "re-signed", HOME, None, "Player 101", "Rest-of-Season Contract", 1))],
         "shots": [{"game_id": g, "player_id": STAR, "x": 25.0, "y": 1.0, "value": 2, "made": 1} for g in (1, 3)],
     }
     path.unlink(missing_ok=True)
@@ -84,7 +93,7 @@ def api(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("route", ["health", "meta", "teams", "teams/1", "schedule", "games/1", "players", "players/101",
-                                   "leaders", "bracket", "injuries", "history", "records"])
+                                   "leaders", "bracket", "injuries", "transactions", "history", "records"])
 def test_every_route_answers(api, route):
     assert api(route)
 
@@ -150,6 +159,15 @@ def test_only_upcoming_games_have_win_chances(api):
 
 def test_unmatched_injured_player_has_no_link(api):
     assert [i["player_id"] for i in api("injuries")] == [BENCH, None]
+
+
+def test_transactions_are_newest_first_with_each_trade_as_one(api):
+    log = api("transactions")
+    assert [(t["kind"], [m["player_id"] for m in t["moves"]]) for t in log] == [
+        ("re-signed", [STAR]), ("waived", [None]), ("trade", [TRADED, None]), ("signed", [STAR])]
+    assert log[0]["moves"][0]["called_up"] is True
+    assert [(m["team_id"], m["from_team_id"], m["name"]) for m in log[2]["moves"]] == [
+        (AWAY, OTHER, "Player 102"), (OTHER, AWAY, "draft consideration")]
 
 
 def test_team_codes_have_three_letters_and_keep_their_division(api):

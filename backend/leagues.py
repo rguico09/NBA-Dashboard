@@ -44,8 +44,8 @@ NBA = League(
     key="nba",
     db_path=DATA / "dashboard.db",
     source=Source("dashboard.db", {"teams": 30, "standings": 30, "games": 1000, "player_games": 1, "rosters": 300,
-                                   "injuries": 0, "shots": 0}, "nba-dashboard.db"),
-    tables=["teams", "rosters", "standings", "games", "player_games", "injuries", "shots", "meta"],
+                                   "injuries": 0, "transactions": 0, "shots": 0}, "nba-dashboard.db"),
+    tables=["teams", "rosters", "standings", "games", "player_games", "injuries", "transactions", "shots", "meta"],
     files="",
     rules=NBA_RULES,
     qualifying_share=0.7,  # the NBA's qualifying pace

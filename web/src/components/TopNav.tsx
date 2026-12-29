@@ -16,6 +16,7 @@ const nav = (league: League): (Page | { label: string; pages: Page[] })[] => [
     { to: '/players', label: 'Player stats' },
     { to: '/compare', label: 'Compare players' },
     { to: '/injuries', label: 'Availability' },
+    { to: '/transactions', label: 'Transactions' },
   ] },
   { label: 'History', pages: [
     { to: '/history', label: 'Champions and awards' },

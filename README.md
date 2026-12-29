@@ -107,6 +107,10 @@ It will replace the Streamlit app. The pages are in `web/` and the Python API is
 To add it to an iPhone, open the address in Safari, tap Share, then Add to Home Screen. Favourite teams are
 saved on each device.
 
+It also has a page that the Streamlit app does not: **Transactions**, with every trade, signing and waiver since 1 July
+from NBA.com. Call-ups are players given a standard contract by the team they had a two-way contract with. Short G League
+assignments and recalls are not included, because the G League does not allow automated downloads of them.
+
 The React version also covers NCAA Division I men's basketball, with the same pages. Switch between the leagues with
 NBA | NCAA at the top. Streamlit stays NBA-only. What is different for colleges:
 
@@ -115,6 +119,7 @@ NBA | NCAA at the top. Streamlit stays NBA-only. What is different for colleges:
 - **Averages** include the postseason, and Compare shows numbers per 40 minutes.
 - **The bracket** is the real NCAA tournament, from Selection Sunday on. There are no projections.
 - **Availability** explains that no source publishes injuries for all of Division I.
+- **Transactions** explains that there are none, because there is no source for college transfers here.
 - **Records** have no list of three-pointers in a game or of team seasons, because no maintained source was found.
 
 - **Data:** the "Refresh data" GitHub workflow fetches new data about every 30 minutes during games and
