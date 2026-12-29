@@ -1,9 +1,10 @@
 import { Minus, Plus, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link } from '../components/Link'
 import { Load, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Table, type Column } from '../components/Table'
 import { Logo, teamColor } from '../components/teams'
+import { useLeague } from '../lib/league'
 import { useParamState } from '../lib/params'
 import { findPlayers, statOf } from '../lib/players'
 import { useLeaders, usePlayers, type Leaders, type PlayerAverages } from '../lib/query'
@@ -124,6 +125,7 @@ function CompareBar({ picked, teams, onClear }: { picked: PlayerAverages[]; team
 }
 
 export function Players() {
+  const { name } = useLeague()
   const [params, change] = useParamState()
   const teams = useTeamMap()
   const [search, setSearch] = useState('')
@@ -183,7 +185,7 @@ export function Players() {
               </div>
               <p className="qualify" role="status">
                 <b>{data.players.length} {data.players.length === 1 ? 'player qualifies' : 'players qualify'}</b>
-                {data.min_makes !== null && ` with at least ${data.min_makes.toFixed(1)} makes per game, the NBA's qualifying pace`}
+                {data.min_makes !== null && ` with at least ${data.min_makes.toFixed(1)} makes per game, the ${name}'s qualifying pace`}
                 {searching && `, ${qualified.length} ${qualified.length === 1 ? 'matches' : 'match'} your search`}
                 {others.length > 0 && `. A dash marks ${others.length} more who ${others.length === 1 ? 'does' : 'do'} not qualify`}
               </p>

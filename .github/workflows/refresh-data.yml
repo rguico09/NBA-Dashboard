@@ -20,6 +20,13 @@ env:
 
 jobs:
   refresh:
+    name: Refresh ${{ matrix.league }}
+    strategy:
+      fail-fast: false # a problem in one league never stops the other
+      matrix:
+        include:
+          - { league: NBA, file: dashboard.db, script: refresh_dashboard.py }
+          - { league: NCAA, file: ncaa.db, script: refresh_ncaa.py }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -35,25 +42,25 @@ jobs:
       - name: Get the last published data
         run: |
           for attempt in 1 2 3; do
-            gh release download data-latest --pattern dashboard.db --dir data --clobber && exit 0
+            gh release download data-latest --pattern ${{ matrix.file }} --dir data --clobber && exit 0
             sleep $((attempt * 5))
           done
-          echo "::notice::No published data found. Starting from the copy in the repo."
+          echo "::notice::No published data found. Starting from the copy in the repo, if there is one."
 
       # The script exits with an error if any table failed. The rest is still worth publishing.
       - name: Refresh
         id: refresh
         continue-on-error: true
-        run: python pipeline/refresh_dashboard.py
+        run: python pipeline/${{ matrix.script }}
 
       - name: Publish
         run: |
           for attempt in 1 2 3 4 5; do
             gh release view data-latest > /dev/null 2>&1 \
               || gh release create data-latest --latest=false --title "Latest data" \
-                --notes "Updated automatically by the Refresh data workflow. The app downloads this file." \
+                --notes "Updated automatically by the Refresh data workflow. The app downloads these files." \
               || true
-            gh release upload data-latest data/dashboard.db --clobber && exit 0
+            gh release upload data-latest data/${{ matrix.file }} --clobber && exit 0
             echo "Attempt $attempt failed. Trying again shortly."
             sleep $((attempt * 10))
           done

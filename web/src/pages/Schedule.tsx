@@ -4,8 +4,9 @@ import { GameRows } from '../components/GameRow'
 import { Load, Segments, TeamSelect, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { allDays, dayLabel, fullDay, monthOf, timesNote, isNight, useToday, weekday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
+import { useLeague } from '../lib/league'
 import { useParamState } from '../lib/params'
-import { useSchedule, useTeams, type Game } from '../lib/query'
+import { useSchedule, useTeams, type Game, type Team } from '../lib/query'
 
 const DAYS_PER_PAGE = 7
 const VIEWS = [{ value: 'calendar', label: 'Calendar' }, { value: 'list', label: 'List' }] as const
@@ -25,7 +26,7 @@ function groupBy(games: Game[], key: (game: Game) => string): Map<string, Game[]
   return groups
 }
 const byDay = (games: Game[]) => groupBy(games, (game) => game.game_date)
-const tipoffs = (games: Game[]) => games.filter((g) => g.state === 'pre').map((g) => g.tipoff_et)
+const tipoffs = (games: Game[]) => games.filter((g) => g.state === 'pre' && !g.time_tbd).map((g) => g.tipoff_et)
 
 /** "Monday, December 28", or "Monday night, December 28" when some games start after midnight for the visitor. */
 function dayTitle(day: string, games: Game[]) {
@@ -33,20 +34,22 @@ function dayTitle(day: string, games: Game[]) {
 }
 
 function PredictionHelp() {
+  const ncaa = useLeague().key === 'ncaa'
   return (
     <>
       <button className="quiet-link help-link" popoverTarget="prediction-help">How predictions work</button>
       <div id="prediction-help" popover="auto" className="popover" role="dialog" aria-label="How predictions work">
         <p>The bar shows our estimate of how likely each team is to win. It is based on two things:</p>
         <ul>
-          <li><b>How each team has played this season.</b> We look at how many points they usually win or lose by. Results count for less early in the season, when there are only a few games to go on.</li>
-          <li><b>Who is playing at home.</b> The home team gets a small boost, unless the game is at a neutral site, such as one played abroad.</li>
+          <li><b>How each team has played this season.</b> We look at how many points they usually win or lose by{ncaa && ', and how strong their opponents were'}. Results count for less early in the season, when there are only a few games to go on.</li>
+          <li><b>Who is playing at home.</b> The home team gets a small boost, unless the game is at a neutral site, such as {ncaa ? 'a tournament' : 'one played abroad'}.</li>
         </ul>
         <p><b>Good to know</b></p>
         <ul>
-          <li>Injuries, rest days and trades are not included.</li>
+          <li>Injuries{ncaa ? ' and rest days' : ', rest days and trades'} are not included.</li>
           <li>A team with a worse record can still be the favourite, because the size of wins and losses matters, not just how many there are.</li>
           <li>Games further away are less certain, and the numbers change as new results come in.</li>
+          {ncaa && <li>There is no estimate for games against teams from outside Division I.</li>}
           <li>A team with a 70% chance would still lose about 3 times in 10.</li>
         </ul>
       </div>
@@ -57,8 +60,8 @@ function PredictionHelp() {
 /** The time zone and the prediction help, for when upcoming games are on show. */
 function UpcomingNotes({ games }: { games: Game[] }) {
   const times = tipoffs(games)
-  if (!times.length) return null
-  return <><span className="muted">{timesNote(times)}</span><PredictionHelp /></>
+  if (!games.some((g) => g.state === 'pre')) return null
+  return <>{times.length > 0 && <span className="muted">{timesNote(times)}</span>}<PredictionHelp /></>
 }
 
 interface StripProps { days: Map<string, Game[]>; day: string; first: string; last: string; today: string; onDay: (day: string) => void }
@@ -116,7 +119,7 @@ function DateStrip({ days, day, first, last, today, onDay }: StripProps) {
   )
 }
 
-function CalendarView({ games, teams, today, ...strip }: ViewProps & Omit<StripProps, 'days'>) {
+function CalendarView({ games, teams, today, all, ...strip }: ViewProps & { all: boolean } & Omit<StripProps, 'days'>) {
   const { day, first, last, onDay } = strip
   const days = useMemo(() => byDay(games), [games])
   const shown = days.get(day) ?? []
@@ -129,7 +132,7 @@ function CalendarView({ games, teams, today, ...strip }: ViewProps & Omit<StripP
           <UpcomingNotes games={shown} />
           {day !== today && today >= first && today <= last && <button className="quiet-link to-today" onClick={() => onDay(today)}><span className="full">Back to today</span><span className="short">Today</span></button>}
         </div>
-        {shown.length ? <GameRows games={shown} teams={teams} /> : <p className="muted">No games on this day. Use the arrows to jump to the next one.</p>}
+        {shown.length ? <GameRows key={day} games={shown} teams={teams} /> : <p className="muted">No {all ? '' : 'matching '}games on this day. Use the arrows to jump to the next one.</p>}
       </section>
     </>
   )
@@ -156,6 +159,26 @@ function ListView({ games, teams, today, status, onStatus }: ViewProps & { statu
   )
 }
 
+/** Which college games to show. A day can have 180, so the page opens on the ranked teams. */
+function CollegeFilter({ teams, show, team, onChange }: { teams: Team[]; show: string; team: string; onChange: (changes: { show?: string; team?: string }) => void }) {
+  const conferences = [...new Map(teams.map((t) => [t.conference, t.conference_name]))].sort(([, a], [, b]) => a.localeCompare(b))
+  return (
+    <label className="field">
+      <span className="visually-hidden">Games shown</span>
+      <select value={team ? `team ${team}` : show} onChange={(event) => {
+        const { value } = event.target
+        onChange(value.startsWith('team ') ? { team: value.slice(5) } : { show: value })
+      }}>
+        <option value="">Top 25 teams</option>
+        <option value="favourites">Favourite teams</option>
+        <option value="all">All games</option>
+        <optgroup label="Conferences">{conferences.map(([short, name]) => <option key={short} value={short}>{name}</option>)}</optgroup>
+        <optgroup label="Teams">{teams.map((t) => <option key={t.team_id} value={`team ${t.team_id}`}>{t.full_name}</option>)}</optgroup>
+      </select>
+    </label>
+  )
+}
+
 function ScheduleSkeleton() {
   return (
     <div className="stack-md">
@@ -176,6 +199,9 @@ export function Schedule() {
   const view: View = asked === 'list' || asked === 'upcoming' || asked === 'completed' ? 'list' : 'calendar'
   const status: Status = asked === 'completed' || params.get('status') === 'completed' ? 'completed' : 'upcoming'
   const team = params.get('team') ?? ''
+  const show = params.get('show') ?? ''
+  const ncaa = useLeague().key === 'ncaa'
+  const favourites = useFavourites()
   return (
     <div className="stack-md">
       <Title>Schedule</Title>
@@ -186,16 +212,24 @@ export function Schedule() {
           const wanted = params.get('day') ?? ''
           const valid = /^\d{4}-\d{2}-\d{2}$/.test(wanted) && !Number.isNaN(Date.parse(wanted)) ? wanted : today
           const day = valid < first ? first : valid > last ? last : valid
-          const games = team ? all.filter((g) => String(g.home_id) === team || String(g.away_id) === team) : all
+          const included = (id: number) => {
+            const side = teams.get(id)
+            return show === 'favourites' ? favourites.has(id) : show ? side?.conference === show : !!side?.rank
+          }
+          const everything = !team && (!ncaa || show === 'all')
+          const games = team ? all.filter((g) => String(g.home_id) === team || String(g.away_id) === team)
+            : everything ? all : all.filter((g) => included(g.home_id) || included(g.away_id))
           return (
             <>
               <div className="filters">
                 <Segments<View> label="View" options={VIEWS} value={view} onChange={(v) => change({ view: v === 'list' ? v : null, status: null })} />
-                <TeamSelect teams={teamList} value={team} onChange={(id) => change({ team: id }, true)} />
+                {ncaa
+                  ? <CollegeFilter teams={teamList} {...{ show, team }} onChange={(next) => change({ team: null, show: null, ...next }, true)} />
+                  : <TeamSelect teams={teamList} value={team} onChange={(id) => change({ team: id }, true)} />}
               </div>
               {view === 'calendar'
-                ? <CalendarView {...{ games, teams, today, day, first, last }} onDay={(d) => change({ day: d }, true)} />
-                : <ListView key={status + team} {...{ games, teams, today, status }}
+                ? <CalendarView {...{ games, teams, today, day, first, last }} all={everything} onDay={(d) => change({ day: d }, true)} />
+                : <ListView key={status + team + show} {...{ games, teams, today, status }}
                     onStatus={(s) => change({ view: 'list', status: s === 'completed' ? s : null }, true)} />}
             </>
           )

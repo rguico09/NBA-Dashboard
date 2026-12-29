@@ -11,27 +11,18 @@ fails, the table keeps the data from the last successful run and the script
 exits with status 1.
 """
 
-import os
 import sqlite3
 import sys
-import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
-import certifi
+# Also points Python at its CA certificates, so it comes before sportsdataverse.
+from common import EASTERN, call, replace_table, require, shape_games, shape_player_games, shape_shots
 
-# python.org builds of Python on macOS ship without CA certificates, which
-# breaks sportsdataverse's load_* functions. Must be set before the import.
-os.environ.setdefault("SSL_CERT_FILE", certifi.where())
-
-import pandas as pd  # noqa: E402
-import sportsdataverse.nba as nba  # noqa: E402
+import pandas as pd
+import sportsdataverse.nba as nba
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "dashboard.db"
-EASTERN = ZoneInfo("America/New_York")
-PAUSE_SECONDS = 0.5
-MAX_ATTEMPTS = 3
 
 SCHEMA = {
     "teams": """team_id INTEGER PRIMARY KEY, abbreviation TEXT, name TEXT, full_name TEXT,
@@ -54,23 +45,6 @@ SCHEMA = {
     # x runs 0-50 across the court and y is the distance out from the hoop, both in feet.
     "shots": """game_id INTEGER, player_id INTEGER, x REAL, y REAL, value INTEGER, made INTEGER""",
 }
-
-
-def call(func, *args, **kwargs):
-    """Call an API function with a pause, retrying up to MAX_ATTEMPTS times."""
-    for attempt in range(1, MAX_ATTEMPTS + 1):
-        time.sleep(PAUSE_SECONDS * attempt)
-        try:
-            return func(*args, **kwargs)
-        except Exception as exc:
-            if attempt == MAX_ATTEMPTS:
-                raise
-            print(f"  {func.__name__} attempt {attempt} failed ({exc}); retrying")
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def fetch_teams():
@@ -141,38 +115,15 @@ def fetch_standings(season):
     return out
 
 
-def _shape_games(df):
-    tipoff = pd.to_datetime(df["date"].astype(str), utc=True).dt.tz_convert(EASTERN)
-    tv = df["broadcast"].astype("object").where(df["broadcast"].fillna("") != "",
-                                                 df["broadcast_name"])
-    return pd.DataFrame({
-        "game_id": df["game_id"].astype(int),
-        "game_date": tipoff.dt.strftime("%Y-%m-%d"),
-        "tipoff_et": tipoff.dt.strftime("%Y-%m-%dT%H:%M"),
-        "home_id": df["home_id"].astype(int),
-        "away_id": df["away_id"].astype(int),
-        "home_score": pd.to_numeric(df["home_score"], errors="coerce"),
-        "away_score": pd.to_numeric(df["away_score"], errors="coerce"),
-        "state": df["status_type_state"],
-        "detail": df["status_type_detail"],
-        "tv": tv,
-        "venue": df["venue_full_name"],
-        "city": df["venue_address_city"],
-        "note": df["notes_headline"],
-        "season_type": df["season_type"].astype(int),
-        "game_type": df["type_abbreviation"],
-    })
-
-
 def fetch_games(season):
     """Full-season schedule, with the days around today overlaid from the live scoreboard."""
-    frames = [_shape_games(call(nba.load_nba_schedule, [season], return_as_pandas=True))]
+    frames = [shape_games(call(nba.load_nba_schedule, [season], return_as_pandas=True))]
     today = datetime.now(EASTERN).date()
     for offset in range(-2, 3):
         day = (today + timedelta(days=offset)).strftime("%Y%m%d")
         df = call(nba.espn_nba_schedule, dates=int(day), return_as_pandas=True)
         if df is not None and len(df):
-            frames.append(_shape_games(df))
+            frames.append(shape_games(df))
     out = pd.concat(frames, ignore_index=True).drop_duplicates("game_id", keep="last")
     require(len(out) >= 1200, f"expected a full schedule, got {len(out)} games")
     played = out["state"] == "post"
@@ -185,31 +136,16 @@ def fetch_games(season):
 def fetch_player_games(season, final_ids):
     """Every box score this season. The season file runs about a day behind, so finished
     games it does not have yet are fetched one at a time."""
-    out = _shape_player_games(call(nba.load_nba_player_boxscore, [season], return_as_pandas=True))
+    out = shape_player_games(call(nba.load_nba_player_boxscore, [season], return_as_pandas=True))
     require(len(out) > 0, "no player box scores returned")
     frames = [out]
     for game_id in sorted(set(final_ids) - set(out["game_id"])):
         try:
-            frames.append(_shape_player_games(
+            frames.append(shape_player_games(
                 call(nba.espn_nba_player_box, game_id=game_id, return_as_pandas=True)))
         except Exception as exc:  # one missing game should not hold back the rest
             print(f"  no box score for game {game_id} ({type(exc).__name__}: {exc})")
     return pd.concat(frames, ignore_index=True).drop_duplicates(["game_id", "player_id"])
-
-
-def _shape_player_games(df):
-    columns = {
-        "game_id": "game_id", "athlete_id": "player_id", "athlete_display_name": "player_name",
-        "team_id": "team_id", "game_date": "game_date", "season_type": "season_type",
-        "minutes": "minutes", "points": "points", "rebounds": "rebounds", "assists": "assists",
-        "steals": "steals", "blocks": "blocks", "turnovers": "turnovers",
-        "field_goals_made": "fgm", "field_goals_attempted": "fga",
-        "three_point_field_goals_made": "fg3m", "three_point_field_goals_attempted": "fg3a",
-        "free_throws_made": "ftm", "free_throws_attempted": "fta",
-    }
-    out = df[list(columns)].rename(columns=columns)
-    out["game_date"] = out["game_date"].astype(str).str[:10]
-    return out
 
 
 def fetch_shots(season, final_ids):
@@ -217,36 +153,15 @@ def fetch_shots(season, final_ids):
     file does not have yet are fetched one at a time."""
     plays = call(nba.load_nba_pbp, [season], return_as_pandas=True)
     require(len(plays) > 0, "no play-by-play returned")
-    frames = [_shape_shots(plays)]
+    frames = [shape_shots(plays)]
     for game_id in sorted(set(final_ids) - set(plays["game_id"])):
         try:
-            frames.append(_shape_shots(call(nba.espn_nba_pbp, game_id=game_id, return_as_pandas=True)))
+            frames.append(shape_shots(call(nba.espn_nba_pbp, game_id=game_id, return_as_pandas=True)))
         except Exception as exc:  # one missing game should not hold back the rest
             print(f"  no shots for game {game_id} ({type(exc).__name__}: {exc})")
     out = pd.concat(frames, ignore_index=True)
     require(len(out) > 0, "no shots found in the play-by-play")
     return out
-
-
-def _shape_shots(df):
-    x, y = (pd.to_numeric(df[c], errors="coerce") for c in ("coordinate_x_raw", "coordinate_y_raw"))
-    # End-of-quarter heaves count as team attempts, not the player's. Plays with no location
-    # have huge negative coordinates.
-    keep = (
-        df["is_field_goal"].fillna(False).astype(bool)
-        & ~df["type_text"].fillna("").str.contains("Heave")
-        & df["athlete_id_1"].notna()
-        & x.between(0, 50) & y.between(-6, 90)
-    )
-    shots = df[keep].drop_duplicates(["game_id", "id"])
-    return pd.DataFrame({
-        "game_id": shots["game_id"].astype(int),
-        "player_id": shots["athlete_id_1"].astype(int),
-        "x": x[shots.index].astype(float),
-        "y": y[shots.index].astype(float),
-        "value": shots["points_attempted"].astype(int),
-        "made": shots["is_made_shot"].astype(int),
-    })
 
 
 def fetch_injuries():
@@ -274,26 +189,6 @@ def fetch_injuries():
         "team_id", "player_name", "position", "status", "injury", "return_date",
         "updated",
     ])
-
-
-def _plain(value):
-    """Convert pandas/numpy/pyarrow scalars to types sqlite3 accepts."""
-    if value is None or pd.isna(value):
-        return None
-    return value.item() if hasattr(value, "item") else value
-
-
-def replace_table(conn, table, df):
-    """Swap a table's contents atomically and stamp when it was refreshed."""
-    columns = list(df.columns)
-    rows = [tuple(_plain(v) for v in row) for row in df.itertuples(index=False, name=None)]
-    marks = ", ".join("?" for _ in columns)
-    with conn:
-        conn.execute(f"DELETE FROM {table}")
-        conn.executemany(f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({marks})", rows)
-        conn.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)",
-                     (table, datetime.now(timezone.utc).isoformat(timespec="seconds")))
-    print(f"{table}: {len(rows)} rows")
 
 
 def main():

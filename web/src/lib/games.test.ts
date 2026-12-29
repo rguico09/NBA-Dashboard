@@ -4,7 +4,7 @@ import { barColors } from './colors'
 import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
 import { favouritesFirst, featuredGame, gameToWatch, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
 import { injuryName, isSoon, outFor, statusName, timing } from './injuries'
-import { findPlayers, leagueBest, per36 } from './players'
+import { findPlayers, leagueBest, perMinutes } from './players'
 import type { PlayerAverages, Team } from './query'
 import { gamesBehind, signed } from './text'
 import { rowsShown } from './records'
@@ -220,14 +220,14 @@ describe('comparing players', () => {
   const player = (gp: number, MPG: number, PPG: number) => ({ gp, stats: { MPG, PPG, 'FG%': 50 } }) as unknown as PlayerAverages
 
   it('works out 36 minutes, leaving percentages alone', () => {
-    expect(per36(player(20, 24, 20), 'PPG')).toBe(30)
-    expect(per36(player(20, 24, 20), 'FG%')).toBe(50)
-    expect(per36(player(20, 0, 0), 'PPG')).toBeNull()
+    expect(perMinutes(player(20, 24, 20), 'PPG', 36)).toBe(30)
+    expect(perMinutes(player(20, 24, 20), 'FG%', 36)).toBe(50)
+    expect(perMinutes(player(20, 0, 0), 'PPG', 36)).toBeNull()
   })
   it('scales to players with enough games, and enough minutes when it is per 36', () => {
     const players = [player(2, 40, 50), player(20, 36, 30), player(20, 9, 10)]
-    expect(leagueBest(players, 'PPG', 10, false)).toBe(30)
-    expect(leagueBest(players, 'PPG', 10, true)).toBe(30)
+    expect(leagueBest(players, 'PPG', 10, null)).toBe(30)
+    expect(leagueBest(players, 'PPG', 10, 36)).toBe(30)
   })
 })
 

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/ncaa/bracket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bracket */
+        get: operations["bracket_api_ncaa_bracket_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -391,6 +408,10 @@ export interface components {
             note: string | null;
             /** Home Chance */
             home_chance: number | null;
+            /** Neutral */
+            neutral: boolean;
+            /** Time Tbd */
+            time_tbd: boolean;
         };
         /** GameDetail */
         GameDetail: {
@@ -433,6 +454,8 @@ export interface components {
             losses: number;
             /** Title Number */
             title_number: number;
+            /** Vacated */
+            vacated: boolean;
             /** Note */
             note: string | null;
             /** Games */
@@ -506,6 +529,8 @@ export interface components {
             tipoff_et: string;
             /** Home */
             home: boolean;
+            /** Neutral */
+            neutral: boolean;
             /** Opponent Id */
             opponent_id: number;
             /** Team Score */
@@ -637,6 +662,15 @@ export interface components {
             /** Rankings */
             rankings: components["schemas"]["Ranking"][];
         };
+        /** Region */
+        Region: {
+            /** Name */
+            name: string;
+            /** Opening */
+            opening: components["schemas"]["TournamentGame"][];
+            /** Rounds */
+            rounds: components["schemas"]["TournamentGame"][][];
+        };
         /** RosterPlayer */
         RosterPlayer: {
             /** Player Id */
@@ -655,6 +689,8 @@ export interface components {
             weight: string | null;
             /** Experience */
             experience: number | null;
+            /** Class Year */
+            class_year: string | null;
             /** Headshot */
             headshot: string | null;
             /** Gp */
@@ -691,6 +727,11 @@ export interface components {
         };
         /** Team */
         Team: {
+            /**
+             * League
+             * @enum {string}
+             */
+            league: "nba" | "ncaa";
             /** Team Id */
             team_id: number;
             /** Abbreviation */
@@ -705,6 +746,8 @@ export interface components {
             logo: string;
             /** Conference */
             conference: string;
+            /** Conference Name */
+            conference_name: string;
             /** Division */
             division: string;
             /** Seed */
@@ -729,6 +772,10 @@ export interface components {
             streak: string | null;
             /** Point Diff */
             point_diff: number;
+            /** Rank */
+            rank: number | null;
+            /** Division One */
+            division_one: boolean;
         };
         /** TeamDetail */
         TeamDetail: {
@@ -782,6 +829,49 @@ export interface components {
             game_id?: number | null;
             /** Date */
             date?: string | null;
+        };
+        /**
+         * Tournament
+         * @description The NCAA tournament. There are no regions until the field is announced.
+         */
+        Tournament: {
+            /** Starts */
+            starts: string | null;
+            /** Regions */
+            regions: components["schemas"]["Region"][];
+            /** Final Four */
+            final_four: components["schemas"]["TournamentGame"][];
+            final: components["schemas"]["TournamentGame"] | null;
+            /** Champion */
+            champion: number | null;
+        };
+        /** TournamentGame */
+        TournamentGame: {
+            /** Game Id */
+            game_id: number | null;
+            /** Final */
+            final: boolean;
+            /** Live */
+            live: boolean;
+            /** Detail */
+            detail: string | null;
+            /** Tipoff Et */
+            tipoff_et: string | null;
+            /** Teams */
+            teams: (components["schemas"]["TournamentTeam"] | null)[];
+            /** Candidates */
+            candidates: number[];
+        };
+        /** TournamentTeam */
+        TournamentTeam: {
+            /** Team Id */
+            team_id: number;
+            /** Seed */
+            seed: number;
+            /** Score */
+            score: number | null;
+            /** Won */
+            won: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -837,6 +927,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    bracket_api_ncaa_bracket_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tournament"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;

@@ -1,15 +1,16 @@
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink } from './Link'
+import { useLeague, usePagePath, type League } from '../lib/league'
 
 interface Page { to: string; label: string }
 
-const NAV: (Page | { label: string; pages: Page[] })[] = [
+const nav = (league: League): (Page | { label: string; pages: Page[] })[] => [
   { to: '/schedule', label: 'Schedule' },
   { to: '/teams', label: 'Teams' },
   { label: 'Standings', pages: [
     { to: '/standings', label: 'Standings' },
-    { to: '/bracket', label: 'Playoff bracket' },
+    { to: '/bracket', label: league.bracket },
   ] },
   { label: 'Players', pages: [
     { to: '/players', label: 'Player stats' },
@@ -24,20 +25,21 @@ const NAV: (Page | { label: string; pages: Page[] })[] = [
 
 /** The desktop page links. Menus open by click or keyboard; hovering is an extra for mouse users. */
 export function TopNav() {
-  const { pathname } = useLocation()
+  const league = useLeague()
+  const pathname = usePagePath()
   const [open, setOpen] = useState<string | null>(null)
-  const nav = useRef<HTMLElement>(null)
+  const bar = useRef<HTMLElement>(null)
   const hovering = useRef(false)
 
   useEffect(() => {
     if (!open) return
     const onPress = (event: PointerEvent) => {
-      if (!nav.current?.contains(event.target as Node)) setOpen(null)
+      if (!bar.current?.contains(event.target as Node)) setOpen(null)
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       // Focus inside a closing menu would be lost, so it goes back to the menu's button.
-      const button = nav.current?.querySelector<HTMLElement>('[aria-expanded="true"]')
+      const button = bar.current?.querySelector<HTMLElement>('[aria-expanded="true"]')
       if (button?.parentElement?.contains(document.activeElement)) button.focus()
       setOpen(null)
     }
@@ -50,8 +52,8 @@ export function TopNav() {
   }, [open])
 
   return (
-    <nav className="topnav" aria-label="Pages" ref={nav}>
-      {NAV.map((item) => {
+    <nav className="topnav" aria-label="Pages" ref={bar}>
+      {nav(league).map((item) => {
         if ('to' in item) return <NavLink key={item.to} to={item.to}>{item.label}</NavLink>
         const { label, pages } = item
         const shown = open === label

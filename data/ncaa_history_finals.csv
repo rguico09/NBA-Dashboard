@@ -1,0 +1,88 @@
+season,champion,champion_id,champion_seed,champion_coach,runner_up,runner_up_id,runner_up_seed,runner_up_coach,wins,losses,vacated,runner_up_vacated
+1939,Oregon,2483,,Howard Hobson,Ohio State,194,,Harold Olsen,1,0,False,False
+1940,Indiana,84,,Branch McCracken,Kansas,2305,,Phog Allen,1,0,False,False
+1941,Wisconsin,275,,Bud Foster,Washington State,265,,Jack Friel,1,0,False,False
+1942,Stanford,24,,Everett Dean,Dartmouth,159,,O. B. Cowles,1,0,False,False
+1943,Wyoming,2751,,Everett Shelton,Georgetown,46,,Elmer Ripley,1,0,False,False
+1944,Utah,254,,Vadal Peterson,Dartmouth,159,,Earl Brown,1,0,False,False
+1945,Oklahoma A&M,197,,Henry Iba,NYU,,,Howard Cann,1,0,False,False
+1946,Oklahoma A&M,197,,Henry Iba,North Carolina,153,,Ben Carnevale,1,0,False,False
+1947,Holy Cross,107,,Doggie Julian,Oklahoma,201,,Bruce Drake,1,0,False,False
+1948,Kentucky,96,,Adolph Rupp,Baylor,239,,Bill Henderson,1,0,False,False
+1949,Kentucky,96,,Adolph Rupp,Oklahoma A&M,197,,Henry Iba,1,0,False,False
+1950,CCNY,,,Nat Holman,Bradley,71,,Forddy Anderson,1,0,False,False
+1951,Kentucky,96,,Adolph Rupp,Kansas State,2306,,Jack Gardner,1,0,False,False
+1952,Kansas,2305,,Phog Allen,St. John's,2599,,Frank McGuire,1,0,False,False
+1953,Indiana,84,,Branch McCracken,Kansas,2305,,Phog Allen,1,0,False,False
+1954,La Salle,2325,,Ken Loeffler,Bradley,71,,Forddy Anderson,1,0,False,False
+1955,San Francisco,2539,,Phil Woolpert,La Salle,2325,,Ken Loeffler,1,0,False,False
+1956,San Francisco,2539,,Phil Woolpert,Iowa,2294,,Bucky O'Connor,1,0,False,False
+1957,North Carolina,153,,Frank McGuire,Kansas,2305,,Dick Harp,1,0,False,False
+1958,Kentucky,96,,Adolph Rupp,Seattle,2547,,John Castellani,1,0,False,False
+1959,California,25,,Pete Newell,West Virginia,277,,Fred Schaus,1,0,False,False
+1960,Ohio State,194,,Fred Taylor,California,25,,Pete Newell,1,0,False,False
+1961,Cincinnati,2132,,Ed Jucker,Ohio State,194,,Fred Taylor,1,0,False,False
+1962,Cincinnati,2132,,Ed Jucker,Ohio State,194,,Fred Taylor,1,0,False,False
+1963,Loyola Chicago,2350,,George Ireland,Cincinnati,2132,,Ed Jucker,1,0,False,False
+1964,UCLA,26,,John Wooden,Duke,150,,Vic Bubas,1,0,False,False
+1965,UCLA,26,,John Wooden,Michigan,130,,Dave Strack,1,0,False,False
+1966,Texas Western,2638,,Don Haskins,Kentucky,96,,Adolph Rupp,1,0,False,False
+1967,UCLA,26,,John Wooden,Dayton,2168,,Don Donoher,1,0,False,False
+1968,UCLA,26,,John Wooden,North Carolina,153,,Dean Smith,1,0,False,False
+1969,UCLA,26,,John Wooden,Purdue,2509,,George King,1,0,False,False
+1970,UCLA,26,,John Wooden,Jacksonville,294,,Joe Williams,1,0,False,False
+1971,UCLA,26,,John Wooden,Villanova,222,,Jack Kraft,1,0,False,True
+1972,UCLA,26,,John Wooden,Florida State,52,,Hugh Durham,1,0,False,False
+1973,UCLA,26,,John Wooden,Memphis State,235,,Gene Bartow,1,0,False,False
+1974,NC State,152,,Norm Sloan,Marquette,269,,Al McGuire,1,0,False,False
+1975,UCLA,26,,John Wooden,Kentucky,96,,Joe B. Hall,1,0,False,False
+1976,Indiana,84,,Bob Knight,Michigan,130,,Johnny Orr,1,0,False,False
+1977,Marquette,269,,Al McGuire,North Carolina,153,,Dean Smith,1,0,False,False
+1978,Kentucky,96,,Joe B. Hall,Duke,150,,Bill Foster,1,0,False,False
+1979,Michigan State,127,,Jud Heathcote,Indiana State,282,,Bill Hodges,1,0,False,False
+1980,Louisville,97,,Denny Crum,UCLA,26,,Larry Brown,1,0,False,True
+1981,Indiana,84,,Bob Knight,North Carolina,153,,Dean Smith,1,0,False,False
+1982,North Carolina,153,,Dean Smith,Georgetown,46,,John Thompson,1,0,False,False
+1983,NC State,152,,Jim Valvano,Houston,248,,Guy Lewis,1,0,False,False
+1984,Georgetown,46,,John Thompson,Houston,248,,Guy Lewis,1,0,False,False
+1985,Villanova,222,,Rollie Massimino,Georgetown,46,,John Thompson,1,0,False,False
+1986,Louisville,97,,Denny Crum,Duke,150,,Mike Krzyzewski,1,0,False,False
+1987,Indiana,84,,Bob Knight,Syracuse,183,,Jim Boeheim,1,0,False,False
+1988,Kansas,2305,,Larry Brown,Oklahoma,201,,Billy Tubbs,1,0,False,False
+1989,Michigan,130,,Steve Fisher,Seton Hall,2550,,P. J. Carlesimo,1,0,False,False
+1990,UNLV,2439,,Jerry Tarkanian,Duke,150,,Mike Krzyzewski,1,0,False,False
+1991,Duke,150,,Mike Krzyzewski,Kansas,2305,,Roy Williams,1,0,False,False
+1992,Duke,150,,Mike Krzyzewski,Michigan,130,,Steve Fisher,1,0,False,True
+1993,North Carolina,153,,Dean Smith,Michigan,130,,Steve Fisher,1,0,False,True
+1994,Arkansas,8,,Nolan Richardson,Duke,150,,Mike Krzyzewski,1,0,False,False
+1995,UCLA,26,,Jim Harrick,Arkansas,8,,Nolan Richardson,1,0,False,False
+1996,Kentucky,96,,Rick Pitino,Syracuse,183,,Jim Boeheim,1,0,False,False
+1997,Arizona,12,,Lute Olson,Kentucky,96,,Rick Pitino,1,0,False,False
+1998,Kentucky,96,,Tubby Smith,Utah,254,,Rick Majerus,1,0,False,False
+1999,Connecticut,41,,Jim Calhoun,Duke,150,,Mike Krzyzewski,1,0,False,False
+2000,Michigan State,127,,Tom Izzo,Florida,57,,Billy Donovan,1,0,False,False
+2001,Duke,150,,Mike Krzyzewski,Arizona,12,,Lute Olson,1,0,False,False
+2002,Maryland,120,,Gary Williams,Indiana,84,,Mike Davis,1,0,False,False
+2003,Syracuse,183,,Jim Boeheim,Kansas,2305,,Roy Williams,1,0,False,False
+2004,Connecticut,41,,Jim Calhoun,Georgia Tech,59,,Paul Hewitt,1,0,False,False
+2005,North Carolina,153,,Roy Williams,Illinois,356,,Bruce Weber,1,0,False,False
+2006,Florida,57,,Billy Donovan,UCLA,26,,Ben Howland,1,0,False,False
+2007,Florida,57,,Billy Donovan,Ohio State,194,,Thad Matta,1,0,False,False
+2008,Kansas,2305,,Bill Self,Memphis,235,,John Calipari,1,0,False,True
+2009,North Carolina,153,,Roy Williams,Michigan State,127,,Tom Izzo,1,0,False,False
+2010,Duke,150,,Mike Krzyzewski,Butler,2086,,Brad Stevens,1,0,False,False
+2011,Connecticut,41,,Jim Calhoun,Butler,2086,,Brad Stevens,1,0,False,False
+2012,Kentucky,96,,John Calipari,Kansas,2305,,Bill Self,1,0,False,False
+2013,Louisville,97,,Rick Pitino,Michigan,130,,John Beilein,1,0,True,False
+2014,UConn,41,,Kevin Ollie,Kentucky,96,,John Calipari,1,0,False,False
+2015,Duke,150,,Mike Krzyzewski,Wisconsin,275,,Bo Ryan,1,0,False,False
+2016,Villanova,222,,Jay Wright,North Carolina,153,,Roy Williams,1,0,False,False
+2017,North Carolina,153,,Roy Williams,Gonzaga,2250,,Mark Few,1,0,False,False
+2018,Villanova,222,,Jay Wright,Michigan,130,,John Beilein,1,0,False,False
+2019,Virginia,258,,Tony Bennett,Texas Tech,2641,,Chris Beard,1,0,False,False
+2021,Baylor,239,,Scott Drew,Gonzaga,2250,,Mark Few,1,0,False,False
+2022,Kansas,2305,,Bill Self,North Carolina,153,,Hubert Davis,1,0,False,False
+2023,UConn,41,,Dan Hurley,San Diego State,21,,Brian Dutcher,1,0,False,False
+2024,UConn,41,,Dan Hurley,Purdue,2509,,Matt Painter,1,0,False,False
+2025,Florida,57,,Todd Golden,Houston,248,,Kelvin Sampson,1,0,False,False
+2026,Michigan,130,,Dusty May,UConn,41,,Dan Hurley,1,0,False,False

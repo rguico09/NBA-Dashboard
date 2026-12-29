@@ -14,23 +14,23 @@ export function findPlayers(players: PlayerAverages[], teams: ReadonlyMap<number
   })
 }
 
-/** Percentages do not depend on playing time, so they are the same per game and per 36 minutes. */
+/** Percentages do not depend on playing time, so they are the same per game and per minute. */
 const isShare = (stat: string) => stat.endsWith('%')
 
-/** A stat as it would be over 36 minutes, close to a starter's night. */
-export function per36(player: PlayerAverages, stat: string): number | null {
+/** A stat as it would be over so many minutes: 36 is close to an NBA starter's night, and 40 is a whole college game. */
+export function perMinutes(player: PlayerAverages, stat: string, over: number): number | null {
   const value = statOf(player, stat), minutes = player.stats.MPG
   if (value === null || isShare(stat)) return value
-  return minutes ? (value / minutes) * 36 : null
+  return minutes ? (value / minutes) * over : null
 }
 
-// Over 36 minutes, a few good bench minutes can look better than any starter, so the scale leaves short stints out.
+// At a full game's pace, a few good bench minutes can look better than any starter, so the scale leaves short stints out.
 export const SCALE_MINUTES = 20
 
 /** The league's highest value for a per-game stat, among players with enough games. */
-export function leagueBest(players: PlayerAverages[], stat: string, minGames: number, by36: boolean): number {
-  const counted = players.filter((p) => p.gp >= minGames && (!by36 || (p.stats.MPG ?? 0) >= SCALE_MINUTES))
-  return Math.max(0, ...counted.map((p) => (by36 ? per36(p, stat) : statOf(p, stat)) ?? 0))
+export function leagueBest(players: PlayerAverages[], stat: string, minGames: number, over: number | null): number {
+  const counted = players.filter((p) => p.gp >= minGames && (!over || (p.stats.MPG ?? 0) >= SCALE_MINUTES))
+  return Math.max(0, ...counted.map((p) => (over ? perMinutes(p, stat, over) : statOf(p, stat)) ?? 0))
 }
 
 const POSITIONS: Record<string, string> = {

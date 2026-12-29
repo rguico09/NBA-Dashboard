@@ -107,6 +107,16 @@ It will replace the Streamlit app. The pages are in `web/` and the Python API is
 To add it to an iPhone, open the address in Safari, tap Share, then Add to Home Screen. Favourite teams are
 saved on each device.
 
+The React version also covers NCAA Division I men's basketball, with the same pages. Switch between the leagues with
+NBA | NCAA at the top. Streamlit stays NBA-only. What is different for colleges:
+
+- **Standings** cover the AP Top 25, each of the 32 conferences, or all 365 teams. The schedule opens on the Top 25.
+- **Win chances** use point margins adjusted for how strong each team's opponents were, and add 3.5 points at home.
+- **Averages** include the postseason, and Compare shows numbers per 40 minutes.
+- **The bracket** is the real NCAA tournament, from Selection Sunday on. There are no projections.
+- **Availability** explains that no source publishes injuries for all of Division I.
+- **Records** have no list of three-pointers in a game or of team seasons, because no maintained source was found.
+
 - **Data:** the "Refresh data" GitHub workflow fetches new data about every 30 minutes during games and
   publishes it to the `data-latest` release. The API picks it up within a few minutes. To refresh sooner, run
   the workflow from the repo's Actions tab. GitHub pauses it after 60 days without activity in the repo.
@@ -118,6 +128,12 @@ To run it on your computer you need Node 20.19 or later. Install its packages on
 npm --prefix web install
 ```
 
+Fetch the college data too (about 30 seconds). It is not committed, because of its size:
+
+```bash
+venv/bin/python pipeline/refresh_ncaa.py
+```
+
 Then run these in two terminals and open http://localhost:5173:
 
 ```bash
@@ -126,6 +142,13 @@ venv/bin/python -m uvicorn backend.main:app --reload
 
 ```bash
 npm --prefix web run dev
+```
+
+College champions, awards and records are in `data/ncaa_*.csv`, from Wikipedia. Rebuild them once a year, after the title game:
+
+```bash
+venv/bin/python pipeline/build_ncaa_history.py
+venv/bin/python pipeline/build_ncaa_records.py
 ```
 
 After changing what the API returns, run `npm --prefix web run types` to update the front-end's types.

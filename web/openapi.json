@@ -5,6 +5,27 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/ncaa/bracket": {
+      "get": {
+        "tags": [
+          "ncaa"
+        ],
+        "summary": "Bracket",
+        "operationId": "bracket_api_ncaa_bracket_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tournament"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "summary": "Health",
@@ -859,6 +880,14 @@
               }
             ],
             "title": "Home Chance"
+          },
+          "neutral": {
+            "type": "boolean",
+            "title": "Neutral"
+          },
+          "time_tbd": {
+            "type": "boolean",
+            "title": "Time Tbd"
           }
         },
         "type": "object",
@@ -877,7 +906,9 @@
           "venue",
           "city",
           "note",
-          "home_chance"
+          "home_chance",
+          "neutral",
+          "time_tbd"
         ],
         "title": "Game"
       },
@@ -993,6 +1024,10 @@
             "type": "integer",
             "title": "Title Number"
           },
+          "vacated": {
+            "type": "boolean",
+            "title": "Vacated"
+          },
           "note": {
             "anyOf": [
               {
@@ -1035,6 +1070,7 @@
           "wins",
           "losses",
           "title_number",
+          "vacated",
           "note",
           "games",
           "awards",
@@ -1229,6 +1265,10 @@
             "type": "boolean",
             "title": "Home"
           },
+          "neutral": {
+            "type": "boolean",
+            "title": "Neutral"
+          },
           "opponent_id": {
             "type": "integer",
             "title": "Opponent Id"
@@ -1268,6 +1308,7 @@
           "game_id",
           "tipoff_et",
           "home",
+          "neutral",
           "opponent_id",
           "team_score",
           "opponent_score",
@@ -1679,6 +1720,38 @@
         ],
         "title": "RecordView"
       },
+      "Region": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "opening": {
+            "items": {
+              "$ref": "#/components/schemas/TournamentGame"
+            },
+            "type": "array",
+            "title": "Opening"
+          },
+          "rounds": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/TournamentGame"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rounds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "opening",
+          "rounds"
+        ],
+        "title": "Region"
+      },
       "RosterPlayer": {
         "properties": {
           "player_id": {
@@ -1755,6 +1828,17 @@
             ],
             "title": "Experience"
           },
+          "class_year": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Year"
+          },
           "headshot": {
             "anyOf": [
               {
@@ -1809,6 +1893,7 @@
           "height",
           "weight",
           "experience",
+          "class_year",
           "headshot",
           "gp",
           "stats"
@@ -1881,6 +1966,14 @@
       },
       "Team": {
         "properties": {
+          "league": {
+            "type": "string",
+            "enum": [
+              "nba",
+              "ncaa"
+            ],
+            "title": "League"
+          },
           "team_id": {
             "type": "integer",
             "title": "Team Id"
@@ -1908,6 +2001,10 @@
           "conference": {
             "type": "string",
             "title": "Conference"
+          },
+          "conference_name": {
+            "type": "string",
+            "title": "Conference Name"
           },
           "division": {
             "type": "string",
@@ -1963,10 +2060,26 @@
           "point_diff": {
             "type": "number",
             "title": "Point Diff"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "division_one": {
+            "type": "boolean",
+            "title": "Division One"
           }
         },
         "type": "object",
         "required": [
+          "league",
           "team_id",
           "abbreviation",
           "name",
@@ -1974,6 +2087,7 @@
           "color",
           "logo",
           "conference",
+          "conference_name",
           "division",
           "seed",
           "wins",
@@ -1985,7 +2099,9 @@
           "conf_record",
           "last_ten",
           "streak",
-          "point_diff"
+          "point_diff",
+          "rank",
+          "division_one"
         ],
         "title": "Team"
       },
@@ -2137,6 +2253,178 @@
         ],
         "title": "ThisSeason",
         "description": "How the season being played compares with a record."
+      },
+      "Tournament": {
+        "properties": {
+          "starts": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "final_four": {
+            "items": {
+              "$ref": "#/components/schemas/TournamentGame"
+            },
+            "type": "array",
+            "title": "Final Four"
+          },
+          "final": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TournamentGame"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "champion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Champion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "starts",
+          "regions",
+          "final_four",
+          "final",
+          "champion"
+        ],
+        "title": "Tournament",
+        "description": "The NCAA tournament. There are no regions until the field is announced."
+      },
+      "TournamentGame": {
+        "properties": {
+          "game_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Id"
+          },
+          "final": {
+            "type": "boolean",
+            "title": "Final"
+          },
+          "live": {
+            "type": "boolean",
+            "title": "Live"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "tipoff_et": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipoff Et"
+          },
+          "teams": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TournamentTeam"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Teams"
+          },
+          "candidates": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_id",
+          "final",
+          "live",
+          "detail",
+          "tipoff_et",
+          "teams",
+          "candidates"
+        ],
+        "title": "TournamentGame"
+      },
+      "TournamentTeam": {
+        "properties": {
+          "team_id": {
+            "type": "integer",
+            "title": "Team Id"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "won": {
+            "type": "boolean",
+            "title": "Won"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team_id",
+          "seed",
+          "score",
+          "won"
+        ],
+        "title": "TournamentTeam"
       },
       "ValidationError": {
         "properties": {

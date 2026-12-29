@@ -51,10 +51,15 @@ const COURT = `M-25 -5.25H25 M-25 -5.25V32 M25 -5.25V32 M-8 -5.25V13.75H8V-5.25 
 M-4 -1.25V0A4 4 0 0 0 4 0V-1.25 M-22 -5.25V8.95A23.75 23.75 0 0 0 22 8.95V-5.25
 M-3 -1.25H3 M-.75 0A.75 .75 0 1 0 .75 0A.75 .75 0 1 0 -.75 0`
 
+// The college court has a narrower lane and a closer three-point line: 22 ft 1¾ in, and 21 ft 7⅞ in at the sides.
+const COLLEGE_COURT = `M-25 -5.25H25 M-25 -5.25V32 M25 -5.25V32 M-6 -5.25V13.75H6V-5.25 M-6 13.75A6 6 0 0 0 6 13.75
+M-4 -1.25V0A4 4 0 0 0 4 0V-1.25 M-21.66 -5.25V4.63A22.15 22.15 0 0 0 21.66 4.63V-5.25
+M-3 -1.25H3 M-.75 0A.75 .75 0 1 0 .75 0A.75 .75 0 1 0 -.75 0`
+
 /** A small shift between -0.45 and 0.45 that is always the same for the same shot. */
 const nudge = (n: number) => ((Math.sin(n * 12.9898) * 43758.5453) % 1) * 0.45
 
-export function ShotChart({ shots, name }: { shots: PlayerDetail['shots']; name: string }) {
+export function ShotChart({ shots, name, college }: { college: boolean; shots: PlayerDetail['shots']; name: string }) {
   const { makes, misses, far } = useMemo(() => {
     let makes = '', misses = '', far = 0
     shots.forEach((shot, i) => {
@@ -72,7 +77,7 @@ export function ShotChart({ shots, name }: { shots: PlayerDetail['shots']; name:
     <figure className="chart">
       <svg className="court" viewBox={`-25.2 -5.45 50.4 ${DEPTH + 5.45}`} role="img"
         aria-label={`Shot chart for ${name}: ${made} makes from ${shots.length} shots`}>
-        <path className="lines" d={COURT} /><path className="miss" d={misses} /><path className="make" d={makes} />
+        <path className="lines" d={college ? COLLEGE_COURT : COURT} /><path className="miss" d={misses} /><path className="make" d={makes} />
       </svg>
       <p className="key shot-key">
         <span><svg viewBox="-.7 -.7 1.4 1.4" aria-hidden><path className="make" d="M0 0h.01" /></svg>Made</span>

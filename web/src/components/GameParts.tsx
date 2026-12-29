@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { tipoffMoment, tipoffTimes } from '../lib/dates'
+import { shortDay, tipoffMoment, tipoffTimes, weekday } from '../lib/dates'
 import type { Game } from '../lib/query'
 
 /** When a game starts on the visitor's own clock, with Eastern time as a tooltip. */
-export function Tipoff({ game, withDate }: { game: Game; withDate?: boolean }) {
+export function Tipoff({ game, withDate }: { game: Pick<Game, 'tipoff_et' | 'game_date' | 'time_tbd'>; withDate?: boolean }) {
+  if (game.time_tbd) return <span>{weekday(game.game_date)}{withDate !== false && ` ${shortDay(game.game_date)}`}, time TBD</span>
   const { local, et } = tipoffTimes(game.tipoff_et, { withDate })
   return <time dateTime={tipoffMoment(game.tipoff_et).toISOString()} title={et}>{local.replace(/ (?=[AP]M$)/, '\u00a0')}</time>
 }

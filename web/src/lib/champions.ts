@@ -5,11 +5,13 @@ import { plain } from './text'
 export interface FinalsTrip {
   season: number
   won: boolean
+  /** A title that was taken away later. It is shown but not counted. */
+  vacated: boolean
   /** The team's name that year, and its code if the team has a different name now. */
   name: string
   badge: string | null
   opponent: string
-  /** Games won and lost, this team's first: "4–1", or "1–4" when it lost. */
+  /** Games won and lost, this team's first: "4–1", or "1–4" when it lost. For a single game, its score. */
   score: string
 }
 
@@ -25,6 +27,12 @@ export interface Franchise {
   finals: FinalsTrip[]
 }
 
+/** The result with the champion's number first: games won in a series, or points when one game decides it. */
+export function decider(s: HistorySeason): [number, number] {
+  const [game] = s.wins + s.losses === 1 ? s.games : []
+  return game ? [game.champion_score, game.runner_up_score] : [s.wins, s.losses]
+}
+
 /** Every franchise that has reached the Finals. One that moved or changed names is counted once, by its id. */
 export function franchises(seasons: HistorySeason[]): Franchise[] {
   const found = new Map<number | string, Franchise>()
@@ -35,10 +43,12 @@ export function franchises(seasons: HistorySeason[]): Franchise[] {
       const franchise = found.get(key) ?? { team_id: team.team_id, name: team.name, badge: team.team_id ? null : team.badge, titles: 0, finals: [] }
       found.set(key, franchise)
       franchise.name = team.name
-      franchise.titles += Number(won)
+      const vacated = won && !!s.vacated
+      const [mine, theirs] = decider(s)
+      franchise.titles += Number(won && !vacated)
       franchise.finals.push({
-        season: s.season, won, name: team.name, badge: team.team_id ? team.badge : null, opponent: opponent.name,
-        score: won ? `${s.wins}–${s.losses}` : `${s.losses}–${s.wins}`,
+        season: s.season, won, vacated, name: team.name, badge: team.team_id ? team.badge : null, opponent: opponent.name,
+        score: won ? `${mine}–${theirs}` : `${theirs}–${mine}`,
       })
     }
   }
@@ -46,7 +56,7 @@ export function franchises(seasons: HistorySeason[]): Franchise[] {
 }
 
 export const winRate = (f: Franchise) => f.titles / f.finals.length
-export const lastTitle = (f: Franchise) => f.finals.findLast((trip) => trip.won)?.season ?? 0
+export const lastTitle = (f: Franchise) => f.finals.findLast((trip) => trip.won && !trip.vacated)?.season ?? 0
 
 export const SORTS = [
   { value: 'titles', label: 'Titles' }, { value: 'finals', label: 'Finals appearances' },

@@ -1,18 +1,19 @@
 import { Star } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
-import { Link } from 'react-router'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { Link } from './Link'
 import { glowColor, TEAM_COLORS } from '../lib/colors'
 import { toggleFavourite, useFavourites } from '../lib/favourites'
 import type { Team } from '../lib/query'
-import { dashed } from '../lib/text'
+import { dashed, plain } from '../lib/text'
 
-export const record = (team: Team) => `${team.wins}–${team.losses}`
+export const record = (team: Team) => (team.division_one ? `${team.wins}–${team.losses}` : 'Not in Division I')
 
-export const accent = (team?: Team) => (team && TEAM_COLORS[team.team_id]) ?? team?.color ?? '#a3a9ae'
+export const accent = (team?: Team) => (team?.league === 'nba' ? TEAM_COLORS[team.team_id] : undefined) ?? team?.color ?? '#a3a9ae'
 
 /** Makes the team's color available to CSS as --team, and as --glow-color for behind its logo. */
 export const teamColor = (team?: Team) => ({ '--team': accent(team), '--glow-color': glowColor(accent(team)) }) as CSSProperties
 
+// Both are for the NBA, by team id. College logos already come in a version for dark backgrounds.
 // These marks are mostly black or navy and have no light version, so they get a thin light outline.
 const DARK_LOGOS = new Set([3, 24]) // Pelicans, Spurs
 
@@ -23,8 +24,13 @@ export function Logo({ team, size = 24 }: { team?: Team; size?: number }) {
   if (!team) return null
   // One small file per team, big enough for every size used here. crossOrigin lets it be saved for offline use.
   const path = team.logo.replace(/^https:\/\/a\.espncdn\.com(\/i\/.+)$/, 'https://a.espncdn.com/combiner/i?img=$1&w=160&h=160')
-  return <img className={`logo${DARK_LOGOS.has(team.team_id) ? ' outlined' : ''}`} src={path} crossOrigin="anonymous" width={size} height={size} style={{ scale: LOGO_SCALE[team.team_id] }} alt="" />
+  if (!team.logo) return <span className="crest logo" style={{ ...teamColor(team), width: size, height: size, fontSize: size * 0.36 }} aria-hidden>{team.abbreviation.slice(0, 4)}</span>
+  const nba = team.league === 'nba'
+  return <img className={`logo${nba && DARK_LOGOS.has(team.team_id) ? ' outlined' : ''}`} loading={nba ? undefined : 'lazy'} src={path} crossOrigin="anonymous" width={size} height={size} style={{ scale: nba ? LOGO_SCALE[team.team_id] : undefined }} alt="" />
 }
+
+/** A college's place in the AP Top 25, before its name. */
+export const Rank = ({ team }: { team?: Team }) => (team?.rank ? <><span className="ap-rank" title="AP Top 25">{team.rank}</span> </> : null)
 
 /** A team's logo, or for a name it no longer uses, that name's code on its color. */
 export function Crest({ team, badge, size = 24 }: { team?: Team; badge?: string | null; size?: number }) {
@@ -63,7 +69,7 @@ export function StarButton({ team }: { team: Team }) {
   const saved = useFavourites().has(team.team_id)
   const id = `star-${team.team_id}`
   const toggle = () => {
-    toggleFavourite(team.team_id)
+    toggleFavourite(team)
     // The team may move to another part of the page, which makes a new button. Keep the keyboard on it.
     requestAnimationFrame(() => document.activeElement === document.body && document.getElementById(id)?.focus({ preventScroll: true }))
   }
@@ -75,15 +81,26 @@ export function StarButton({ team }: { team: Team }) {
   )
 }
 
+const PICKER_SHOWN = 40
+
 /** Every team as a button, for choosing favourites. */
 export function FavouritePicker({ teams }: { teams: Team[] }) {
   const favourites = useFavourites()
+  const [text, setText] = useState('')
+  const many = teams.length > PICKER_SHOWN
+  const words = plain(text).trim()
+  // Too many to list: the chosen and ranked ones to begin with, then whatever is searched for.
+  const shown = !many ? teams : words ? teams.filter((t) => plain(`${t.full_name} ${t.abbreviation}`).includes(words)).slice(0, PICKER_SHOWN)
+    : [...teams.filter((t) => favourites.has(t.team_id)), ...teams.filter((t) => t.rank && !favourites.has(t.team_id)).sort((a, b) => a.rank! - b.rank!)]
   return (
+    <>
+    {many && <input className="search" type="search" placeholder="Find a team" aria-label="Find a team" value={text} onChange={(event) => setText(event.target.value)} />}
+    {!shown.length && <p className="muted">No team matches “{text.trim()}”.</p>}
     <ul className="picker">
-      {teams.map((team) => (
+      {shown.map((team) => (
         <li key={team.team_id}>
           <button aria-pressed={favourites.has(team.team_id)} style={teamColor(team)}
-            onClick={() => toggleFavourite(team.team_id)}>
+            onClick={() => toggleFavourite(team)}>
             <Logo team={team} size={28} />
             <span className="name">{team.name}</span>
             <Star size={18} aria-hidden />
@@ -91,5 +108,6 @@ export function FavouritePicker({ teams }: { teams: Team[] }) {
         </li>
       ))}
     </ul>
+    </>
   )
 }

@@ -625,3 +625,19 @@ input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 /* Digits of equal width, so numbers line up and do not shift as they change. This comes last because `font` resets it. */
 .record, .streak, .last-ten, .favourite dl, .countdown, .prediction, .row-when, .row-team .score, .day-strip b, .day-strip small, .matchup-side .score, .scoreboard .score,
 .bracket-team, .team .muted, .hero p, .tiles dd, .tiles.main dd, .chart-reading b, .final b, .finals-games, .stat b, .ranking, .top-value b, .stepper input, .qualify, .compare-table .value { font-variant-numeric: tabular-nums; }
+
+/* College basketball */
+.ap-rank { color: var(--muted); font-size: .8em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ranked-list .rank { width: 2ch; text-align: right; }
+.explain { display: grid; gap: .8rem; max-width: 42rem; padding: 1.3rem 1.4rem; line-height: 1.5; } .explain h2 { font-size: 1.6rem; }
+.field:has(> .visually-hidden + select) { max-width: 22rem; }
+/* Hundreds of cards: the browser skips the ones out of sight. */
+.divisions.many > section { content-visibility: auto; contain-intrinsic-block-size: auto 60rem; }
+.tournament .match { padding: .1rem .6rem; } .tournament .bracket-team { min-height: 34px; } .tournament .candidates { min-height: 34px; }
+.tournament .end.winner { color: var(--text); font-weight: 600; } .match-when { padding-top: .3rem; font-size: .78rem; } .match-when + * { border-top: 0 !important; }
+.match-when a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.opening-title { font-size: 1.35rem; } .opening { display: grid; gap: 0 .75rem; margin-top: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.final-four { max-width: 44rem; } .tournament-champion { display: flex; align-items: center; gap: .6rem; font-size: 1.15rem; } .tournament-champion svg { color: var(--maple); }
+@media (max-width: 639px) { .final-four { flex-direction: column; } .final-four .cell::before, .final-four .cell::after { display: none; } .field:has(> .visually-hidden + select) { max-width: none; } }
+.champion:only-child { border-radius: var(--radius); }
+@media (max-width: 639px) { .segments:has(+ .tournament) button { padding: 0 .55rem; font-size: .95rem; } }

@@ -2,6 +2,7 @@ import { keepPreviousData, QueryClient, useQuery } from '@tanstack/react-query'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 import { del, get, set } from 'idb-keyval'
 import type { components } from './api-types'
+import { useLeague } from './league'
 
 type Schemas = components['schemas']
 export type Meta = Schemas['Meta']
@@ -17,6 +18,8 @@ export type PlayerDetail = Schemas['PlayerDetail']
 export type LogGame = Schemas['LogGame']
 export type Slot = Schemas['Slot']
 export type ConferenceBracket = Schemas['ConferenceBracket']
+export type Tournament = Schemas['Tournament']
+export type TournamentGame = Schemas['TournamentGame']
 export type TeamOdds = Schemas['TeamOdds']
 export type Injury = Schemas['Injury']
 export type History = Schemas['History']
@@ -41,7 +44,7 @@ export const persistOptions = {
     key: 'saved-data',
   }),
   maxAge: WEEK,
-  buster: '6', // change when the API's shape changes, so old saved data is dropped
+  buster: '7', // change when the API's shape changes, so old saved data is dropped
 }
 
 class ApiError extends Error {
@@ -59,22 +62,38 @@ async function load<T>(path: string): Promise<T> {
   return response.json()
 }
 
-const useApi = <T>(path: string) => useQuery({ queryKey: [path], queryFn: () => load<T>(path) })
+/** The path within the league on show, which also keeps the leagues' saved data apart. */
+const useLeaguePath = (path: string) => (useLeague().key === 'ncaa' ? `ncaa/${path}` : path)
+
+function useApi<T>(path: string, enabled = true) {
+  const full = useLeaguePath(path)
+  return useQuery({ queryKey: [full], queryFn: () => load<T>(full), enabled })
+}
+
+const inLeague = (teams: Team[]) => teams.filter((t) => t.division_one)
 
 export const useMeta = () => useApi<Meta>('meta')
-export const useTeams = () => useApi<Team[]>('teams')
+/** Every team that can appear in a game. Colleges also play some from outside Division I. */
+export const useAllTeams = () => useApi<Team[]>('teams')
+/** The league's own teams. */
+export function useTeams() {
+  const path = useLeaguePath('teams')
+  return useQuery({ queryKey: [path], queryFn: () => load<Team[]>(path), select: inLeague })
+}
 export const useSchedule = () => useApi<Game[]>('schedule')
 export const useTeam = (id: string) => useApi<TeamDetail>(`teams/${id}`)
 export const useGame = (id: string) => useApi<GameDetail>(`games/${id}`)
 export const usePlayers = () => useApi<PlayerAverages[]>('players')
 export const usePlayer = (id: string) => useApi<PlayerDetail>(`players/${id}`)
 export const useBracket = () => useApi<ConferenceBracket[]>('bracket')
-export const useInjuries = () => useApi<Injury[]>('injuries')
+export const useTournament = () => useApi<Tournament>('bracket')
+/** Never asked for in a league that publishes none. */
+export const useInjuries = () => useApi<Injury[]>('injuries', useLeague().injuries)
 export const useHistory = () => useApi<History>('history')
 export const useRecords = () => useApi<RecordView[]>('records')
 
 /** Ranked players. The previous list stays on screen while a new one loads. */
 export function useLeaders(stat: string, minGames?: number) {
-  const path = `leaders?stat=${encodeURIComponent(stat)}${minGames ? `&min_games=${minGames}` : ''}`
+  const path = useLeaguePath(`leaders?stat=${encodeURIComponent(stat)}${minGames ? `&min_games=${minGames}` : ''}`)
   return useQuery({ queryKey: [path], queryFn: () => load<Leaders>(path), placeholderData: keepPreviousData })
 }

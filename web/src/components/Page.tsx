@@ -1,10 +1,14 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ago } from '../lib/dates'
-import { isMissing, useTeams, type Team } from '../lib/query'
+import { useLeague } from '../lib/league'
+import { isMissing, useAllTeams, type Team } from '../lib/query'
+
+/** The browser tab's name for a page. */
+export const TabTitle = ({ children }: { children: string }) => <title>{`${children} · ${useLeague().name} Dashboard`}</title>
 
 export function Title({ children, hidden = false }: { children: string; hidden?: boolean }) {
-  return <><title>{`${children} · NBA Dashboard`}</title><h1 className={hidden ? 'visually-hidden' : 'page-title'}>{children}</h1></>
+  return <><TabTitle>{children}</TabTitle><h1 className={hidden ? 'visually-hidden' : 'page-title'}>{children}</h1></>
 }
 
 /** "20 min ago", kept current while the page stays open. */
@@ -64,9 +68,9 @@ export function Load<T extends unknown[]>({ queries, missing = 'Not found', skel
 
 export type TeamMap = ReadonlyMap<number, Team>
 
-/** Every team by id. Empty until the teams load. */
+/** Every team by id, opponents from outside the league included. Empty until the teams load. */
 export function useTeamMap(): TeamMap {
-  const { data } = useTeams()
+  const { data } = useAllTeams()
   return useMemo(() => new Map(data?.map((t) => [t.team_id, t])), [data])
 }
 

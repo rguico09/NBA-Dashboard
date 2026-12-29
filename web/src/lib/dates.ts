@@ -86,6 +86,9 @@ export const monthName = (day: string) => format(day, { month: 'long' })
 /** The day some days later. */
 export const shiftDays = (day: string, days: number) => new Date(Date.parse(day) + days * DAY_MS).toISOString().slice(0, 10)
 
+/** The Sunday before the tournament's first game, when its field is announced. */
+export const selectionSunday = (starts: string) => shiftDays(starts, -(new Date(`${starts}T00:00:00Z`).getUTCDay() || 7))
+
 /** The visitor's date and hour at a tip-off. */
 function localStart(value: string, timeZone?: string) {
   const moment = tipoffMoment(value)
