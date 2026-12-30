@@ -1,0 +1,98 @@
+name: Refresh history and records
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 12 * * 1" # Mondays, 12:23 UTC, when no games are on
+
+concurrency:
+  group: refresh-history
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  BRANCH: update-history
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: "**/requirements*.txt"
+      - run: pip install -r requirements.txt -r pipeline/requirements.txt httpx2
+
+      # The college scripts look schools up in ncaa.db, which is not in the repo.
+      - name: Get the last published data
+        run: |
+          for attempt in 1 2 3; do
+            gh release download data-latest --pattern "*.db" --dir data --clobber && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not download the published data."
+          exit 1
+
+      # A script that fails leaves its files as they were, and does not stop the others.
+      - name: Rebuild from Wikipedia
+        id: build
+        run: |
+          failed=""
+          for script in build_history build_records build_ncaa_history build_ncaa_records; do
+            echo "== $script"
+            python "pipeline/$script.py" || failed="$failed $script"
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
+      - name: Find what changed
+        run: python pipeline/history_changes.py > "$RUNNER_TEMP/changes.md"
+
+      - name: Check that the API can read the new files
+        run: |
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from backend.main import app
+
+          client = TestClient(app)
+          for route in ("/api/history", "/api/records", "/api/ncaa/history", "/api/ncaa/records"):
+              response = client.get(route)
+              assert response.status_code == 200, f"{route}: {response.status_code}"
+          PY
+
+      - name: Open or update the pull request
+        run: |
+          if git diff --quiet -- 'data/*.csv'; then
+            echo "Nothing has changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -- 'data/*.csv'
+          git commit -m "Update history and records"
+          git push --force origin "$BRANCH"
+          count=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq length)
+          if [ "$count" -gt 0 ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/changes.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "Update history and records" \
+              --body-file "$RUNNER_TEMP/changes.md"
+          fi
+
+      - name: Report failed scripts
+        if: steps.build.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.build.outputs.failed }}
+        run: |
+          echo "::error::These could not be rebuilt:$FAILED. See the Rebuild step for why. Their data is unchanged."
+          exit 1

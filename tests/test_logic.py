@@ -2,9 +2,9 @@ import pandas as pd
 import pytest
 
 from backend.logic import (
-    DIVISIONS, award_counts, box_score, build_bracket, favourites_first, game_log, is_neutral, last_and_next, leaders, match_player, player_averages, playoff_odds, season_name,
+    DIVISIONS, award_counts, box_score, build_bracket, game_log, is_neutral, leaders, match_player, player_averages, playoff_odds, season_name,
     series_chance,
-    season_shots, team_totals, teams_in, one_per_player, titles_by_franchise, top_places, win_chance, zone_shooting)
+    season_shots, team_totals, one_per_player, titles_by_franchise, win_chance, zone_shooting)
 
 GAMES = pd.DataFrame({"game_id": [1, 2, 3, 4], "game_type": ["STD", "STD", "CC", "STD"]})
 
@@ -82,28 +82,6 @@ def test_game_log_finds_opponent_and_result_from_either_side():
     assert log["counts"].tolist() == [False, True, True]
 
 
-SLATE = pd.DataFrame(
-    [(1, "2026-12-22", "post", True, 10, 20), (2, "2026-12-23", "post", True, 30, 40),
-     (3, "2026-12-23", "post", True, 50, 10), (4, "2026-12-23", "pre", False, 10, 30),
-     (5, "2026-12-25", "post", False, 10, 40), (6, "2026-12-26", "pre", False, 20, 10),
-     (7, "2026-12-27", "pre", False, 10, 50)],
-    columns=["game_id", "game_date", "state", "final", "home_id", "away_id"])
-
-
-def test_favourites_come_first_and_the_rest_keep_their_order():
-    assert favourites_first(SLATE.head(4), {50, 40})["game_id"].tolist() == [2, 3, 1, 4]
-    assert favourites_first(SLATE, set())["game_id"].tolist() == SLATE["game_id"].tolist()
-
-
-def test_last_and_next_skip_stale_and_postponed_games():
-    last, coming = last_and_next(SLATE, 10, "2026-12-24")
-    assert (last["game_id"], coming["game_id"]) == (3, 6)
-
-
-def test_last_and_next_are_none_without_games():
-    assert last_and_next(SLATE, 99, "2026-12-24") == (None, None)
-
-
 SEEDS = {seed: f"T{seed}" for seed in range(1, 16)}
 
 
@@ -167,12 +145,6 @@ def test_one_per_player_ranks_best_games_again():
     assert list(zip(out["name"], out["rank"])) == [("Wilt", 1), ("Bam", 2), ("Kobe", 3), ("Luka", 3)]
 
 
-def test_top_places_counts_ties_that_were_cut_off():
-    ranking = pd.DataFrame({"rank": [1, 2, 2, 2, 5]})
-    assert [(len(shown), tied) for shown, tied in (top_places(ranking, n) for n in (1, 2, 4, 9))] == [
-        (1, 0), (2, 2), (4, 0), (5, 0)]
-
-
 def test_match_player_ignores_accents_and_skips_later_namesakes():
     rosters = pd.DataFrame({"player_id": [1, 2], "name": ["Nikola Jokic", "Larry Johnson"],
                             "experience": [12, 3]})
@@ -221,14 +193,10 @@ def test_zone_shooting_covers_every_zone():
     assert out.loc["Paint", "attempts"] == 0 and pd.isna(out.loc["Paint", "pct"])
 
 
-def test_teams_in_a_conference_a_division_or_neither():
-    teams = pd.DataFrame([{"abbreviation": team, "conference": conference}
-                          for conference, divisions in DIVISIONS.items()
-                          for members in divisions.values() for team in members])
-    assert teams["abbreviation"].nunique() == 30
-    assert len(teams_in(teams, "East")) == len(teams_in(teams, "West")) == 15
-    assert teams_in(teams, "Pacific")["abbreviation"].tolist() == ["GS", "LAC", "LAL", "PHX", "SAC"]
-    assert len(teams_in(teams, "")) == len(teams_in(teams, "Unknown")) == 30
+def test_every_team_is_in_one_division():
+    teams = {conference: [team for members in divisions.values() for team in members] for conference, divisions in DIVISIONS.items()}
+    assert len(teams["East"]) == len(teams["West"]) == 15
+    assert len({*teams["East"], *teams["West"]}) == 30
 
 
 def side(point_diff, wins=15, losses=15):

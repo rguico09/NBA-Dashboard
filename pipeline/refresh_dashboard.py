@@ -1,7 +1,6 @@
 """Fetch NBA data with sportsdataverse and store it in data/dashboard.db.
 
-The Streamlit app only reads that database; this script is the only place that
-touches the network.
+The API reads that database.
 
 Usage:
     python pipeline/refresh_dashboard.py
