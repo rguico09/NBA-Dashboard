@@ -58,7 +58,12 @@ export function latestResults<T extends Dated>(games: T[]): { day: string; games
   return day ? { day, games: finals.filter((g) => g.game_date === day) } : null
 }
 
-const DAY = 24 * 60 * 60 * 1000
+/** Whether a game is being played, or should have started by now. */
+export const isAnyLive = (games: Pick<Game, 'state' | 'tipoff_et'>[], now = new Date()) => games.some((g) => g.state === 'in'
+  || (g.state === 'pre' && Math.abs(now.getTime() - tipoffMoment(g.tipoff_et).getTime() - 3 * HOUR) < 3 * HOUR))
+
+const HOUR = 60 * 60 * 1000
+const DAY = 24 * HOUR
 
 /** The favourites' game to lead with: one being played now, or else the soonest. `games` must be in tip-off order. */
 export function featuredGame<T extends Dated & Pick<Game, 'tipoff_et'> & { time_tbd?: boolean }>(games: T[], teamIds: ReadonlySet<number>, now = new Date()): T | undefined {

@@ -19,8 +19,6 @@
 /* Centers a 44px button on the 28px heading beside it. */
 .section-head > :not(div) { margin-top: -8px; }
 .empty-page { display: grid; justify-items: start; gap: .5rem; padding: 2rem 0; }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { rotate: 360deg; } }
 .skeleton { background: var(--card); border-radius: var(--radius); animation: pulse 1.4s ease-in-out infinite; }
 .skeleton.line { height: 1.5rem; margin: .5rem 0; background: var(--raised); }
 .skeleton.heading { width: 11rem; height: 1.75rem; } .noted .section-head { min-height: 3.2rem; }

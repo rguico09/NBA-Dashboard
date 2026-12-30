@@ -32,6 +32,10 @@ def league_routes(league, bracket_shape):
         response.headers["CDN-Cache-Control"] = "max-age=60, stale-while-revalidate=600"
         return read(league)
 
+    def has_scores(response: Response):
+        # Kept only briefly, or the first visitor in a while would see scores from the last visit.
+        response.headers["CDN-Cache-Control"] = "max-age=20, stale-while-revalidate=20"
+
     Snap = Annotated[data.Snapshot, Depends(cached_snapshot)]
     router = APIRouter()
 
@@ -53,11 +57,13 @@ def league_routes(league, bracket_shape):
         return found(services.team(snap, team_id), "Team")
 
     @router.get("/schedule")
-    def schedule(snap: Snap) -> list[schemas.Game]:
+    def schedule(snap: Snap, response: Response) -> list[schemas.Game]:
+        has_scores(response)
         return services.schedule(snap)
 
     @router.get("/games/{game_id}")
-    def game(game_id: int, snap: Snap) -> schemas.GameDetail:
+    def game(game_id: int, snap: Snap, response: Response) -> schemas.GameDetail:
+        has_scores(response)
         return found(services.game(snap, game_id), "Finished game")
 
     @router.get("/players")
@@ -74,7 +80,8 @@ def league_routes(league, bracket_shape):
         return services.leaders(snap, stat, min_games)
 
     @router.get("/bracket", response_model=bracket_shape)
-    def bracket(snap: Snap):
+    def bracket(snap: Snap, response: Response):
+        has_scores(response)
         return services.tournament(snap) if league is NCAA else services.bracket(snap)
 
     if "injuries" in league.tables:

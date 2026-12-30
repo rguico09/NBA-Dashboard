@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from backend import names
+from backend.live import Scoreboard
 from backend.logic import NBA_RULES, Rules
 from backend.sync import Source
 
@@ -23,6 +24,7 @@ class League:
     key: str
     db_path: Path
     source: Source
+    scoreboard: Scoreboard
     tables: list[str]
     files: str  # what the names of its history files start with
     rules: Rules
@@ -45,6 +47,7 @@ NBA = League(
     db_path=DATA / "dashboard.db",
     source=Source("dashboard.db", {"teams": 30, "standings": 30, "games": 1000, "player_games": 1, "rosters": 300,
                                    "injuries": 0, "transactions": 0, "shots": 0}, "nba-dashboard.db"),
+    scoreboard=Scoreboard("nba/scoreboard?limit=100"),
     tables=["teams", "rosters", "standings", "games", "player_games", "injuries", "transactions", "shots", "meta"],
     files="",
     rules=NBA_RULES,
@@ -95,6 +98,7 @@ NCAA = League(
     db_path=DATA / "ncaa.db",
     source=Source("ncaa.db", {"teams": 350, "standings": 350, "games": 4000, "player_games": 1, "rosters": 4000,
                               "rankings": 25, "shots": 0, "zones": 5, "tournament": 0}, "ncaa-dashboard.db"),
+    scoreboard=Scoreboard("mens-college-basketball/scoreboard?groups=50&limit=500"),  # group 50 is all of Division I
     tables=["teams", "rosters", "standings", "rankings", "games", "player_games", "zones", "tournament", "meta"],
     files="ncaa_",
     rules=NCAA_RULES,

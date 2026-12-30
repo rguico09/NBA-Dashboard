@@ -125,6 +125,8 @@ NBA | NCAA at the top. Streamlit stays NBA-only. What is different for colleges:
 - **Data:** the "Refresh data" GitHub workflow fetches new data about every 30 minutes during games and
   publishes it to the `data-latest` release. The API picks it up within a few minutes. To refresh sooner, run
   the workflow from the repo's Actions tab. GitHub pauses it after 60 days without activity in the repo.
+- **Scores:** GitHub often skips scheduled runs, so the API looks up any game that has started but has no stored
+  result on ESPN's scoreboard, at most every 20 seconds. Standings, averages and box scores wait for the workflow.
 - **Deploys:** Vercel publishes every change to `main`.
 
 To run it on your computer you need Node 20.19 or later. Install its packages once:

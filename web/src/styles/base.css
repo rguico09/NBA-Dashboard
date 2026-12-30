@@ -35,11 +35,8 @@ main { max-width: 1280px; margin: 0 auto;
 .leagues { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .leagues a { display: flex; align-items: center; min-height: 42px; padding: 0 .75rem; color: var(--muted); font: 600 1.35rem/1 var(--display); border-radius: calc(var(--radius) - 1px); }
 .leagues [aria-current] { background: var(--raised); color: var(--maple); }
-.updated { margin-left: auto; color: var(--muted); font-size: .85rem; white-space: nowrap; }
-.topbar .icon-button { margin-right: -.6rem; } .topbar .back { margin: 0 -.3rem 0 -.8rem; color: var(--text); }
+.topbar .back { margin: 0 -.3rem 0 -.8rem; color: var(--text); }
 .leagues + .brand { font-size: 1.35rem; padding: 0 .2rem; }
-/* The timestamp only shows for old data. Without it, the button keeps itself on the right. */
-.topbar .brand ~ .icon-button { margin-left: auto; } .topbar .updated + .icon-button { margin-left: 0; }
 .topnav { display: none; }
 
 .tabbar { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr);
@@ -51,10 +48,6 @@ main { max-width: 1280px; margin: 0 auto;
 
 .offline { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1rem; background: var(--raised); font-size: .9rem; }
 
-@media (max-width: 420px) {
-  .leagues a { padding: 0 .55rem; }
-  .updated { font-size: .75rem; line-height: 1.2; text-align: right; white-space: normal; }
-}
 @media (min-width: 1000px) {
   :root { --gutter: 2rem; --bar: 4rem; }
   main { padding-top: 1.5rem; padding-bottom: 3rem; }
