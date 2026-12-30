@@ -2,6 +2,7 @@ import { keepPreviousData, QueryClient, useQuery } from '@tanstack/react-query'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 import { del, get, set } from 'idb-keyval'
 import type { components } from './api-types'
+import { isAnyLive } from './games'
 import { useLeague } from './league'
 
 type Schemas = components['schemas']
@@ -82,7 +83,16 @@ export function useTeams() {
   const path = useLeaguePath('teams')
   return useQuery({ queryKey: [path], queryFn: () => load<Team[]>(path), select: inLeague })
 }
-export const useSchedule = () => useApi<Game[]>('schedule')
+
+const MINUTE = 60_000
+/** Scores are checked every minute while a game is on, and otherwise now and then, in case one has started. */
+export function useSchedule() {
+  const path = useLeaguePath('schedule')
+  return useQuery({
+    queryKey: [path], queryFn: () => load<Game[]>(path), staleTime: MINUTE / 3,
+    refetchInterval: ({ state }) => (isAnyLive(state.data ?? []) ? MINUTE : 5 * MINUTE),
+  })
+}
 export const useTeam = (id: string) => useApi<TeamDetail>(`teams/${id}`)
 export const useGame = (id: string) => useApi<GameDetail>(`games/${id}`)
 export const usePlayers = () => useApi<PlayerAverages[]>('players')

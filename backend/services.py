@@ -113,7 +113,7 @@ def team(snap, team_id):
 
 
 @once
-def schedule(snap):
+def stored_schedule(snap):
     out, by_id = [], snap.teams.drop(columns="team_id").to_dict("index")
     for game in rows(snap.games):
         chance, home, away = None, by_id.get(game["home_id"]), by_id.get(game["away_id"])
@@ -122,6 +122,16 @@ def schedule(snap):
             chance = logic.win_chance(home, away, neutral, snap.league.rules)
         out.append({**game, "home_chance": chance, "neutral": neutral, "time_tbd": bool(game.get("time_tbd"))})
     return out
+
+
+def schedule(snap):
+    """Every game, with current scores for those the stored data has no result for."""
+    stored = stored_schedule(snap)
+    games = snap.league.scoreboard.update(stored)
+    if games is stored:
+        return stored
+    return [{**g, "final": g["state"] == "post" and (g["detail"] or "").startswith("Final"),
+             "home_chance": g["home_chance"] if g["state"] == "pre" else None} for g in games]
 
 
 def game(snap, game_id):
@@ -150,7 +160,7 @@ def player(snap, player_id):
         return None
     shots = snap.player_shots(player_id)
     zones = logic.zone_shooting(shots)
-    neutral = {g["game_id"]: g["neutral"] for g in schedule(snap)}
+    neutral = {g["game_id"]: g["neutral"] for g in stored_schedule(snap)}
     zones["league_pct"] = snap.league_zones["pct"]
     return {
         "player_id": player_id, "name": bio["name"] if bio else averages["player_name"],
@@ -189,9 +199,9 @@ def bracket(snap):
     return out
 
 
-@once
 def tournament(snap):
-    return {"starts": snap.tournament_start, **logic.tournament_bracket(rows(snap.tables["tournament"].sort_values("tipoff_et")))}
+    games = snap.league.scoreboard.update(rows(snap.tables["tournament"].sort_values("tipoff_et")))
+    return {"starts": snap.tournament_start, **logic.tournament_bracket(games)}
 
 
 @once

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { percent, podOf, project } from './bracket'
 import { barColors } from './colors'
-import { ago, allDays, countdown, dayLabel, easternToday, isNight, isStale, shortDay, timesNote, tipoffTimes } from './dates'
-import { favouritesFirst, featuredGame, gameToWatch, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
+import { ago, allDays, countdown, dayLabel, easternToday, isNight, shortDay, timesNote, tipoffTimes } from './dates'
+import { favouritesFirst, featuredGame, gameToWatch, isAnyLive, lastAndNext, lastTen, latestResults, neutralSite, nextSlate, streakLength, winShare } from './games'
 import { injuryName, isSoon, outFor, statusName, timing } from './injuries'
 import { findPlayers, leagueBest, perMinutes } from './players'
 import type { PlayerAverages, Team } from './query'
@@ -130,11 +130,6 @@ describe('dates', () => {
       .map((t) => countdown(to, new Date(t)))).toEqual(['1d 4h', '5h 02m', '12:34', null])
   })
 
-  it('calls data stale only after a missed update', () => {
-    const now = new Date('2026-12-28T12:00:00Z')
-    expect(['2026-12-28T06:00:00Z', '2026-12-28T03:00:00Z'].map((t) => isStale(t, now))).toEqual([false, true])
-  })
-
   it('describes ages', () => {
     const now = new Date('2026-12-28T12:00:00Z')
     expect(['2026-12-28T11:59:30Z', '2026-12-28T11:35:00Z', '2026-12-28T11:00:00Z', '2026-12-26T11:00:00Z']
@@ -257,5 +252,19 @@ describe('availability', () => {
     expect(outFor(list, 1, '2026-12-30')).toHaveLength(3)
     expect(outFor(list, 1, '2027-01-02')).toHaveLength(2)
     expect(isSoon('2027-01-04', '2026-12-28') && !isSoon('2027-01-05', '2026-12-28')).toBe(true)
+  })
+})
+
+describe('isAnyLive', () => {
+  const now = new Date('2026-12-30T01:00:00Z') // 8 PM Eastern on the 29th
+  const at = (state: string, tipoff_et: string) => [{ state, tipoff_et }] as Parameters<typeof isAnyLive>[0]
+  it('is true during a game, and for one that should have started', () => {
+    expect(isAnyLive(at('in', '2026-12-29T19:00'), now)).toBe(true)
+    expect(isAnyLive(at('pre', '2026-12-29T19:30'), now)).toBe(true)
+  })
+  it('is false before and after games, and for one that was never played', () => {
+    expect(isAnyLive(at('pre', '2026-12-29T22:00'), now)).toBe(false)
+    expect(isAnyLive(at('post', '2026-12-29T19:00'), now)).toBe(false)
+    expect(isAnyLive(at('pre', '2026-12-27T19:00'), now)).toBe(false)
   })
 })

@@ -127,9 +127,6 @@ export function countdown(to: Date, now = new Date()): string | null {
   return `${minutes}:${two(seconds % 60)}`
 }
 
-// The longest planned gap between data updates is about 6 hours, so anything older means one was missed.
-export const isStale = (iso: string, now = new Date()) => now.getTime() - new Date(iso).getTime() > 8 * 60 * 60 * 1000
-
 /** How long ago something happened: "just now", "25 min ago", "3 hours ago", "2 days ago". */
 export function ago(iso: string, now = new Date()): string {
   const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000)

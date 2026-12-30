@@ -1,9 +1,8 @@
-import { useIsFetching, useQueryClient } from '@tanstack/react-query'
-import { BarChart3, ChevronLeft, CalendarDays, Ellipsis, House, ListOrdered, RefreshCw, WifiOff } from 'lucide-react'
+import { BarChart3, ChevronLeft, CalendarDays, Ellipsis, House, ListOrdered, WifiOff } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import { Link as RouterLink, Outlet, ScrollRestoration, useNavigate } from 'react-router'
 import { Link, NavLink } from './Link'
-import { ago, isStale } from '../lib/dates'
+import { ago } from '../lib/dates'
 import { leaguePath, NBA, NCAA, sameSection, useLeague, usePagePath } from '../lib/league'
 import { useMeta } from '../lib/query'
 import { GameSheet } from './GameSheet'
@@ -37,17 +36,6 @@ function subscribeToConnection(listener: () => void) {
   }
 }
 
-function RefreshButton() {
-  const client = useQueryClient()
-  const busy = useIsFetching() > 0
-  return (
-    <button className="icon-button" aria-label="Load the latest data" aria-busy={busy} title="Load the latest data"
-      onClick={() => client.invalidateQueries()}>
-      <RefreshCw size={20} className={busy ? 'spin' : undefined} aria-hidden />
-    </button>
-  )
-}
-
 /** Moves between the leagues. The one on show leads to its Home page, as a site's name usually does. */
 function LeagueSwitch() {
   const current = useLeague()
@@ -76,7 +64,7 @@ function BackButton() {
 }
 
 export function Layout() {
-  const { data: meta, isFetching } = useMeta()
+  const { data: meta } = useMeta()
   const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine)
   const league = useLeague()
   const pathname = usePagePath()
@@ -92,8 +80,6 @@ export function Layout() {
           <LeagueSwitch />
           <Link to="/" className="brand"><span>{meta?.season_label}</span></Link>
           <TopNav />
-          {meta && !isFetching && isStale(meta.updated) && <span className="updated">Updated {ago(meta.updated)}</span>}
-          <RefreshButton />
         </div>
       </header>
 
