@@ -11,7 +11,7 @@
       "framework": "fastapi",
       "entrypoint": "backend.main:app",
       "functions": {
-        "backend/main.py": { "excludeFiles": "{app,pipeline,tests,web,venv,.github,.streamlit}/**" }
+        "backend/main.py": { "excludeFiles": "{pipeline,tests,web,venv,.github}/**" }
       }
     }
   },

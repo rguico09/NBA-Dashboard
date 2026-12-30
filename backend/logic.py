@@ -136,33 +136,6 @@ def game_log(player_games: pd.DataFrame, games: pd.DataFrame, player_id: int, ru
     return log.reset_index(drop=True)
 
 
-def favourites_first(games: pd.DataFrame, team_ids: set) -> pd.DataFrame:
-    """The same games with any involving `team_ids` moved to the front, otherwise in their original order."""
-    mine = games["home_id"].isin(team_ids) | games["away_id"].isin(team_ids)
-    return pd.concat([games[mine], games[~mine]])
-
-
-def teams_in(teams: pd.DataFrame, group: str) -> pd.DataFrame:
-    """The teams in a conference or division; every team when `group` is neither."""
-    if group in DIVISIONS:
-        return teams[teams["conference"] == group]
-    for divisions in DIVISIONS.values():
-        if group in divisions:
-            return teams[teams["abbreviation"].isin(divisions[group])]
-    return teams
-
-
-def last_and_next(games: pd.DataFrame, team_id: int, today: str):
-    """A team's latest finished game and its current or next one; None where there is none.
-
-    `games` must be in tip-off order.
-    """
-    mine = games[(games["home_id"] == team_id) | (games["away_id"] == team_id)]
-    finished = mine[mine["final"]]
-    coming = mine[mine["state"].isin(["pre", "in"]) & (mine["game_date"] >= today)]
-    return (finished.iloc[-1] if len(finished) else None, coming.iloc[0] if len(coming) else None)
-
-
 def is_neutral(note) -> bool:
     """Whether a game's note marks a neutral site: games abroad and the NBA Cup final."""
     return isinstance(note, str) and bool(re.search(r"^NBA .+ Game$|Championship", note))
@@ -498,14 +471,6 @@ def one_per_player(ranking: pd.DataFrame) -> pd.DataFrame:
     out = ranking.drop_duplicates("name").copy()
     out["rank"] = out["rank"].rank(method="min").astype(int)
     return out
-
-
-def top_places(ranking: pd.DataFrame, size: int):
-    """The first `size` rows, and how many more are tied with the last one shown."""
-    shown = ranking.head(size)
-    if shown.empty:
-        return shown, 0
-    return shown, int((ranking["rank"].iloc[size:] == shown["rank"].iloc[-1]).sum())
 
 
 @lru_cache(maxsize=4096)

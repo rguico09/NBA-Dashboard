@@ -1,7 +1,8 @@
 """Build data/history_finals.csv, history_games.csv and history_awards.csv from Wikipedia.
 
 Past seasons do not change, so the CSVs are committed and the regular refresh
-does not touch them. Run this once a year, after the Finals and awards:
+does not touch them. The "Refresh history and records" workflow runs this every
+week. To run it by hand:
 
     python pipeline/build_history.py
 
@@ -305,6 +306,8 @@ def build_award(award, tables, pages, last):
     rows = []
     for row in table.to_dict("records"):
         season = season_year(row[season_column])
+        if season > last:
+            continue  # announced before that season's Finals are over
         names = split_teams(clean(row["Team"]), season)
         detail = " · ".join(
             (f"{float(row[column]):.1f} {label}" if label else clean(row[column]))

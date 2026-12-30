@@ -6,8 +6,6 @@ __pycache__/
 *.pyo
 *.pyd
 .env
-data/favourites.json
-data/favourites.tmp
 .gstack/
 node_modules/
 web/dist/
