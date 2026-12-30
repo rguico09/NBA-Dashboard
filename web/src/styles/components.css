@@ -53,8 +53,8 @@
 /* The favourites' next game */
 .matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1.5rem 1rem;
   --reach: clamp(11rem, 30vw, 24rem); background-origin: border-box;
-  background-image: radial-gradient(circle var(--reach) at 19% 32%, color-mix(in oklab, var(--away) 58%, transparent), color-mix(in oklab, var(--away) 20%, transparent) 45%, transparent),
-    radial-gradient(circle var(--reach) at 81% 32%, color-mix(in oklab, var(--home) 58%, transparent), color-mix(in oklab, var(--home) 20%, transparent) 45%, transparent); }
+  background-image: radial-gradient(circle var(--reach) at var(--glow-x, 19%) var(--glow-y, 32%), color-mix(in oklab, var(--away) 58%, transparent), color-mix(in oklab, var(--away) 20%, transparent) 45%, transparent),
+    radial-gradient(circle var(--reach) at calc(100% - var(--glow-x, 19%)) var(--glow-y, 32%), color-mix(in oklab, var(--home) 58%, transparent), color-mix(in oklab, var(--home) 20%, transparent) 45%, transparent); }
 .matchup-side { display: grid; justify-items: center; gap: .5rem; text-align: center; }
 .matchup-side h3 { font: 600 2.3rem/1 var(--display); }
 .matchup-side h3 span { display: block; margin-bottom: .2rem; color: var(--muted); font: 500 .95rem/1.2 Barlow, sans-serif; }
@@ -123,12 +123,17 @@ html:has(dialog[open]) { overflow: hidden; }
   .shelf { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin: 0; padding: 0; overflow: visible; }
   .shelf > :only-child { width: auto; max-width: none; }
 }
+/* The clock gets its own row, as "5:47 - 4th Quarter" beside the teams leaves them no room. */
+@media (max-width: 899px) {
+  .matchup { --glow-x: 26%; --glow-y: 45%; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .matchup-when { grid-row: 1; grid-column: 1 / -1; }
+  .matchup-shape { height: 30.5rem; }
+}
 @media (max-width: 639px) {
-  .matchup { gap: .4rem; padding: 1.1rem .6rem; }
+  .matchup { gap: 1rem .6rem; padding: 1.1rem .6rem; }
   .matchup-side .logo { width: 68px; height: 68px; }
   .matchup-side h3 { font-size: 1.5rem; } .matchup-side h3 span { display: none; }
   .matchup-side .score { font-size: 2.6rem; }
   .countdown { font-size: 2.2rem; } .matchup-when { font-size: .85rem; } .matchup-when time { font-size: 1rem; }
-  .matchup-when > :last-child { max-width: 7.5rem; }
-  .matchup-shape { height: 13.9rem; }
+  .matchup-shape { height: 23.2rem; }
 }
