@@ -8,7 +8,7 @@ from functools import cached_property
 import pandas as pd
 
 from backend.leagues import DATA, LEAGUES
-from backend.logic import player_averages, season_shots, zone_shooting
+from backend.logic import is_final, player_averages, season_shots, zone_shooting
 
 ID_COLUMNS = ("team_id", "champion_id", "runner_up_id", "opponent_id")
 NOT_TIMES = ["season", "tournament_start"]  # the rows of the meta table that are not refresh times
@@ -60,7 +60,7 @@ class Snapshot:
         # A game without a time yet is stored as midnight, but belongs after the others that day.
         order = ["game_date", "time_tbd", "tipoff_et", "game_id"] if "time_tbd" in games else ["tipoff_et", "game_id"]
         games = games.sort_values(order)
-        games["final"] = (games["state"] == "post") & games["detail"].fillna("").str.startswith("Final")
+        games["final"] = [is_final(game) for game in games[["state", "detail"]].to_dict("records")]
         self.games = games
 
     def _connect(self):

@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react'
 import { Link } from '../components/Link'
-import { Load, Segments, Title } from '../components/Page'
+import { ConferenceOptions, Load, Segments, Title } from '../components/Page'
 import { Table, type Column } from '../components/Table'
 import { Logo, Rank, ResultBars, Streak } from '../components/teams'
 import { shortDay } from '../lib/dates'
@@ -85,14 +85,13 @@ function NeutralNote({ games, teams }: { games: Game[]; teams: Team[] }) {
 
 /** Which college teams to show. */
 function CollegeViews({ teams, value, onChange }: { teams: Team[]; value: string; onChange: (value: string) => void }) {
-  const conferences = [...new Map(teams.map((t) => [t.conference, t.conference_name]))].sort(([, a], [, b]) => a.localeCompare(b))
   return (
     <label className="field standings-pick">
       <span className="visually-hidden">Teams shown</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         <option value={TOP}>AP Top 25</option>
         <option value={ALL}>All of Division I</option>
-        <optgroup label="Conferences">{conferences.map(([short, name]) => <option key={short} value={short}>{name}</option>)}</optgroup>
+        <optgroup label="Conferences"><ConferenceOptions teams={teams} /></optgroup>
       </select>
     </label>
   )

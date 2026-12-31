@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "npm run generate && vite",
+    "build": "npm run generate && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "openapi-typescript openapi.json -o src/lib/api-types.ts --check && vitest run",
-    "types": "cd .. && venv/bin/python -m backend.export_schema && cd web && openapi-typescript openapi.json -o src/lib/api-types.ts"
+    "test": "vitest run",
+    "generate": "openapi-typescript openapi.json -o src/lib/api-types.ts",
+    "types": "cd .. && venv/bin/python -m backend.export_schema && npm --prefix web run generate"
   },
   "dependencies": {
     "@fontsource/barlow": "^6.0.1",

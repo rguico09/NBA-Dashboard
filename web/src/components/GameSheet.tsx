@@ -1,13 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { Link } from './Link'
 import { fullDay } from '../lib/dates'
 import { useParamState } from '../lib/params'
 import { useGame, type BoxTeam, type GameDetail, type Team } from '../lib/query'
 import { Load, Segments, useTeamMap } from './Page'
 import { Sheet } from './Sheet'
 import { Table, type Column } from './Table'
-import { Logo, PlayerName, Rank } from './teams'
+import { Logo, PlayerName, Rank, TeamBox } from './teams'
 
 type Numbers = Omit<BoxTeam['totals'], 'percentages'>
 type Line = BoxTeam['players'][number]
@@ -32,10 +31,6 @@ export const BOX_COLUMNS: { label: string; help: string; show: (line: Numbers) =
   { label: 'TO', help: 'Turnovers', show: (l) => String(l.turnovers) },
 ]
 
-/** Leads to the team's page, if it has one. */
-const TeamCard = ({ team, ...props }: { team: Team; className: string; children: ReactNode }) =>
-  (team.division_one ? <Link to={`/teams/${team.team_id}`} {...props} /> : <div {...props} />)
-
 function Scoreboard({ game, away, home }: { game: GameDetail['game']; away: Team; home: Team }) {
   const place = [game.venue, game.city].filter(Boolean).join(', ')
   const sides = [[away, game.away_score, game.home_score], [home, game.home_score, game.away_score]] as const
@@ -46,11 +41,11 @@ function Scoreboard({ game, away, home }: { game: GameDetail['game']; away: Team
         {sides.map(([team, score, other]) => {
           const won = (score ?? 0) > (other ?? 0)
           return (
-            <TeamCard key={team.team_id} className={`card ${won ? 'won' : 'lost'}`} team={team}>
+            <TeamBox key={team.team_id} className={`card ${won ? 'won' : 'lost'}`} team={team}>
               <Logo team={team} size={44} />
               <span><span className="name"><Rank team={team} />{team.name}</span>{won && <span className="win-badge" title="Winner">W</span>}</span>
               <b className="score">{score}</b>
-            </TeamCard>
+            </TeamBox>
           )
         })}
       </div>

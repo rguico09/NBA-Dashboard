@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from '../components/Link'
 import { Tipoff } from '../components/GameParts'
-import { Load, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
+import { ConferenceOptions, Load, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Logo, Rank, record, StarButton, teamColor } from '../components/teams'
 import { useToday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
-import { lastAndNext } from '../lib/games'
+import { lastAndNext, opponentOf } from '../lib/games'
 import { useLeague } from '../lib/league'
 import { useParamState } from '../lib/params'
 import { useSchedule, useTeams, type Game, type Team } from '../lib/query'
@@ -14,13 +14,10 @@ import { plain } from '../lib/text'
 const CONFERENCES = [{ value: '', label: 'All' }, { value: 'East', label: 'East' }, { value: 'West', label: 'West' }]
 
 function NextGame({ game, team, teams }: { game: Game; team: Team; teams: TeamMap }) {
-  const ncaa = useLeague().key === 'ncaa'
-  const home = game.home_id === team.team_id
-  const opponent = `${home || (ncaa && game.neutral) ? 'vs' : 'at'} ${teams.get(home ? game.away_id : game.home_id)?.abbreviation ?? ''}`
   const live = game.state === 'in'
   return (
     <span className="team-next">
-      <span className={live ? 'live' : undefined}>{live ? 'Live' : 'Next'} {opponent}</span>
+      <span className={live ? 'live' : undefined}>{live ? 'Live' : 'Next'} {opponentOf(game, team.team_id, teams)}</span>
       <span className="muted">{live ? game.detail : <Tipoff game={game} />}</span>
     </span>
   )
@@ -64,8 +61,7 @@ export function Teams() {
       <Load queries={[useTeams()]}
         skeleton={<div className="team-grid">{Array.from({ length: 15 }, (_, i) => <div key={i} className="skeleton team-shape" />)}</div>}>
         {(teams) => {
-          // Links saved when divisions had their own filter still open the right conference.
-          const conference = !group ? '' : teams.find((t) => t.conference === group || t.division === group)?.conference ?? ''
+          const conference = teams.some((t) => t.conference === group) ? group : ''
           const words = plain(search).trim()
           const shown = teams.filter((t) => (!conference || t.conference === conference) && plain(`${t.full_name} ${t.abbreviation}`).includes(words))
           const pinned = shown.filter((t) => favourites.has(t.team_id))
@@ -81,8 +77,7 @@ export function Teams() {
                     <span className="visually-hidden">Conference</span>
                     <select value={conference} onChange={(event) => change({ group: event.target.value }, true)}>
                       <option value="">All conferences</option>
-                      {[...new Map(teams.map((t) => [t.conference, t.conference_name]))].sort(([, a], [, b]) => a.localeCompare(b))
-                        .map(([short, name]) => <option key={short} value={short}>{name}</option>)}
+                      <ConferenceOptions teams={teams} />
                     </select>
                   </label>
                 ) : <Segments label="Conference" options={CONFERENCES} value={conference} onChange={(value) => change({ group: value }, true)} />}

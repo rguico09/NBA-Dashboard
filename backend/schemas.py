@@ -7,18 +7,12 @@ from pydantic import BaseModel
 Stats = dict[str, float | None]  # keyed by the names in logic.STATS; None means no attempts
 
 
-class StatInfo(BaseModel):
-    key: str
-    meaning: str
-
-
 class Meta(BaseModel):
     season: int
     season_label: str
     updated: str
     injuries_updated: str
     default_min_games: int
-    stats: list[StatInfo]
 
 
 class Health(BaseModel):
@@ -251,7 +245,6 @@ class Injury(BaseModel):
     team_id: int
     player_id: int | None
     player_name: str
-    position: str | None
     status: str | None
     injury: str | None
     return_date: str | None

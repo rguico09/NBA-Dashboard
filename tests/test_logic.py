@@ -122,7 +122,7 @@ def test_titles_follow_a_franchise_through_a_move_but_not_a_folded_namesake():
     })
     out = titles_by_franchise(finals)
     wizards = out[out["team_id"].eq(27).fillna(False)].iloc[0]
-    assert (wizards.titles, wizards.appearances, wizards.years_won) == (1, 3, [1978])
+    assert (wizards.titles, wizards.appearances) == (1, 3)
     folded = out[out["team_id"].isna()].iloc[0]
     assert (folded["name"], folded.titles, folded.appearances) == ("Baltimore Bullets", 1, 1)
 

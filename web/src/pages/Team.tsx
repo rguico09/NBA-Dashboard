@@ -4,6 +4,7 @@ import { Load, Section, TabTitle, useTeamMap } from '../components/Page'
 import { Table, type Column } from '../components/Table'
 import { Logo, PlayerName, record, StarButton, teamColor } from '../components/teams'
 import { useToday } from '../lib/dates'
+import { gamesOf } from '../lib/games'
 import { useLeague } from '../lib/league'
 import { ordinal } from '../lib/champions'
 import { useSchedule, useTeam, type RosterPlayer } from '../lib/query'
@@ -46,7 +47,7 @@ export function Team() {
   return (
     <Load queries={[useTeam(id), useSchedule()]} missing="Team not found">
       {({ team, roster }, games) => {
-        const next = games.filter((g) => (g.home_id === team.team_id || g.away_id === team.team_id) && g.state === 'pre' && g.game_date >= today).slice(0, 5)
+        const next = gamesOf(games, team.team_id).filter((g) => g.state === 'pre' && g.game_date >= today).slice(0, 5)
         return (
           <div className="stack-lg">
             <TabTitle>{team.full_name}</TabTitle>

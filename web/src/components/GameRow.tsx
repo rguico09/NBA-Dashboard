@@ -1,10 +1,8 @@
 import { ChevronRight } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
-import { useSearchParams } from 'react-router'
-import { Link } from './Link'
+import { GameLink, Link } from './Link'
 import { barColors } from '../lib/colors'
 import { useToday } from '../lib/dates'
-import { withParams } from '../lib/params'
 import { isSoon, outFor } from '../lib/injuries'
 import { useLeague } from '../lib/league'
 import { useInjuries, type Game, type Injury, type Team } from '../lib/query'
@@ -55,7 +53,6 @@ function Prediction({ chance, away, home }: { chance: number; away: Team; home: 
 
 /** One game across the full width: when and where to watch, who is playing, then the prediction or the box score. */
 function GameRow({ game, teams, injuries, withDate = false }: { game: Game; teams: TeamMap; injuries: Injury[]; withDate?: boolean }) {
-  const [params] = useSearchParams()
   const ncaa = useLeague().key === 'ncaa'
   const away = teams.get(game.away_id)
   const home = teams.get(game.home_id)
@@ -80,9 +77,8 @@ function GameRow({ game, teams, injuries, withDate = false }: { game: Game; team
       </div>
     </>
   )
-  // The details open over the current page, which keeps its own filters.
   return game.final
-    ? <Link className="card row" to={withParams(params, { game: game.game_id })} state={{ opened: true }} preventScrollReset>{row}</Link>
+    ? <GameLink className="card row" game={game.game_id}>{row}</GameLink>
     : <article className={`card row${withDate ? ' dated' : ''}`}>{row}</article>
 }
 

@@ -19,6 +19,16 @@ export function gamesOf<T extends Sides>(games: T[], teamId: number): T[] {
 type Sides = Pick<Game, 'home_id' | 'away_id'>
 type Dated = Sides & Pick<Game, 'state' | 'final' | 'game_date'>
 
+/** "vs BOS" or "at BOS". Colleges often meet on a neutral court, where neither is "at" the other. */
+export const versus = (opponent: Pick<Team, 'league' | 'abbreviation'> | undefined, home: boolean, neutral: boolean) =>
+  `${home || (neutral && opponent?.league === 'ncaa') ? 'vs' : 'at'} ${opponent?.abbreviation ?? ''}`
+
+/** The same for one side of a scheduled game. */
+export function opponentOf(game: Pick<Game, 'home_id' | 'away_id' | 'neutral'>, teamId: number, teams: ReadonlyMap<number, Team>) {
+  const home = game.home_id === teamId
+  return versus(teams.get(home ? game.away_id : game.home_id), home, game.neutral)
+}
+
 /** A team's latest finished game and its current or next one. `games` must be in tip-off order. */
 export function lastAndNext<T extends Dated>(games: T[], teamId: number, today: string): { last?: T; next?: T } {
   const mine = gamesOf(games, teamId)

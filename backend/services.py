@@ -44,8 +44,7 @@ def accent(color, alternate):
 
 def meta(snap):
     return {"season": snap.season, "season_label": season_name(snap.season), "updated": snap.updated.isoformat(),
-            "injuries_updated": snap.injuries_updated.isoformat(), "default_min_games": snap.default_min_games,
-            "stats": [{"key": key, "meaning": meaning} for key, meaning in logic.HELP.items()]}
+            "injuries_updated": snap.injuries_updated.isoformat(), "default_min_games": snap.default_min_games}
 
 
 def health(snap, source):
@@ -130,7 +129,7 @@ def schedule(snap):
     games = snap.league.scoreboard.update(stored)
     if games is stored:
         return stored
-    return [{**g, "final": g["state"] == "post" and (g["detail"] or "").startswith("Final"),
+    return [{**g, "final": logic.is_final(g),
              "home_chance": g["home_chance"] if g["state"] == "pre" else None} for g in games]
 
 

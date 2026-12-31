@@ -17,17 +17,15 @@ history_games.csv, or the details in history_awards.csv, to fetch them again.
 
 import io
 import re
-import ssl
 import time
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from urllib.request import Request, urlopen
 
-import certifi
 import lxml.html
 import pandas as pd
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+from common import DATA, require  # also points Python at its CA certificates
+
 MAX_ATTEMPTS = 5
 
 CHAMPIONS = "List_of_NBA_champions"
@@ -97,19 +95,13 @@ FOLDED = {"Chicago Stags", "Washington Capitols", "Providence Steamrollers", "In
           "St. Louis Bombers"}
 
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
 def download(page):
     """The HTML of a Wikipedia page."""
     request = Request(f"https://en.wikipedia.org/wiki/{page}",
                       headers={"User-Agent": "nba-history-builder/1.0"})
-    context = ssl.create_default_context(cafile=certifi.where())
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
-            with urlopen(request, timeout=30, context=context) as response:
+            with urlopen(request, timeout=30) as response:
                 return response.read().decode("utf-8")
         except OSError as error:
             if attempt == MAX_ATTEMPTS:
@@ -117,6 +109,12 @@ def download(page):
             # Wikipedia says how long to wait when it is asked for too much at once.
             wait = (getattr(error, "headers", None) or {}).get("Retry-After", "")
             time.sleep(min(int(wait), 60) if wait.isdigit() else 3 * attempt)
+
+
+def download_all(pages):
+    """{page: its HTML}, a few at a time."""
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return dict(zip(pages, pool.map(download, pages)))
 
 
 def clean(value):

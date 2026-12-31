@@ -192,9 +192,8 @@ export function History() {
   const sources = SOURCES[key]
   const [params, change] = useParamState()
   const teams = useTeamMap()
-  const oldLink = params.get('view') === 'titles' // from when this was a tab of its own
-  const view = oldLink ? 'champions' : VIEWS.find((v) => v.value === params.get('view'))?.value ?? 'season'
-  const byTeam = oldLink || params.get('by') === 'team'
+  const view = VIEWS.find((v) => v.value === params.get('view'))?.value ?? 'season'
+  const byTeam = params.get('by') === 'team'
   const sort = SORTS.find((o) => o.value === params.get('sort'))?.value ?? 'titles'
   const find = params.get('find') ?? ''
   const history = useHistory()

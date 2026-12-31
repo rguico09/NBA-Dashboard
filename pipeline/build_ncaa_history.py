@@ -11,11 +11,11 @@ team_id is a school's ESPN id, blank for schools outside today's Division I. Not
 import io
 import re
 import sqlite3
-from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
-from build_history import DATA, clean_dashes, download, find_table, require, season_year, winner_pages
+from build_history import clean_dashes, download_all, find_table, season_year, winner_pages
+from common import DATA, require
 
 LIST = "List_of_NCAA_Division_I_men%27s_basketball_"
 CHAMPIONS = f"{LIST}champions"
@@ -145,9 +145,7 @@ def build_award(award, html, ids):
 
 def main():
     ids = school_ids()
-    lists = [CHAMPIONS, *(spec[0] for spec in AWARDS.values())]
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        html = dict(zip(lists, pool.map(download, lists)))
+    html = download_all([CHAMPIONS, *(spec[0] for spec in AWARDS.values())])
     finals, games = build_finals(html[CHAMPIONS], ids)
     awards = pd.concat([build_award(award, html[spec[0]], ids) for award, spec in AWARDS.items()], ignore_index=True)
 

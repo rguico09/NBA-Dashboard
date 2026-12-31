@@ -103,3 +103,9 @@ export function TeamSelect({ teams, value, onChange }: { teams: Team[]; value: s
     </label>
   )
 }
+
+/** A menu choice for each college conference, by name. */
+export function ConferenceOptions({ teams }: { teams: Team[] }) {
+  const conferences = [...new Map(teams.map((t) => [t.conference, t.conference_name]))].sort(([, a], [, b]) => a.localeCompare(b))
+  return conferences.map(([short, name]) => <option key={short} value={short}>{name}</option>)
+}

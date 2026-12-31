@@ -1121,17 +1121,6 @@
             "type": "string",
             "title": "Player Name"
           },
-          "position": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Position"
-          },
           "status": {
             "anyOf": [
               {
@@ -1171,7 +1160,6 @@
           "team_id",
           "player_id",
           "player_name",
-          "position",
           "status",
           "injury",
           "return_date"
@@ -1360,13 +1348,6 @@
           "default_min_games": {
             "type": "integer",
             "title": "Default Min Games"
-          },
-          "stats": {
-            "items": {
-              "$ref": "#/components/schemas/StatInfo"
-            },
-            "type": "array",
-            "title": "Stats"
           }
         },
         "type": "object",
@@ -1375,8 +1356,7 @@
           "season_label",
           "updated",
           "injuries_updated",
-          "default_min_games",
-          "stats"
+          "default_min_games"
         ],
         "title": "Meta"
       },
@@ -2039,24 +2019,6 @@
           "provisional"
         ],
         "title": "Slot"
-      },
-      "StatInfo": {
-        "properties": {
-          "key": {
-            "type": "string",
-            "title": "Key"
-          },
-          "meaning": {
-            "type": "string",
-            "title": "Meaning"
-          }
-        },
-        "type": "object",
-        "required": [
-          "key",
-          "meaning"
-        ],
-        "title": "StatInfo"
       },
       "Team": {
         "properties": {

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { Link } from '../components/Link'
+import { GameLink, Link } from '../components/Link'
 import { PointsChart, ShotChart } from '../components/charts'
 import { BOX_COLUMNS } from '../components/GameSheet'
 import { Load, Section, TabTitle, useTeamMap, type TeamMap } from '../components/Page'
 import { Table, type Column } from '../components/Table'
 import { Logo, teamColor } from '../components/teams'
 import { shortDay } from '../lib/dates'
+import { versus } from '../lib/games'
 import { useLeague } from '../lib/league'
-import { withParams } from '../lib/params'
 import { useMeta, usePlayer, type LogGame, type PlayerDetail } from '../lib/query'
 import { headshot, MEANINGS, one, STATS } from '../lib/text'
 
@@ -23,17 +23,17 @@ const zoneColumns = (ncaa: boolean): Column<PlayerDetail['zones'][number]>[] => 
   { key: 'share', label: 'Shots', help: "Share of this player's shots", cell: (z) => `${z.share.toFixed(0)}%` },
 ]
 
-const opponent = (game: LogGame, teams: TeamMap) => `${game.home || (game.neutral && teams.get(game.opponent_id)?.league === 'ncaa') ? 'vs' : 'at'} ${teams.get(game.opponent_id)?.abbreviation ?? ''}`
+const opponent = (game: LogGame, teams: TeamMap) => versus(teams.get(game.opponent_id), game.home, game.neutral)
 
 function logColumns(teams: TeamMap): Column<LogGame>[] {
   return [
     {
       key: 'game', label: 'Game', left: true,
       cell: (g) => (
-        <Link className="cell-game" to={withParams(new URLSearchParams(), { game: g.game_id })} state={{ opened: true }} preventScrollReset>
+        <GameLink className="cell-game" game={g.game_id}>
           <Logo team={teams.get(g.opponent_id)} size={24} />
           <span><b>{opponent(g, teams)}</b><small className="muted">{shortDay(g.tipoff_et.slice(0, 10))}{!g.counts && ' · Cup final*'}</small></span>
-        </Link>
+        </GameLink>
       ),
     },
     {
