@@ -4,7 +4,7 @@ import { Ago, Load, Segments, TeamSelect, Title } from '../components/Page'
 import { Logo, PlayerName } from '../components/teams'
 import { fullDay, tipoffMoment, useToday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
-import { lastAndNext } from '../lib/games'
+import { gamesOf, lastAndNext } from '../lib/games'
 import { injuryName, statusName, timing, type Timing } from '../lib/injuries'
 import { useLeague } from '../lib/league'
 import { useParamState } from '../lib/params'
@@ -99,7 +99,7 @@ function Report() {
           const names = new Map(teams.map((t) => [t.team_id, t.name]))
           const reports = teams.map((team): TeamList => {
             const { next } = lastAndNext(games, team.team_id, today)
-            const upcoming = games.filter((g) => g.game_date >= today && !g.final && (g.home_id === team.team_id || g.away_id === team.team_id)).slice(0, 2).map((g) => g.game_date)
+            const upcoming = gamesOf(games, team.team_id).filter((g) => g.game_date >= today && !g.final).slice(0, 2).map((g) => g.game_date)
             return {
               team,
               tonight: next?.game_date === today ? next : undefined,

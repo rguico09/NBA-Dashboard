@@ -13,3 +13,4 @@ web/dist/
 uv.lock
 *.egg-info/
 data/ncaa.db
+web/src/lib/api-types.ts

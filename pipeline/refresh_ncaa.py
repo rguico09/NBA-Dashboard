@@ -8,28 +8,26 @@ transaction, and a table that fails keeps the data from the last successful run.
 """
 
 import json
-import sqlite3
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
-from pathlib import Path
 from urllib.request import urlopen
 
 # Also points Python at its CA certificates, so it comes before sportsdataverse.
-from common import EASTERN, call, replace_table, require, shape_games, shape_player_games, shape_shots
+from common import (
+    DATA, EASTERN, GAMES, PLAYER_GAMES, ROSTERS, TEAMS, call, fetch_games, finished, open_database, refresh, require,
+    shape_games, shape_player_games, shape_shots, stored)
 
 import pandas as pd
 import sportsdataverse.mbb as mbb
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.append(str(ROOT))
+sys.path.append(str(DATA.parent))
 
 from backend.leagues import NCAA_RULES  # noqa: E402
 from backend.logic import schedule_ratings, season_shots, zone_shooting  # noqa: E402
 
-DB_PATH = ROOT / "data" / "ncaa.db"
 CORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball"
-TEAMS = 350  # Division I has had more than this since 2018
+TEAM_COUNT = 350  # Division I has had more than this since 2018
 WORKERS = 4
 RECENT_DAYS = 4  # how long to keep asking for a box score that a finished game does not have
 LAST_SEASON = 0.7  # how much of last season's rating a team starts with. Backtested on 2025-26 and 2026-27.
@@ -37,29 +35,20 @@ TOURNAMENT = "NCAA Men's Basketball Championship"
 
 SCHEMA = {
     # Opponents from outside Division I are listed too, because their games count in a team's record.
-    "teams": """team_id INTEGER PRIMARY KEY, abbreviation TEXT, name TEXT, full_name TEXT,
-        location TEXT, color TEXT, alt_color TEXT, logo TEXT, division_one INTEGER""",
-    "rosters": """team_id INTEGER, player_id INTEGER, name TEXT, jersey TEXT, position TEXT,
-        age INTEGER, height TEXT, weight TEXT, experience INTEGER, headshot TEXT, class_year TEXT,
-        PRIMARY KEY (team_id, player_id)""",
+    "teams": f"{TEAMS}, location TEXT, division_one INTEGER",
+    "rosters": f"{ROSTERS}, class_year TEXT, PRIMARY KEY (team_id, player_id)",
     "standings": """team_id INTEGER PRIMARY KEY, conference TEXT, conference_name TEXT, seed INTEGER, wins INTEGER,
         losses INTEGER, pct REAL, games_behind TEXT, home TEXT, road TEXT,
         conf_record TEXT, last_ten TEXT, streak TEXT, point_diff REAL, rating REAL""",
-    "rankings": "team_id INTEGER PRIMARY KEY, rank INTEGER, week TEXT",
-    "games": """game_id INTEGER PRIMARY KEY, game_date TEXT, tipoff_et TEXT, home_id INTEGER,
-        away_id INTEGER, home_score INTEGER, away_score INTEGER, state TEXT, detail TEXT,
-        tv TEXT, venue TEXT, city TEXT, note TEXT, season_type INTEGER, game_type TEXT,
-        neutral INTEGER, time_tbd INTEGER""",
+    "rankings": "team_id INTEGER PRIMARY KEY, rank INTEGER",
+    "games": f"{GAMES}, neutral INTEGER, time_tbd INTEGER",
     # The NCAA tournament's games, including those with a place still to be decided, which `games` leaves out.
     "tournament": """game_id INTEGER PRIMARY KEY, tipoff_et TEXT, home_id INTEGER, away_id INTEGER, home_seed INTEGER,
         away_seed INTEGER, home_score INTEGER, away_score INTEGER, state TEXT, detail TEXT, note TEXT""",
-    "player_games": """game_id INTEGER, player_id INTEGER, player_name TEXT, team_id INTEGER,
-        game_date TEXT, season_type INTEGER, minutes REAL, points REAL, rebounds REAL,
-        assists REAL, steals REAL, blocks REAL, turnovers REAL, fgm REAL, fga REAL,
-        fg3m REAL, fg3a REAL, ftm REAL, fta REAL, PRIMARY KEY (game_id, player_id)""",
+    "player_games": PLAYER_GAMES,
     # Sorted by player, so the API can read one player's shots without loading everyone's.
     "shots": """player_id INTEGER, game_id INTEGER, number INTEGER, x REAL, y REAL, value INTEGER, made INTEGER,
-        PRIMARY KEY (player_id, game_id, number)) WITHOUT ROWID --""",
+        PRIMARY KEY (player_id, game_id, number)""",
     "zones": "zone TEXT PRIMARY KEY, made INTEGER, attempts INTEGER",
 }
 
@@ -73,7 +62,7 @@ def fetch_teams(schedule):
         "team_id": df["team_id"].astype(int), "abbreviation": df["team_abbreviation"], "name": df["team_location"],
         "full_name": df["team_display_name"], "location": df["team_location"], "color": df["team_color"],
         "alt_color": df["team_alternate_color"], "logo": logos, "division_one": 1})
-    require(len(members) >= TEAMS, f"expected at least {TEAMS} teams, got {len(members)}")
+    require(len(members) >= TEAM_COUNT, f"expected at least {TEAM_COUNT} teams, got {len(members)}")
     sides = pd.concat([pd.DataFrame({
         "team_id": schedule[f"{side}_id"].astype(int), "abbreviation": schedule[f"{side}_abbreviation"],
         "name": schedule[f"{side}_location"], "full_name": schedule[f"{side}_display_name"],
@@ -97,12 +86,8 @@ def fetch_rosters(season, members):
         "experience": pd.to_numeric(df["experience_years"], errors="coerce") - 1,  # ESPN counts a freshman's first season as one
         "headshot": df["headshot_href"], "class_year": df["experience_display_value"],
     }).drop_duplicates(["team_id", "player_id"])
-    require(out["team_id"].nunique() >= TEAMS, f"rosters for only {out['team_id'].nunique()} teams")
+    require(out["team_id"].nunique() >= TEAM_COUNT, f"rosters for only {out['team_id'].nunique()} teams")
     return out
-
-
-def finished(games):
-    return games[(games["state"] == "post") & games["detail"].astype(str).str.startswith("Final")].sort_values("tipoff_et")
 
 
 def last_ten(games, team_id):
@@ -163,7 +148,6 @@ def fetch_rankings(season, members):
     raw = call(mbb.espn_mbb_rankings, return_parsed=False)
     for poll in raw["rankings"]:
         if poll.get("type") == "ap":
-            week = poll["occurrence"]["displayValue"]
             ranks = {int(r["team"]["id"]): r["current"] for r in poll["ranks"]}
             break
     else:
@@ -172,14 +156,13 @@ def fetch_rankings(season, members):
                 poll = json.load(urlopen(f"{CORE}/seasons/{season}/types/2/weeks/{number}/rankings/1", timeout=30))
             except OSError:
                 continue
-            week = f"Week {number}"
             ranks = {int(r["team"]["$ref"].split("/teams/")[1].split("?")[0]): r["current"] for r in poll["ranks"]}
             break
         else:
             raise ValueError("no AP poll found")
     ranks = {team_id: rank for team_id, rank in ranks.items() if rank and team_id in members}
     require(len(ranks) >= 25, f"the AP poll has {len(ranks)} teams")
-    return pd.DataFrame([{"team_id": t, "rank": r, "week": week} for t, r in ranks.items()])
+    return pd.DataFrame([{"team_id": t, "rank": r} for t, r in ranks.items()])
 
 
 def shape(df):
@@ -196,22 +179,6 @@ def shape(df):
     return out
 
 
-def fetch_games(schedule):
-    """Full-season schedule, with the days around today overlaid from the live scoreboard."""
-    frames = [shape(schedule)]
-    today = datetime.now(EASTERN).date()
-    for offset in range(-2, 3):
-        df = call(mbb.espn_mbb_schedule, dates=int(f"{today + timedelta(days=offset):%Y%m%d}"), return_as_pandas=True)
-        if df is not None and len(df):
-            frames.append(shape(df))
-    out = pd.concat([f.astype(object) for f in frames], ignore_index=True).drop_duplicates("game_id", keep="last")
-    require(len(out) >= 4000, f"expected a full schedule, got {len(out)} games")
-    final = finished(out)
-    bad = final["home_score"].isna() | final["away_score"].isna()
-    require(not bad.any(), f"{int(bad.sum())} final games have no score")
-    return out
-
-
 SEEDS = ["home_seed", "away_seed"]
 
 
@@ -225,10 +192,6 @@ def tournament_games(every):
     for side in ("home", "away"):
         out[f"{side}_id"] = out[f"{side}_id"].where(out[f"{side}_id"] > 0, None)
     return out[["game_id", "tipoff_et", "home_id", "away_id", *SEEDS, "home_score", "away_score", "state", "detail", "note"]]
-
-
-def stored(conn, table):
-    return pd.read_sql_query(f"SELECT * FROM {table}", conn)
 
 
 def with_missing(conn, table, season_file, games, fetch):
@@ -273,21 +236,13 @@ def fetch_shots(conn, season, games):
 
 
 def main():
-    DB_PATH.parent.mkdir(exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
-    for table, columns in SCHEMA.items():
-        conn.execute(f"CREATE TABLE IF NOT EXISTS {table} ({columns}\n)" if not columns.endswith("--")
-                     else f"CREATE TABLE IF NOT EXISTS {table} ({columns[:-2]}")
-
     season = mbb.most_recent_mbb_season()
-    print(f"Season {season - 1}-{season % 100:02d}")
+    conn = open_database(DATA / "ncaa.db", SCHEMA, season, without_rowid=("shots",))
     schedule = call(mbb.load_mbb_schedule, [season], return_as_pandas=True)
     rounds = schedule[schedule["notes_headline"].fillna("").str.startswith(TOURNAMENT)]
-    with conn:
-        conn.execute("INSERT OR REPLACE INTO meta VALUES ('season', ?)", (str(season),))
-        if len(rounds):
-            start = pd.to_datetime(rounds["date"].astype(str), utc=True).min().tz_convert(EASTERN)
+    if len(rounds):
+        start = pd.to_datetime(rounds["date"].astype(str), utc=True).min().tz_convert(EASTERN)
+        with conn:
             conn.execute("INSERT OR REPLACE INTO meta VALUES ('tournament_start', ?)", (f"{start:%Y-%m-%d}",))
 
     def members():
@@ -302,7 +257,7 @@ def main():
     every = []
 
     def fetch_known():
-        every.append(fetch_games(schedule))
+        every.append(fetch_games(schedule, mbb.espn_mbb_schedule, expected=4000, shape=shape))
         return known_games(every[0])
 
     jobs = {
@@ -316,18 +271,7 @@ def main():
         "zones": fetch_zones,
         "rosters": lambda: fetch_rosters(season, members()),
     }
-    failed = []
-    for table, job in jobs.items():
-        try:
-            replace_table(conn, table, job())
-        except Exception as exc:
-            failed.append(table)
-            print(f"{table}: FAILED, keeping previous data ({type(exc).__name__}: {exc})")
-    conn.execute("VACUUM")
-    conn.close()
-    if failed:
-        sys.exit(f"Finished with failures: {', '.join(failed)}")
-    print("Refresh complete.")
+    refresh(conn, jobs, compact=True)
 
 
 if __name__ == "__main__":

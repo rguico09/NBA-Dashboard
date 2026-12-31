@@ -34,7 +34,7 @@ def write_college_database(path):
                  {"key": "tournament_start", "value": "2027-03-16"}],
         "teams": [college(DUKE, "Duke"), college(KANSAS, "Kansas"), college(SMALL, "Small", 0)],
         "standings": [{"team_id": DUKE, "seed": 1, "rating": 15.0, **standing}, {"team_id": KANSAS, "seed": 2, "rating": 10.0, **standing}],
-        "rankings": [{"team_id": DUKE, "rank": 4, "week": 8}],
+        "rankings": [{"team_id": DUKE, "rank": 4}],
         "rosters": [{"team_id": DUKE, "player_id": STAR, "name": "College Star", "jersey": "1", "position": "G", "age": None,
                      "height": None, "weight": None, "experience": 0, "headshot": None, "class_year": "Freshman"}],
         "games": [fixture(1, DUKE, SMALL, (100, 50)), fixture(2, DUKE, KANSAS, (80, 70), season_type=3, neutral=1),

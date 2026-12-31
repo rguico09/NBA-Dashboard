@@ -1,26 +1,19 @@
 import { Star, Trophy } from 'lucide-react'
-import { useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Cell, Round, useTrace, type BracketProps } from '../components/BracketParts'
 import { Tipoff } from '../components/GameParts'
-import { Link } from '../components/Link'
-import { Load, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
-import { accent, Logo } from '../components/teams'
+import { GameLink, Link } from '../components/Link'
+import { Load, Segments, Title, useTeamMap } from '../components/Page'
+import { Logo } from '../components/teams'
 import { dayLabel, fullDay, selectionSunday, useToday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
-import { useParamState, withParams } from '../lib/params'
+import { useParamState } from '../lib/params'
 import { useAllTeams, useTournament, type Tournament as TournamentData, type TournamentGame } from '../lib/query'
 
 const ROUNDS = ['First round', 'Second round', 'Sweet 16', 'Elite 8']
 const FINAL_FOUR = 'Final Four'
 
-interface Shared {
-  teams: TeamMap
-  /** The team whose route is lit up. */
-  traced: number | null
-}
-
 /** One side of a game: who fills it, who still could, or that nobody knows yet. */
-function Place({ game, index, teams, traced }: Shared & { game: TournamentGame; index: number }) {
+function Place({ game, index, teams, traced }: BracketProps & { game: TournamentGame; index: number }) {
   const favourites = useFavourites()
   const place = game.teams[index]
   const team = place && teams.get(place.team_id)
@@ -48,29 +41,23 @@ function Place({ game, index, teams, traced }: Shared & { game: TournamentGame; 
   )
 }
 
-function Match({ game, out = true, className = '', title, ...shared }: Shared & { game: TournamentGame; out?: boolean; className?: string; title?: ReactNode }) {
-  const [params] = useSearchParams()
+function Match({ game, out, ...shared }: BracketProps & { game: TournamentGame; out?: boolean }) {
   const on = game.teams.some((t) => t?.team_id === shared.traced) || game.candidates.includes(shared.traced ?? 0)
   const known = game.teams.some(Boolean) || game.candidates.length > 0
   const when = game.final && game.game_id
-    ? <Link to={withParams(params, { game: game.game_id })} state={{ opened: true }} preventScrollReset title="See the box score">{game.detail}</Link>
+    ? <GameLink game={game.game_id} title="See the box score">{game.detail}</GameLink>
     : game.live ? <span className="row-live">{game.detail}</span>
     // A game with a place still open has a day but often no real time yet.
     : game.tipoff_et && game.game_id ? <Tipoff game={{ tipoff_et: game.tipoff_et, game_date: game.tipoff_et.slice(0, 10), time_tbd: game.tipoff_et.endsWith('T00:00') }} withDate /> : null
   return (
-    <div className={`cell${on ? ' on' : ''}${out ? ' out' : ''}`}>
-      <div className={`match ${known ? '' : 'open'} ${className}`}>
-        {title}
-        {when && <p className="match-when muted">{when}</p>}
-        <Place {...shared} game={game} index={0} /><Place {...shared} game={game} index={1} />
-      </div>
-    </div>
+    <Cell on={on} out={out} className={known ? '' : 'open'}>
+      {when && <p className="match-when muted">{when}</p>}
+      <Place {...shared} game={game} index={0} /><Place {...shared} game={game} index={1} />
+    </Cell>
   )
 }
 
-const Round = ({ name, children }: { name: string; children: ReactNode }) => <div className="round"><h3>{name}</h3><div className="round-games">{children}</div></div>
-
-function RegionView({ region, ...shared }: Shared & { region: TournamentData['regions'][number] }) {
+function RegionView({ region, ...shared }: BracketProps & { region: TournamentData['regions'][number] }) {
   return (
     <>
       <div className="tree rounds">
@@ -89,7 +76,7 @@ function RegionView({ region, ...shared }: Shared & { region: TournamentData['re
   )
 }
 
-function FinalFour({ data, ...shared }: Shared & { data: TournamentData }) {
+function FinalFour({ data, ...shared }: BracketProps & { data: TournamentData }) {
   const champion = shared.teams.get(data.champion ?? 0)
   return (
     <>
@@ -123,13 +110,8 @@ export function Tournament() {
   const [params, change] = useParamState()
   const teams = useTeamMap()
   const favourites = useFavourites()
-  const [traced, setTraced] = useState<number | null>(null)
-  const shared: Shared = { teams, traced }
-  const trace = (event: PointerEvent | FocusEvent) => {
-    if ('pointerType' in event && event.pointerType !== 'mouse') return // a finger's first touch should open the team
-    const id = (event.target as Element).closest<HTMLElement>('[data-team]')?.dataset.team
-    setTraced(id ? Number(id) : null)
-  }
+  const { traced, area } = useTrace(teams, ' tournament')
+  const shared: BracketProps = { teams, traced }
   return (
     <div className="stack-md">
       <Title>Tournament bracket</Title>
@@ -146,8 +128,7 @@ export function Tournament() {
           return (
             <>
               <Segments label="Region" options={[...names, FINAL_FOUR].map((name) => ({ value: name, label: name }))} value={shown} onChange={(v) => change({ region: v }, true)} />
-              <div className={`bracket-page tournament${traced ? ' tracing' : ''}`} style={{ '--team': accent(teams.get(traced ?? 0)) } as CSSProperties}
-                onPointerOver={trace} onPointerLeave={() => setTraced(null)} onFocus={trace} onBlur={() => setTraced(null)}>
+              <div {...area}>
                 {region ? <RegionView key={shown} region={region} {...shared} /> : <FinalFour data={data} {...shared} />}
               </div>
             </>

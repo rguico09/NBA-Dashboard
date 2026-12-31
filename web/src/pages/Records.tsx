@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { Link } from '../components/Link'
+import { GameLink, Link } from '../components/Link'
 import { Load, Segments, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Crest, PlayerName, teamColor } from '../components/teams'
 import { longDate, shiftDays, shortDate, shortDay, useToday } from '../lib/dates'
-import { useParamState, withParams } from '../lib/params'
+import { useParamState } from '../lib/params'
 import { useRecords, type Ranking, type RecordRow, type ThisSeason } from '../lib/query'
 import { rowsShown } from '../lib/records'
 
@@ -37,12 +36,11 @@ function Holder({ row, teams, size, today }: { row: RecordRow; teams: TeamMap; s
 
 /** The closest anyone has come this season, or who holds the title now. */
 function SeasonLine({ season }: { season: ThisSeason }) {
-  const [params] = useSearchParams()
   return (
     <p className="season-line">
       <span className="muted">{season.label}</span>
       {season.value && (season.game_id
-        ? <Link className="season-value" to={withParams(params, { game: season.game_id })} state={{ opened: true }} preventScrollReset title="See the box score"><b>{season.value}</b></Link>
+        ? <GameLink className="season-value" game={season.game_id} title="See the box score"><b>{season.value}</b></GameLink>
         : <b>{season.value}</b>)}
       <span className="season-name">
         {season.player_id

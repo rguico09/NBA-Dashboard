@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { GameRows } from '../components/GameRow'
-import { Load, Segments, TeamSelect, Title, useTeamMap, type TeamMap } from '../components/Page'
+import { ConferenceOptions, Load, Segments, TeamSelect, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { allDays, dayLabel, fullDay, monthOf, timesNote, isNight, useToday, weekday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
 import { useLeague } from '../lib/league'
@@ -161,7 +161,6 @@ function ListView({ games, teams, today, status, onStatus }: ViewProps & { statu
 
 /** Which college games to show. A day can have 180, so the page opens on the ranked teams. */
 function CollegeFilter({ teams, show, team, onChange }: { teams: Team[]; show: string; team: string; onChange: (changes: { show?: string; team?: string }) => void }) {
-  const conferences = [...new Map(teams.map((t) => [t.conference, t.conference_name]))].sort(([, a], [, b]) => a.localeCompare(b))
   return (
     <label className="field">
       <span className="visually-hidden">Games shown</span>
@@ -172,7 +171,7 @@ function CollegeFilter({ teams, show, team, onChange }: { teams: Team[]; show: s
         <option value="">Top 25 teams</option>
         <option value="favourites">Favourite teams</option>
         <option value="all">All games</option>
-        <optgroup label="Conferences">{conferences.map(([short, name]) => <option key={short} value={short}>{name}</option>)}</optgroup>
+        <optgroup label="Conferences"><ConferenceOptions teams={teams} /></optgroup>
         <optgroup label="Teams">{teams.map((t) => <option key={t.team_id} value={`team ${t.team_id}`}>{t.full_name}</option>)}</optgroup>
       </select>
     </label>
@@ -194,10 +193,8 @@ export function Schedule() {
   const [params, change] = useParamState()
   const today = useToday()
   const teams = useTeamMap()
-  const asked = params.get('view')
-  // Older links used the status itself as the view.
-  const view: View = asked === 'list' || asked === 'upcoming' || asked === 'completed' ? 'list' : 'calendar'
-  const status: Status = asked === 'completed' || params.get('status') === 'completed' ? 'completed' : 'upcoming'
+  const view: View = params.get('view') === 'list' ? 'list' : 'calendar'
+  const status: Status = params.get('status') === 'completed' ? 'completed' : 'upcoming'
   const team = params.get('team') ?? ''
   const show = params.get('show') ?? ''
   const ncaa = useLeague().key === 'ncaa'

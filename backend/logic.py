@@ -24,13 +24,6 @@ STATS = [*PER_GAME, *SHOOTING]
 # Makes per game needed to rank in a percentage (NBA rule: 300 FG, 82 3P, 125 FT over 82 games).
 MIN_MAKES = {"FG%": 300 / 82, "3P%": 1.0, "FT%": 125 / 82}
 
-HELP = {
-    "GP": "Games played", "MPG": "Minutes per game", "PPG": "Points per game",
-    "RPG": "Rebounds per game", "APG": "Assists per game", "SPG": "Steals per game",
-    "BPG": "Blocks per game", "TOPG": "Turnovers per game", "FG%": "Field goal percentage",
-    "3P%": "Three-point percentage", "FT%": "Free throw percentage",
-}
-
 HOOP_X = 25  # shot positions run 0-50 feet across the court, and y is the distance out from the hoop
 SHOT_ZONES = ["At the rim", "Paint", "Mid-range", "Corner 3", "Above-the-break 3"]
 
@@ -134,6 +127,11 @@ def game_log(player_games: pd.DataFrame, games: pd.DataFrame, player_id: int, ru
     log["won"] = log["team_score"] > log["opponent_score"]
     log["counts"] = log["game_type"] != CUP_FINAL
     return log.reset_index(drop=True)
+
+
+def is_final(game) -> bool:
+    """Whether a game has a result. One that was postponed or called off is over too, but has none."""
+    return game["state"] == "post" and str(game["detail"]).startswith("Final")
 
 
 def is_neutral(note) -> bool:
@@ -342,9 +340,6 @@ def tournament_bracket(games: list[dict]) -> dict:
         return {"team_id": team_id, "seed": int(seed), "score": None if game["state"] == "pre" else score,
                 "won": bool(final and score > other)}
 
-    def is_final(game):
-        return game["state"] == "post" and str(game["detail"]).startswith("Final")
-
     def shown(game=None, teams=(None, None)):
         known = game is not None
         return {"game_id": game["game_id"] if known else None, "final": known and is_final(game),
@@ -443,8 +438,7 @@ def titles_by_franchise(finals: pd.DataFrame) -> pd.DataFrame:
     rows["franchise"] = rows["team_id"].astype("object").where(rows["team_id"].notna(), rows["name"])
     out = pd.DataFrame([
         {"team_id": group["team_id"].iloc[0], "name": group["name"].iloc[-1],
-         "titles": int(group["won"].sum()), "appearances": len(group),
-         "years_won": group.loc[group["won"], "season"].tolist()}
+         "titles": int(group["won"].sum()), "appearances": len(group)}
         for _, group in rows.groupby("franchise", sort=False)])
     return out.sort_values(["titles", "appearances", "name"], ascending=[False, False, True],
                            ignore_index=True)

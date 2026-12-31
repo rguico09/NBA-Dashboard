@@ -55,8 +55,8 @@ def write_database(path):
         "player_games": [line(1, STAR, HOME, 30), line(1, TRADED, AWAY, 10), line(1, BENCH, HOME, minutes=None),
                          line(2, STAR, HOME, 20), line(2, TRADED, OTHER, 20), line(3, STAR, HOME, 60),
                          line(3, TRADED, AWAY, 60)],
-        "injuries": [{"team_id": HOME, "player_name": name, "position": "G", "status": "Out", "injury": "Knee",
-                      "return_date": None, "updated": ""} for name in ("Player 103", "Nobody Known")],
+        "injuries": [{"team_id": HOME, "player_name": name, "status": "Out", "injury": "Knee",
+                      "return_date": None} for name in ("Player 103", "Nobody Known")],
         "transactions": [
             {"transaction_id": i, "date": day, "kind": kind, "team_id": team, "from_team_id": source, "player_name": player,
              "asset": None if player else "draft consideration", "position": player and "guard", "contract": contract, "called_up": up}

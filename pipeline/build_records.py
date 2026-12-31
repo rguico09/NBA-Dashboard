@@ -13,12 +13,12 @@ once. Seasons still in progress are left out of the team records. Nothing is wri
 
 import io
 import re
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 import pandas as pd
 
-from build_history import DATA, TEAM_IDS, clean, clean_dashes, download, find_table, require, season_year, team_id
+from build_history import TEAM_IDS, clean, clean_dashes, download_all, find_table, season_year, team_id
+from common import DATA, require
 
 PLACES = 10
 PLAYOFF_COLOR = "#AFE6BA"  # the lists mark playoff games only by coloring the row or its cells
@@ -68,7 +68,23 @@ def ranked(rows, record, ascending=False, by="value", players=False):
 
 
 def is_active(name):
-    return "^" in name
+    return "^" in str(name)
+
+
+def played_on(cell, record):
+    """The date of a game as written, as YYYY-MM-DD, and the season it was in."""
+    found = re.search(DATE, str(cell))
+    require(found, f"{record}: unreadable date {cell!r}")
+    day = pd.to_datetime(found[0], format="%B %d, %Y")
+    return found[0], f"{day:%Y-%m-%d}", day.year + (day.month >= 9)
+
+
+def save(rankings, name):
+    out = pd.concat(rankings, ignore_index=True).assign(as_of=date.today().isoformat())
+    for column in ("team_id", "season"):
+        out[column] = out[column].astype("Int64")
+    out[COLUMNS].to_csv(DATA / name, index=False)
+    print(f"records: {len(out)} rows in {out.groupby(['kind', 'record']).ngroups} rankings")
 
 
 def build_single_game(record, page):
@@ -80,16 +96,13 @@ def build_single_game(record, page):
     table = find_table(pd.read_html(io.StringIO(page)), column, "Player", "Team", "Opponent", "Date")
     rows = []
     for row in table.dropna(subset=[column, "Player", "Date"]).to_dict("records"):
-        found = re.search(DATE, str(row["Date"]))
-        require(found, f"{record}: unreadable date {row['Date']!r}")
-        if found[0] in playoff_dates:
+        written, day, season = played_on(row["Date"], record)
+        if written in playoff_dates:
             continue
-        day = pd.to_datetime(found[0], format="%B %d, %Y")
-        season = day.year + (day.month >= 9)
         team = clean(row["Team"])
         rows.append({"value": int(row[column]), "name": clean(row["Player"]), "active": is_active(row["Player"]),
                      "team": team, "team_id": team_id(team, season), "opponent": clean(row["Opponent"]),
-                     "date": f"{day:%Y-%m-%d}", "season": season})
+                     "date": day, "season": season})
     return ranked(rows, record, players=True).assign(kind="game")
 
 
@@ -160,19 +173,12 @@ def build_teams(page, last):
 
 def main():
     last = int(pd.read_csv(DATA / "history_finals.csv")["season"].max())
-    names = [TEAMS, *(spec[0] for spec in [*SINGLE_GAME.values(), *CAREER.values()])]
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        pages = dict(zip(names, pool.map(download, names)))
-
-    out = pd.concat([
+    pages = download_all([TEAMS, *(spec[0] for spec in [*SINGLE_GAME.values(), *CAREER.values()])])
+    save([
         *(build_single_game(record, pages[spec[0]]) for record, spec in SINGLE_GAME.items()),
         *(build_career(record, pages[spec[0]]) for record, spec in CAREER.items()),
         *build_teams(pages[TEAMS], last),
-    ], ignore_index=True).assign(as_of=date.today().isoformat())
-    for column in ("team_id", "season"):
-        out[column] = out[column].astype("Int64")
-    out[COLUMNS].to_csv(DATA / "records.csv", index=False)
-    print(f"records: {len(out)} rows in {out.groupby(['kind', 'record']).ngroups} rankings")
+    ], "records.csv")
 
 
 if __name__ == "__main__":

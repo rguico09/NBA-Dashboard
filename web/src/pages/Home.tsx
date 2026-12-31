@@ -5,11 +5,11 @@ import { Score, Tipoff } from '../components/GameParts'
 import { GameRows } from '../components/GameRow'
 import { Load, Section, Title, useTeamMap, type TeamMap } from '../components/Page'
 import { Sheet } from '../components/Sheet'
-import { accent, FavouritePicker, LastTen, Logo, Rank, record, Streak, teamColor } from '../components/teams'
+import { accent, FavouritePicker, LastTen, Logo, Rank, record, Streak, TeamBox, teamColor } from '../components/teams'
 import { glowColor } from '../lib/colors'
 import { countdown, dayLabel, tipoffMoment, useToday } from '../lib/dates'
 import { useFavourites } from '../lib/favourites'
-import { featuredGame, gameToWatch, lastAndNext, lastTen, latestResults, nextSlate, pickGames } from '../lib/games'
+import { featuredGame, gameToWatch, lastAndNext, lastTen, latestResults, nextSlate, opponentOf, pickGames } from '../lib/games'
 import { useLeague } from '../lib/league'
 import { useLeaders, useMeta, useSchedule, useTeams, type Game, type Team } from '../lib/query'
 import { channel } from '../lib/text'
@@ -20,11 +20,7 @@ interface GamesProps { games: Game[]; teams: TeamMap; today: string }
 
 function FavouriteCard({ team, games, teams, today }: GamesProps & { team: Team }) {
   const { last, next } = lastAndNext(games, team.team_id, today)
-  const ncaa = useLeague().key === 'ncaa'
-  const opponent = (game: Game) => {
-    const home = game.home_id === team.team_id
-    return `${home || (ncaa && game.neutral) ? 'vs' : 'at'} ${teams.get(home ? game.away_id : game.home_id)?.abbreviation ?? ''}`
-  }
+  const opponent = (game: Game) => opponentOf(game, team.team_id, teams)
   let result: ReactNode = 'No games yet'
   if (last) {
     const home = last.home_id === team.team_id
@@ -67,10 +63,6 @@ function Countdown({ to }: { to: Date }) {
   )
 }
 
-/** Leads to the team's page, if it has one. */
-const TeamSide = ({ team, children }: { team: Team; children: ReactNode }) => (team.division_one
-  ? <Link className="matchup-side" to={`/teams/${team.team_id}`}>{children}</Link> : <div className="matchup-side">{children}</div>)
-
 /** One game, large, with each team's color glowing behind its logo. */
 function FeaturedGame({ game, games, away, home }: { game: Game; games: Game[]; away: Team; home: Team }) {
   const pre = game.state === 'pre'
@@ -78,13 +70,13 @@ function FeaturedGame({ game, games, away, home }: { game: Game; games: Game[]; 
   // The small line above the name: the city, or for a college its rank and conference.
   const above = (team: Team) => (ncaa ? [team.rank && `No. ${team.rank}`, team.conference].filter(Boolean).join(' · ') : team.full_name.slice(0, -team.name.length).trim())
   const side = (team: Team, score: number | null) => (
-    <TeamSide team={team}>
+    <TeamBox className="matchup-side" team={team}>
       <Logo team={team} size={112} />
       <h3><span>{above(team)}</span>{team.name}</h3>
       {!pre && <Score value={score} />}
       <p><span className="record">{record(team)}</span> <Streak team={team} /></p>
       <LastTen team={team} results={lastTen(games, team.team_id)} />
-    </TeamSide>
+    </TeamBox>
   )
   const colors = { '--away': glowColor(accent(away)), '--home': glowColor(accent(home)) } as CSSProperties
   return (
@@ -156,6 +148,22 @@ function HomeSkeleton({ favourites }: { favourites: number }) {
   )
 }
 
+/** Teams in the order given, each with its place. */
+function TeamPlaces({ teams, place }: { teams: Team[]; place: (team: Team) => number | null }) {
+  return (
+    <ol>
+      {teams.map((team) => (
+        <li key={team.team_id}>
+          <Link to={`/teams/${team.team_id}`}>
+            <span className="rank">{place(team)}</span><Logo team={team} />
+            <span className="name">{team.name}</span><span className="end">{record(team)}</span>
+          </Link>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function ConferenceLeaders({ teams }: { teams: Team[] }) {
   return (
     <Section title="Conference leaders">
@@ -163,16 +171,7 @@ function ConferenceLeaders({ teams }: { teams: Team[] }) {
         {['East', 'West'].map((conference) => (
           <div className="list" key={conference}>
             <h3>{conference}</h3>
-            <ol>
-              {teams.filter((t) => t.conference === conference && t.seed <= 5).sort((a, b) => a.seed - b.seed).map((team) => (
-                <li key={team.team_id}>
-                  <Link to={`/teams/${team.team_id}`}>
-                    <span className="rank">{team.seed}</span><Logo team={team} />
-                    <span className="name">{team.name}</span><span className="end">{record(team)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            <TeamPlaces place={(t) => t.seed} teams={teams.filter((t) => t.conference === conference && t.seed <= 5).sort((a, b) => a.seed - b.seed)} />
           </div>
         ))}
       </div>
@@ -181,20 +180,10 @@ function ConferenceLeaders({ teams }: { teams: Team[] }) {
 }
 
 function TopTwentyFive({ teams }: { teams: Team[] }) {
-  const ranked = teams.filter((t) => t.rank).sort((a, b) => a.rank! - b.rank!)
   return (
     <Section title="AP Top 25" action={<Link className="text-link" to="/standings">See standings</Link>}>
       <div className="list ranked-list">
-        <ol>
-          {ranked.map((team) => (
-            <li key={team.team_id}>
-              <Link to={`/teams/${team.team_id}`}>
-                <span className="rank">{team.rank}</span><Logo team={team} />
-                <span className="name">{team.name}</span><span className="end">{record(team)}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <TeamPlaces place={(t) => t.rank} teams={teams.filter((t) => t.rank).sort((a, b) => a.rank! - b.rank!)} />
       </div>
     </Section>
   )
